@@ -1,4 +1,4 @@
-package com.G05.cereal_management;
+package com.cereal_management;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
