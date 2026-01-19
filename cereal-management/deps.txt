@@ -1,0 +1,95 @@
+Picked up JAVA_TOOL_OPTIONS: -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8
+[INFO] Scanning for projects...
+Downloading from central: https://repo1.maven.org/maven2/org/apache/maven/plugins/maven-install-plugin/3.1.3/maven-install-plugin-3.1.3.pom
+Progress (1): 783 BProgress (1): 1.8 kBProgress (1): 3.7 kBProgress (1): 7.5 kBProgress (1): 8.1 kB                    Downloaded from central: https://repo1.maven.org/maven2/org/apache/maven/plugins/maven-install-plugin/3.1.3/maven-install-plugin-3.1.3.pom (8.1 kB at 15 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/apache/maven/plugins/maven-deploy-plugin/3.1.3/maven-deploy-plugin-3.1.3.pom
+Progress (1): 767 BProgress (1): 1.7 kBProgress (1): 3.8 kBProgress (1): 8.0 kBProgress (1): 9.2 kB                    Downloaded from central: https://repo1.maven.org/maven2/org/apache/maven/plugins/maven-deploy-plugin/3.1.3/maven-deploy-plugin-3.1.3.pom (9.2 kB at 53 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/codehaus/mojo/build-helper-maven-plugin/3.5.0/build-helper-maven-plugin-3.5.0.pom
+Progress (1): 1.0 kBProgress (1): 2.5 kBProgress (1): 5.3 kBProgress (1): 7.4 kB                    Downloaded from central: https://repo1.maven.org/maven2/org/codehaus/mojo/build-helper-maven-plugin/3.5.0/build-helper-maven-plugin-3.5.0.pom (7.4 kB at 60 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/codehaus/mojo/build-helper-maven-plugin/3.5.0/build-helper-maven-plugin-3.5.0.jar
+Progress (1): 0.9/71 kBProgress (1): 2.3/71 kBProgress (1): 3.6/71 kBProgress (1): 5.0/71 kBProgress (1): 6.4/71 kBProgress (1): 7.7/71 kBProgress (1): 9.1/71 kBProgress (1): 10/71 kB Progress (1): 12/71 kBProgress (1): 13/71 kBProgress (1): 15/71 kBProgress (1): 16/71 kBProgress (1): 17/71 kBProgress (1): 19/71 kBProgress (1): 20/71 kBProgress (1): 21/71 kBProgress (1): 23/71 kBProgress (1): 24/71 kBProgress (1): 26/71 kBProgress (1): 27/71 kBProgress (1): 28/71 kBProgress (1): 30/71 kBProgress (1): 31/71 kBProgress (1): 32/71 kBProgress (1): 34/71 kBProgress (1): 35/71 kBProgress (1): 36/71 kBProgress (1): 38/71 kBProgress (1): 39/71 kBProgress (1): 41/71 kBProgress (1): 42/71 kBProgress (1): 43/71 kBProgress (1): 45/71 kBProgress (1): 49/71 kBProgress (1): 53/71 kBProgress (1): 57/71 kBProgress (1): 62/71 kBProgress (1): 66/71 kBProgress (1): 70/71 kBProgress (1): 71 kB                      Downloaded from central: https://repo1.maven.org/maven2/org/codehaus/mojo/build-helper-maven-plugin/3.5.0/build-helper-maven-plugin-3.5.0.jar (71 kB at 605 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/cyclonedx/cyclonedx-maven-plugin/2.8.2/cyclonedx-maven-plugin-2.8.2.pom
+Progress (1): 705 BProgress (1): 2.2 kBProgress (1): 4.5 kBProgress (1): 8.7 kBProgress (1): 12 kB Progress (1): 17 kBProgress (1): 19 kB                   Downloaded from central: https://repo1.maven.org/maven2/org/cyclonedx/cyclonedx-maven-plugin/2.8.2/cyclonedx-maven-plugin-2.8.2.pom (19 kB at 101 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/cyclonedx/cyclonedx-maven-plugin/2.8.2/cyclonedx-maven-plugin-2.8.2.jar
+Progress (1): 3.8/51 kBProgress (1): 8.0/51 kBProgress (1): 12/51 kB Progress (1): 16/51 kBProgress (1): 21/51 kBProgress (1): 25/51 kBProgress (1): 29/51 kBProgress (1): 33/51 kBProgress (1): 37/51 kBProgress (1): 41/51 kBProgress (1): 46/51 kBProgress (1): 50/51 kBProgress (1): 51 kB                      Downloaded from central: https://repo1.maven.org/maven2/org/cyclonedx/cyclonedx-maven-plugin/2.8.2/cyclonedx-maven-plugin-2.8.2.jar (51 kB at 411 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/flywaydb/flyway-maven-plugin/10.10.0/flyway-maven-plugin-10.10.0.pom
+Progress (1): 856 BProgress (1): 3.7 kBProgress (1): 4.4 kB                    Downloaded from central: https://repo1.maven.org/maven2/org/flywaydb/flyway-maven-plugin/10.10.0/flyway-maven-plugin-10.10.0.pom (4.4 kB at 40 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/flywaydb/flyway-parent/10.10.0/flyway-parent-10.10.0.pom
+Progress (1): 724 BProgress (1): 2.2 kBProgress (1): 4.6 kBProgress (1): 6.6 kBProgress (1): 14 kB Progress (1): 22 kBProgress (1): 26 kBProgress (1): 27 kBProgress (1): 32 kBProgress (1): 33 kB                   Downloaded from central: https://repo1.maven.org/maven2/org/flywaydb/flyway-parent/10.10.0/flyway-parent-10.10.0.pom (33 kB at 250 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/flywaydb/flyway-maven-plugin/10.10.0/flyway-maven-plugin-10.10.0.jar
+Progress (1): 3.8/110 kBProgress (1): 8.0/110 kBProgress (1): 12/110 kB Progress (1): 12/110 kBProgress (1): 17/110 kBProgress (1): 21/110 kBProgress (1): 25/110 kBProgress (1): 29/110 kBProgress (1): 33/110 kBProgress (1): 38/110 kBProgress (1): 42/110 kBProgress (1): 46/110 kBProgress (1): 50/110 kBProgress (1): 67/110 kBProgress (1): 83/110 kBProgress (1): 100/110 kBProgress (1): 110 kB                        Downloaded from central: https://repo1.maven.org/maven2/org/flywaydb/flyway-maven-plugin/10.10.0/flyway-maven-plugin-10.10.0.jar (110 kB at 721 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/io/github/git-commit-id/git-commit-id-maven-plugin/8.0.2/git-commit-id-maven-plugin-8.0.2.pom
+Progress (1): 953 BProgress (1): 2.7 kBProgress (1): 7.9 kBProgress (1): 11 kB Progress (1): 15 kBProgress (1): 18 kBProgress (1): 21 kBProgress (1): 26 kBProgress (1): 28 kB                   Downloaded from central: https://repo1.maven.org/maven2/io/github/git-commit-id/git-commit-id-maven-plugin/8.0.2/git-commit-id-maven-plugin-8.0.2.pom (28 kB at 161 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/io/github/git-commit-id/git-commit-id-maven-plugin/8.0.2/git-commit-id-maven-plugin-8.0.2.jar
+Progress (1): 4.1/55 kBProgress (1): 20/55 kB Progress (1): 37/55 kBProgress (1): 53/55 kBProgress (1): 55 kB                      Downloaded from central: https://repo1.maven.org/maven2/io/github/git-commit-id/git-commit-id-maven-plugin/8.0.2/git-commit-id-maven-plugin-8.0.2.jar (55 kB at 358 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/jooq/jooq-codegen-maven/3.19.14/jooq-codegen-maven-3.19.14.pom
+Progress (1): 1.2 kBProgress (1): 3.7 kB                    Downloaded from central: https://repo1.maven.org/maven2/org/jooq/jooq-codegen-maven/3.19.14/jooq-codegen-maven-3.19.14.pom (3.7 kB at 35 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/jooq/jooq-parent/3.19.14/jooq-parent-3.19.14.pom
+Progress (1): 909 BProgress (1): 2.3 kBProgress (1): 4.1 kBProgress (1): 10 kB Progress (1): 17 kBProgress (1): 20 kBProgress (1): 23 kBProgress (1): 29 kBProgress (1): 32 kBProgress (1): 37 kBProgress (1): 40 kB                   Downloaded from central: https://repo1.maven.org/maven2/org/jooq/jooq-parent/3.19.14/jooq-parent-3.19.14.pom (40 kB at 279 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/jooq/jooq-codegen-maven/3.19.14/jooq-codegen-maven-3.19.14.jar
+Progress (1): 7.7/17 kBProgress (1): 16/17 kB Progress (1): 17 kB                      Downloaded from central: https://repo1.maven.org/maven2/org/jooq/jooq-codegen-maven/3.19.14/jooq-codegen-maven-3.19.14.jar (17 kB at 44 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-maven-plugin/1.9.25/kotlin-maven-plugin-1.9.25.pom
+Progress (1): 2.0 kBProgress (1): 4.9 kBProgress (1): 6.7 kB                    Downloaded from central: https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-maven-plugin/1.9.25/kotlin-maven-plugin-1.9.25.pom (6.7 kB at 58 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-project/1.9.25/kotlin-project-1.9.25.pom
+Progress (1): 955 BProgress (1): 2.8 kBProgress (1): 6.4 kBProgress (1): 10 kB Progress (1): 16 kB                   Downloaded from central: https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-project/1.9.25/kotlin-project-1.9.25.pom (16 kB at 104 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-maven-plugin/1.9.25/kotlin-maven-plugin-1.9.25.jar
+Progress (1): 7.7/82 kBProgress (1): 16/82 kB Progress (1): 32/82 kBProgress (1): 49/82 kBProgress (1): 65/82 kBProgress (1): 81/82 kBProgress (1): 82 kB                      Downloaded from central: https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-maven-plugin/1.9.25/kotlin-maven-plugin-1.9.25.jar (82 kB at 504 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/liquibase/liquibase-maven-plugin/4.27.0/liquibase-maven-plugin-4.27.0.pom
+Progress (1): 1.3 kBProgress (1): 2.0 kB                    Downloaded from central: https://repo1.maven.org/maven2/org/liquibase/liquibase-maven-plugin/4.27.0/liquibase-maven-plugin-4.27.0.pom (2.0 kB at 19 kB/s)
+Downloading from central: https://repo1.maven.org/maven2/org/liquibase/liquibase-maven-plugin/4.27.0/liquibase-maven-plugin-4.27.0.jar
+Progress (1): 7.7/282 kBProgress (1): 12/282 kB Progress (1): 29/282 kBProgress (1): 45/282 kBProgress (1): 49/282 kBProgress (1): 66/282 kBProgress (1): 82/282 kBProgress (1): 98/282 kBProgress (1): 115/282 kBProgress (1): 131/282 kBProgress (1): 147/282 kBProgress (1): 164/282 kBProgress (1): 180/282 kBProgress (1): 197/282 kBProgress (1): 213/282 kBProgress (1): 229/282 kBProgress (1): 246/282 kBProgress (1): 262/282 kBProgress (1): 279/282 kBProgress (1): 282 kB                        Downloaded from central: https://repo1.maven.org/maven2/org/liquibase/liquibase-maven-plugin/4.27.0/liquibase-maven-plugin-4.27.0.jar (282 kB at 946 kB/s)
+[INFO] 
+[INFO] --------------< com.cereal_management:cereal-management >---------------
+[INFO] Building Cereal Management 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.6.1:list (default-cli) @ cereal-management ---
+[INFO] 
+[INFO] The following files have been resolved:
+[INFO]    org.springframework.boot:spring-boot-starter-web:jar:3.3.5:compile -- module spring.boot.starter.web [auto]
+[INFO]    org.springframework.boot:spring-boot-starter:jar:3.3.5:compile -- module spring.boot.starter [auto]
+[INFO]    org.springframework.boot:spring-boot-starter-logging:jar:3.3.5:compile -- module spring.boot.starter.logging [auto]
+[INFO]    ch.qos.logback:logback-classic:jar:1.5.11:compile -- module ch.qos.logback.classic
+[INFO]    ch.qos.logback:logback-core:jar:1.5.11:compile -- module ch.qos.logback.core
+[INFO]    org.apache.logging.log4j:log4j-to-slf4j:jar:2.23.1:compile -- module org.apache.logging.log4j.to.slf4j
+[INFO]    org.apache.logging.log4j:log4j-api:jar:2.23.1:compile -- module org.apache.logging.log4j
+[INFO]    org.slf4j:jul-to-slf4j:jar:2.0.16:compile -- module jul.to.slf4j
+[INFO]    jakarta.annotation:jakarta.annotation-api:jar:2.1.1:compile -- module jakarta.annotation
+[INFO]    org.yaml:snakeyaml:jar:2.2:compile -- module org.yaml.snakeyaml
+[INFO]    org.springframework.boot:spring-boot-starter-json:jar:3.3.5:compile -- module spring.boot.starter.json [auto]
+[INFO]    com.fasterxml.jackson.core:jackson-databind:jar:2.17.2:compile -- module com.fasterxml.jackson.databind
+[INFO]    com.fasterxml.jackson.core:jackson-annotations:jar:2.17.2:compile -- module com.fasterxml.jackson.annotation
+[INFO]    com.fasterxml.jackson.core:jackson-core:jar:2.17.2:compile -- module com.fasterxml.jackson.core
+[INFO]    com.fasterxml.jackson.datatype:jackson-datatype-jdk8:jar:2.17.2:compile -- module com.fasterxml.jackson.datatype.jdk8
+[INFO]    com.fasterxml.jackson.datatype:jackson-datatype-jsr310:jar:2.17.2:compile -- module com.fasterxml.jackson.datatype.jsr310
+[INFO]    com.fasterxml.jackson.module:jackson-module-parameter-names:jar:2.17.2:compile -- module com.fasterxml.jackson.module.paramnames
+[INFO]    org.springframework.boot:spring-boot-starter-tomcat:jar:3.3.5:compile -- module spring.boot.starter.tomcat [auto]
+[INFO]    org.apache.tomcat.embed:tomcat-embed-core:jar:10.1.31:compile -- module org.apache.tomcat.embed.core
+[INFO]    org.apache.tomcat.embed:tomcat-embed-el:jar:10.1.31:compile -- module org.apache.tomcat.embed.el
+[INFO]    org.apache.tomcat.embed:tomcat-embed-websocket:jar:10.1.31:compile -- module org.apache.tomcat.embed.websocket
+[INFO]    org.springframework:spring-web:jar:6.1.14:compile -- module spring.web [auto]
+[INFO]    org.springframework:spring-beans:jar:6.1.14:compile -- module spring.beans [auto]
+[INFO]    io.micrometer:micrometer-observation:jar:1.13.6:compile -- module micrometer.observation [auto]
+[INFO]    io.micrometer:micrometer-commons:jar:1.13.6:compile -- module micrometer.commons [auto]
+[INFO]    org.springframework:spring-webmvc:jar:6.1.14:compile -- module spring.webmvc [auto]
+[INFO]    org.springframework:spring-aop:jar:6.1.14:compile -- module spring.aop [auto]
+[INFO]    org.springframework:spring-context:jar:6.1.14:compile -- module spring.context [auto]
+[INFO]    org.springframework:spring-expression:jar:6.1.14:compile -- module spring.expression [auto]
+[INFO]    org.springframework.boot:spring-boot-starter-thymeleaf:jar:3.3.5:compile -- module spring.boot.starter.thymeleaf [auto]
+[INFO]    org.thymeleaf:thymeleaf-spring6:jar:3.1.2.RELEASE:compile -- module thymeleaf.spring6 [auto]
+[INFO]    org.thymeleaf:thymeleaf:jar:3.1.2.RELEASE:compile -- module thymeleaf [auto]
+[INFO]    org.attoparser:attoparser:jar:2.0.7.RELEASE:compile -- module attoparser [auto]
+[INFO]    org.unbescape:unbescape:jar:1.1.6.RELEASE:compile -- module unbescape [auto]
+[INFO]    org.slf4j:slf4j-api:jar:2.0.16:compile -- module org.slf4j
+[INFO]    org.springframework.boot:spring-boot:jar:3.3.5:compile -- module spring.boot [auto]
+[INFO]    org.springframework.boot:spring-boot-autoconfigure:jar:3.3.5:compile -- module spring.boot.autoconfigure [auto]
+[INFO]    org.springframework:spring-core:jar:6.1.14:compile -- module spring.core [auto]
+[INFO]    org.springframework:spring-jcl:jar:6.1.14:compile -- module spring.jcl [auto]
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.882 s
+[INFO] Finished at: 2026-01-20T02:05:12+07:00
+[INFO] ------------------------------------------------------------------------
