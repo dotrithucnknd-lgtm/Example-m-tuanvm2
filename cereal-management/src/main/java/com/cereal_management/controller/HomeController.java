@@ -4,6 +4,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import jakarta.servlet.http.HttpSession;
 
 /**
  * HomeController - Xử lý các trang chủ của ứng dụng quản lý kho
@@ -29,13 +32,8 @@ public class HomeController {
         model.addAttribute("title", "Trang Chủ");
         return "home";
     }
-
-    /**
-     * Hiển thị trang dashboard
-     */
-    @GetMapping("dashboard")
-    public String dashboard(Model model) {
         model.addAttribute("title", "Bảng Điều Khiển");
+
         return "dashboard";
     }
 
@@ -47,5 +45,11 @@ public class HomeController {
         model.addAttribute("title", "Về Chúng Tôi");
         return "about";
     }
+    @GetMapping("/login")
+@ResponseBody
+public String login(HttpSession session) {
+    session.setAttribute("user", "MinhHT");
+    return "Logged in as MinhHT";
+}
 }
 
