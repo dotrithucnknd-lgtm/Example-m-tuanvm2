@@ -1,0 +1,7 @@
+# Maven
+cereal-management/target/
+
+# IDE
+.vscode/
+.idea/
+*.iml
