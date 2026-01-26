@@ -1,2 +1,6 @@
-com\cereal_management\CerealManagementApplication.class
+com\cereal_management\config\SecurityConfig.class
 com\cereal_management\controller\HomeController.class
+com\cereal_management\config\DatabaseConfig.class
+com\cereal_management\CerealManagementApplication.class
+com\cereal_management\repository\GenericRepository.class
+com\cereal_management\dal\DBContext.class

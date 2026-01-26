@@ -1,2 +1,6 @@
-C:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\CerealManagementApplication.java
-C:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\HomeController.java
+c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\CerealManagementApplication.java
+c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\config\DatabaseConfig.java
+c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\config\SecurityConfig.java
+c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\HomeController.java
+c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\dal\DBContext.java
+c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\GenericRepository.java
