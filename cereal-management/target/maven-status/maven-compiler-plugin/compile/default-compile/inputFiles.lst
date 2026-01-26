@@ -1,6 +1,11 @@
 c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\CerealManagementApplication.java
 c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\config\DatabaseConfig.java
 c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\config\SecurityConfig.java
+c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\AuthController.java
 c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\HomeController.java
+c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\LoginController.java
+c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\LogoutController.java
 c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\dal\DBContext.java
+c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\User.java
 c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\GenericRepository.java
+c:\Users\admin\Desktop\SWP\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\service\UserService.java
