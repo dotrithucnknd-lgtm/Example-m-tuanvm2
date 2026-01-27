@@ -47,7 +47,7 @@ public class HomeController {
     public String about(Model model) {
         model.addAttribute("title", "Về Chúng Tôi");
         // about view not present; reuse home template
-        return "home";
+        return "about";
     }
     @GetMapping("debug-login")
     @ResponseBody
