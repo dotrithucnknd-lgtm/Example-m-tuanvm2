@@ -133,3 +133,46 @@ document.querySelectorAll('.navbar-menu a').forEach(link => {
 // ==================== CONSOLE MESSAGE ==================== //
 console.log('%c🏢 Chào mừng đến với Hệ Thống Quản Lý Kho!', 'font-size: 16px; color: #2c3e50; font-weight: bold;');
 console.log('%cVersión 1.0.0', 'font-size: 12px; color: #3498db;');
+
+// ==================== USER MENU DROPDOWN ==================== //
+document.addEventListener('DOMContentLoaded', () => {
+    const userMenuBtn = document.getElementById('userMenuBtn');
+    const userDropdown = document.getElementById('userDropdown');
+
+    // Toggle dropdown when button is clicked
+    if (userMenuBtn) {
+        userMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            userMenuBtn.classList.toggle('active');
+            userDropdown.classList.toggle('show');
+        });
+    }
+
+    // Close dropdown when a menu item is clicked
+    if (userDropdown) {
+        userDropdown.querySelectorAll('.dropdown-item').forEach(item => {
+            item.addEventListener('click', () => {
+                userMenuBtn.classList.remove('active');
+                userDropdown.classList.remove('show');
+            });
+        });
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+        if (userMenuBtn && userDropdown) {
+            if (!e.target.closest('.user-menu-wrapper')) {
+                userMenuBtn.classList.remove('active');
+                userDropdown.classList.remove('show');
+            }
+        }
+    });
+
+    // Close dropdown on ESC key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && userDropdown) {
+            userMenuBtn.classList.remove('active');
+            userDropdown.classList.remove('show');
+        }
+    });
+});

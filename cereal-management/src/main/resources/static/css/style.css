@@ -101,6 +101,112 @@ a:hover {
     border-bottom-color: var(--secondary-color);
 }
 
+/* ==================== USER MENU DROPDOWN ==================== */
+.user-menu-wrapper {
+    position: relative;
+    margin-left: auto;
+}
+
+.user-menu-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background-color: transparent;
+    border: none;
+    color: var(--dark-text);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 6px;
+}
+
+.user-menu-btn:hover {
+    background-color: var(--light-bg);
+    color: var(--secondary-color);
+}
+
+.user-menu-btn.active {
+    background-color: var(--light-bg);
+    color: var(--secondary-color);
+}
+
+.user-menu-btn i:last-child {
+    font-size: 0.8rem;
+    transition: transform 0.3s ease;
+}
+
+.user-menu-btn.active i:last-child {
+    transform: rotate(180deg);
+}
+
+.user-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.5rem;
+    background-color: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    min-width: 250px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.user-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+    color: var(--dark-text);
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+}
+
+.dropdown-item i {
+    width: 18px;
+    text-align: center;
+    color: var(--secondary-color);
+}
+
+.dropdown-item:hover {
+    background-color: var(--light-bg);
+    color: var(--secondary-color);
+    border-left-color: var(--secondary-color);
+    padding-left: 1.5rem;
+}
+
+.dropdown-item.logout {
+    color: #e74c3c;
+}
+
+.dropdown-item.logout i {
+    color: #e74c3c;
+}
+
+.dropdown-item.logout:hover {
+    background-color: #fadbd8;
+    border-left-color: #e74c3c;
+}
+
+.dropdown-divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 0.5rem 0;
+}
+
 /* ==================== HERO SECTION ==================== */
 .hero {
     background-color: var(--white);
@@ -467,11 +573,32 @@ a:hover {
         grid-template-columns: 1fr;
         text-align: center;
     }
+
+    /* Adjust dropdown for tablets */
+    .user-dropdown {
+        right: -50px;
+        min-width: 220px;
+    }
 }
 
 @media (max-width: 480px) {
     .navbar-brand span {
         display: none;
+    }
+
+    .user-menu-btn {
+        padding: 0.5rem;
+        gap: 0.25rem;
+    }
+
+    .user-dropdown {
+        right: 0;
+        min-width: 200px;
+    }
+
+    .dropdown-item {
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
     }
 
     .hero-content h1 {
