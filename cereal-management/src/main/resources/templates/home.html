@@ -34,13 +34,21 @@
                 <li><a href="#features">Tính Năng</a></li>
                 <li><a href="/about">Về Chúng Tôi</a></li>
             </ul>
-            <!-- User Menu Dropdown -->
-            <div class="user-menu-wrapper">
-                <button class="user-menu-btn" id="userMenuBtn">
-                    <i class="fas fa-user-circle"></i>
-                    <i class="fas fa-chevron-down"></i>
-                </button>
-                <div class="user-dropdown" id="userDropdown">
+            <!-- Right Side Menu (Login + User Menu) -->
+            <div class="navbar-actions">
+                <!-- Login Button -->
+                <a href="/login" class="btn-login">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Đăng Nhập</span>
+                </a>
+                
+                <!-- User Menu Dropdown -->
+                <div class="user-menu-wrapper">
+                    <button class="user-menu-btn" id="userMenuBtn">
+                        <i class="fas fa-user-circle"></i>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
                     <a href="/profile" class="dropdown-item">
                         <i class="fas fa-user"></i>
                         <span>Hồ Sơ Người Dùng</span>
@@ -71,6 +79,7 @@
                         <span>Đăng Xuất</span>
                     </a>
                 </div>
+            </div>
             </div>
         </div>
     </nav>

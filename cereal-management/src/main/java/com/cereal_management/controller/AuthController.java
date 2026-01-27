@@ -30,7 +30,7 @@ public class AuthController {
             session.setAttribute("user", username);
             // session timeout 5 minutes (seconds)
             session.setMaxInactiveInterval(60 * 5);
-            return "redirect:/profile";
+            return "redirect:/dashboard";
         } else {
             model.addAttribute("error", "Tên đăng nhập hoặc mật khẩu không đúng");
             return "login";
