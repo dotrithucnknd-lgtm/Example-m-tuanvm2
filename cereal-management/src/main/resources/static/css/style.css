@@ -80,6 +80,13 @@ a:hover {
     color: var(--primary-color);
 }
 
+.logo-img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    display: block;
+}
+
 .navbar-menu {
     display: flex;
     list-style: none;
