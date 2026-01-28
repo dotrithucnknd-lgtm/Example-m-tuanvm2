@@ -7,6 +7,18 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
+<script>
+document.addEventListener("mousemove", (e) => {
+    const blocks = document.querySelector(".bg-blocks");
+    if (!blocks) return;
+
+    const x = (window.innerWidth / 2 - e.clientX) / 30;
+    const y = (window.innerHeight / 2 - e.clientY) / 30;
+
+    blocks.style.transform = `translate(${x}px, ${y}px)`;
+});
+</script>
+
 <body>
     <!-- Navigation Bar -->
     <nav class="navbar">

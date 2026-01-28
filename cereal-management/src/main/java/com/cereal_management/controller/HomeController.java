@@ -32,7 +32,7 @@ public class HomeController {
         model.addAttribute("title", "Trang Chủ");
         return "home";
     }
-    
+
     @GetMapping("dashboard")
     public String dashboard(Model model) {
         model.addAttribute("title", "Bảng Điều Khiển");
@@ -49,6 +49,7 @@ public class HomeController {
         // about view not present; reuse home template
         return "home";
     }
+
     @GetMapping("debug-login")
     @ResponseBody
     public String debugLogin(HttpSession session) {
