@@ -118,6 +118,7 @@ a:hover {
     align-items: center;
     gap: 1rem;
     flex-shrink: 0;
+    
 }
 
 /* ==================== LOGIN BUTTON ==================== */
@@ -134,6 +135,7 @@ a:hover {
     border: 2px solid var(--secondary-color);
     transition: all 0.3s ease;
     cursor: pointer;
+    margin-right: 20px;
 }
 
 .btn-login:hover {
