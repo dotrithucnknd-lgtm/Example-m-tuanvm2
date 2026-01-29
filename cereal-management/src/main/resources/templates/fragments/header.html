@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav class="navbar" th:fragment="header">
+    <div class="container">
+        <div class="navbar-brand">
+            <img src="/images/logo-drygoo.png" alt="Quản Lý Kho Logo" class="logo-img">
+            <span>Quản Lý Kho</span>
+        </div>
+
+        <ul class="navbar-menu">
+            <li><a href="/" class="active">Trang Chủ</a></li>
+            <li><a href="/dashboard">Bảng Điều Khiển</a></li>
+            <li><a href="#features">Tính Năng</a></li>
+            <li><a href="/about">Về Chúng Tôi</a></li>
+        </ul>
+
+        <div class="navbar-actions">
+            <a href="/login" class="btn-login">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Đăng Nhập</span>
+            </a>
+
+            <div class="user-menu-wrapper">
+                <button class="user-menu-btn">
+                    <i class="fas fa-user-circle"></i>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+
+                <div class="user-dropdown">
+                    <a href="/profile" class="dropdown-item">
+                        <i class="fas fa-user"></i> Hồ Sơ
+                    </a>
+                    <a href="/logout" class="dropdown-item logout">
+                        <i class="fas fa-sign-out-alt"></i> Đăng Xuất
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+</body>
+</html>
