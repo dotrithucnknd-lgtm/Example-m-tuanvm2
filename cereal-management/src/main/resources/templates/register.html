@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Đăng ký</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .auth-card{max-width:420px;margin:48px auto;padding:24px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+    </style>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    <main class="container">
+        <div class="auth-card">
+            <h2>Đăng ký</h2>
+            <div style="color:red" th:if="${error}">[[${error}]]</div>
+            <div style="color:green" th:if="${message}">[[${message}]]</div>
+            <form th:action="@{/register}" method="post">
+                <label>Username: <input type="text" name="username" required></label>
+                <label>Email: <input type="email" name="email" required></label>
+                <label>Password: <input type="password" name="password" required></label>
+                <div style="margin-top:12px">
+                    <button type="submit" class="btn btn-primary">Đăng ký</button>
+                    <a th:href="@{/login}" style="margin-left:12px">Quay lại đăng nhập</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    <div th:replace="fragments/footer :: footer"></div>
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>

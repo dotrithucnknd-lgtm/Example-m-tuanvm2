@@ -12,9 +12,9 @@ import com.cereal_management.repository.ProductRepository;
 @Service
 public class ProductService {
 
+    @Autowired
     private final ProductRepository productRepository;
 
-    @Autowired
     public ProductService(ProductRepository productRepository) {
         this.productRepository = productRepository;
     }
