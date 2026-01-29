@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DryGoo - About Us</title>
+    <link rel="stylesheet" th:href="@{/css/common/about.css}">
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    <main class="container" style="padding:24px">
+        <a th:href="@{/home}" class="btn-back">
+            <span class="arrow">←</span> Quay lại
+        </a>
+        <div class="header-section">
+            <div class="hero-card">
+                <h1>Đội Ngũ Phát Triển <span>DryGoo</span></h1>
+                <p>
+                    DryGoo được xây dựng trọn niềm đam mê mãnh liệt với lập trình và mong muốn mang lại hiệu quả cao nhất. 
+                    Đây không chỉ là một dự án — đó là thành quả của sự sáng tạo và nỗ lực cùng chí hướng.
+                </p>
+            </div>
+
+            <div class="team-grid">
+                <div class="member-item">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/don.png}" alt="Team"></div>
+                    <div class="member-info">
+                        <span>Trưởng nhóm & Định hướng</span>
+                        <h4>NTDon</h4>
+                        <p>Người giữ lửa và kết nối cộng đồng.</p>
+                    </div>
+                </div>
+                <div class="member-item">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/thuc.jpg}" alt="Team"></div>
+                    <div class="member-info">
+                        <span>Kỹ thuật viên chính</span>
+                        <h4>ThucTuCo</h4>
+                        <p>Phù thủy tối ưu hóa dòng code.</p>
+                    </div>
+                </div>
+                <div class="member-item">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/minh.jpg}" alt="Team"></div>
+                    <div class="member-info">
+                        <span>Thiết kế giao diện</span>
+                        <h4>MinhManhMe</h4>
+                        <p>Cân bằng giữa thẩm mỹ và logic.</p>
+                    </div>
+                </div>
+                <div class="member-item">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/sinh.jpg}" alt="Team"></div>
+                    <div class="member-info">
+                        <span>Phân tích nghiệp vụ</span>
+                        <h4>SinhMyLove</h4>
+                        <p>Biến yêu cầu thành thực tế.</p>
+                    </div>
+                </div>
+                <div class="member-item">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/an.png}" alt="Team"></div>
+                    <div class="member-info">
+                        <span>Tester chuyên nghiệp</span>
+                        <h4>AnTam</h4>
+                        <p>Thợ săn kho báu.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="group-footer">
+            <h2>Nhóm 5 - Lớp <span>1976</span> (JS - Ad)</h2>
+            <div class="group-content">
+                <strong>Just Start (JS) - Advanced (Ad)</strong><br><br>
+                Chúng tôi bắt đầu với tinh thần "Cứ đi rồi sẽ tới". DryGoo là minh chứng cho sự phối hợp nhuần nhuyễn 
+                giữa tư duy lập trình hiện đại và quy trình làm việc hết mình.
+            </div>
+        </section>
+    </main>
+    <div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

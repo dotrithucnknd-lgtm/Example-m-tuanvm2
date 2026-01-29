@@ -1,45 +1,29 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<body>
+<div th:fragment="header" xmlns:th="http://www.thymeleaf.org">
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <img th:src="@{/images/logo-drygoo.png}" alt="Logo" class="logo-img" style="height:36px; margin-right:8px;">
+                <a th:href="@{/home}" class="brand-link">Quản Lý Kho</a>
+            </div>
+            <ul class="navbar-menu">
+                <li><a th:href="@{/home}">Trang Chủ</a></li>
+                <li><a th:href="@{/dashboard}">Bảng Điều Khiển</a></li>
+                <li><a th:href="@{/publicProduct}">Sản Phẩm</a></li>
+                <li><a th:href="@{/about}">Về Chúng Tôi</a></li>
+            </ul>
 
-<nav class="navbar" th:fragment="header">
-    <div class="container">
-        <div class="navbar-brand">
-            <img src="/images/logo-drygoo.png" alt="Quản Lý Kho Logo" class="logo-img">
-            <span>Quản Lý Kho</span>
-        </div>
-
-        <ul class="navbar-menu">
-            <li><a href="/" class="active">Trang Chủ</a></li>
-            <li><a href="/dashboard">Bảng Điều Khiển</a></li>
-            <li><a href="#features">Tính Năng</a></li>
-            <li><a href="/about">Về Chúng Tôi</a></li>
-        </ul>
-
-        <div class="navbar-actions">
-            <a href="/login" class="btn-login">
-                <i class="fas fa-sign-in-alt"></i>
-                <span>Đăng Nhập</span>
-            </a>
-
-            <div class="user-menu-wrapper">
-                <button class="user-menu-btn">
-                    <i class="fas fa-user-circle"></i>
-                    <i class="fas fa-chevron-down"></i>
-                </button>
-
-                <div class="user-dropdown">
-                    <a href="/profile" class="dropdown-item">
-                        <i class="fas fa-user"></i> Hồ Sơ
-                    </a>
-                    <a href="/logout" class="dropdown-item logout">
-                        <i class="fas fa-sign-out-alt"></i> Đăng Xuất
-                    </a>
+            <div class="navbar-actions">
+                <div th:if="${session.user == null}">
+                    <a th:href="@{/login}" class="btn-login">Đăng nhập</a>
+                    <a th:href="@{/register}" class="btn-register">Đăng ký</a>
+                </div>
+                <div th:if="${session.user != null}" class="user-area">
+                    <span class="user-name">Xin chào, <strong th:text="${session.user}">User</strong></span>
+                    <a th:href="@{/profile}" class="btn-link">Hồ sơ</a>
+                    <a th:href="@{/logout}" class="btn-link">Đăng xuất</a>
                 </div>
             </div>
         </div>
-    </div>
-</nav>
-
-</body>
-</html>
+    </nav>
+</div>
