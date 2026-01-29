@@ -7,10 +7,11 @@
     <link rel="stylesheet" th:href="@{/css/common/about.css}">
 </head>
 <body>
-    <a th:href="@{/home}" class="btn-back">
-        <span class="arrow">←</span> Quay lại
-    </a>
-    <div class="container">
+    <div th:replace="fragments/header :: header"></div>
+    <main class="container" style="padding:24px">
+        <a th:href="@{/home}" class="btn-back">
+            <span class="arrow">←</span> Quay lại
+        </a>
         <div class="header-section">
             <div class="hero-card">
                 <h1>Đội Ngũ Phát Triển <span>DryGoo</span></h1>
@@ -22,7 +23,7 @@
 
             <div class="team-grid">
                 <div class="member-item">
-                    <div class="avatar-box"><img th:src="@{images/common/about/don.png}" alt="Team"></div>
+                    <div class="avatar-box"><img th:src="@{/images/common/about/don.png}" alt="Team"></div>
                     <div class="member-info">
                         <span>Trưởng nhóm & Định hướng</span>
                         <h4>NTDon</h4>
@@ -30,7 +31,7 @@
                     </div>
                 </div>
                 <div class="member-item">
-                    <div class="avatar-box"><img th:src="@{images/common/about/thuc.jpg}" alt="Team"></div>
+                    <div class="avatar-box"><img th:src="@{/images/common/about/thuc.jpg}" alt="Team"></div>
                     <div class="member-info">
                         <span>Kỹ thuật viên chính</span>
                         <h4>ThucTuCo</h4>
@@ -72,7 +73,7 @@
                 giữa tư duy lập trình hiện đại và quy trình làm việc hết mình.
             </div>
         </section>
-    </div>
-
+    </main>
+    <div th:replace="fragments/footer :: footer"></div>
 </body>
 </html>
