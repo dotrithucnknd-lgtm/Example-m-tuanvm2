@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>DryGoo - Warehouse Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="card shadow">
+            <div class="d-flex justify-content-between mb-3">
+                <h3>Warehouse List</h3>
+                <a th:href="@{/warehouses/new}" class="btn btn-primary">Add New Warehouse</a>
+            </div>
+
+            <table class="table table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Address</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="w : ${warehouses}">
+                        <td th:text="${w.warehouseId}"></td>
+                        <td th:text="${w.warehouseName}"></td>
+                        <td th:text="${w.address}"></td>
+                        <td th:text="${w.status}"></td>
+                        <td>
+                            <a th:href="@{/warehouses/edit/{id}(id=${w.warehouseId})}"
+                                class="btn btn-sm btn-warning">Edit</a>
+                            <a th:href="@{/warehouses/delete/{id}(id=${w.warehouseId})}" class="btn btn-sm btn-danger"
+                                onclick="return confirm('Are you sure?')">Delete</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>
