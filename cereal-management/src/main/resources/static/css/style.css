@@ -118,6 +118,7 @@ a:hover {
     align-items: center;
     gap: 1rem;
     flex-shrink: 0;
+    
 }
 
 /* ==================== LOGIN BUTTON ==================== */
@@ -134,6 +135,7 @@ a:hover {
     border: 2px solid var(--secondary-color);
     transition: all 0.3s ease;
     cursor: pointer;
+    margin-right: 20px;
 }
 
 .btn-login:hover {
@@ -696,4 +698,29 @@ a:hover {
     .stat-number {
         font-size: 2rem;
     }
+}
+/* ==================== NOTIFICATION COLORS ==================== */
+.noti-warning {
+    border-left-color: var(--warning-color);
+}
+
+.noti-warning .feature-icon {
+    color: var(--warning-color);
+}
+
+.noti-success {
+    border-left-color: var(--success-color);
+}
+
+.noti-success .feature-icon {
+    color: var(--success-color);
+}
+
+.noti-info {
+    border-left-color: var(--secondary-color);
+}
+.feature-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
 }
