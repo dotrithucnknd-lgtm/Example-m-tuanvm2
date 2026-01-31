@@ -56,6 +56,7 @@ a:hover {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 2rem;
 }
 
 .navbar-brand {
@@ -65,7 +66,8 @@ a:hover {
     font-size: 1.5rem;
     font-weight: bold;
     color: var(--primary-color);
-    min-width: 200px;
+    min-width: auto;
+    flex-shrink: 0;
 }
 
 .navbar-brand i {
@@ -78,11 +80,20 @@ a:hover {
     color: var(--primary-color);
 }
 
+.logo-img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    display: block;
+}
+
 .navbar-menu {
     display: flex;
     list-style: none;
     gap: 2.5rem;
     align-items: center;
+    flex: 1;
+    justify-content: center;
 }
 
 .navbar-menu a {
@@ -99,6 +110,153 @@ a:hover {
 .navbar-menu a.active {
     color: var(--secondary-color);
     border-bottom-color: var(--secondary-color);
+}
+
+/* ==================== NAVBAR ACTIONS (LOGIN + USER MENU) ==================== */
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-shrink: 0;
+    
+}
+
+/* ==================== LOGIN BUTTON ==================== */
+.btn-login {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.25rem;
+    background-color: var(--secondary-color);
+    color: var(--white);
+    font-weight: 600;
+    font-size: 0.95rem;
+    border-radius: 6px;
+    border: 2px solid var(--secondary-color);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    margin-right: 20px;
+}
+
+.btn-login:hover {
+    background-color: #ff8533;
+    border-color: #ff8533;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 102, 0, 0.3);
+}
+
+.btn-login:active {
+    transform: translateY(0);
+}
+
+.btn-login i {
+    font-size: 1rem;
+}
+
+/* ==================== USER MENU DROPDOWN ==================== */
+.user-menu-wrapper {
+    position: relative;
+    margin-left: auto;
+}
+
+.user-menu-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background-color: transparent;
+    border: none;
+    color: var(--dark-text);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 6px;
+}
+
+.user-menu-btn:hover {
+    background-color: var(--light-bg);
+    color: var(--secondary-color);
+}
+
+.user-menu-btn.active {
+    background-color: var(--light-bg);
+    color: var(--secondary-color);
+}
+
+.user-menu-btn i:last-child {
+    font-size: 0.8rem;
+    transition: transform 0.3s ease;
+}
+
+.user-menu-btn.active i:last-child {
+    transform: rotate(180deg);
+}
+
+.user-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.5rem;
+    background-color: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    min-width: 250px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.user-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+    color: var(--dark-text);
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+}
+
+.dropdown-item i {
+    width: 18px;
+    text-align: center;
+    color: var(--secondary-color);
+}
+
+.dropdown-item:hover {
+    background-color: var(--light-bg);
+    color: var(--secondary-color);
+    border-left-color: var(--secondary-color);
+    padding-left: 1.5rem;
+}
+
+.dropdown-item.logout {
+    color: #e74c3c;
+}
+
+.dropdown-item.logout i {
+    color: #e74c3c;
+}
+
+.dropdown-item.logout:hover {
+    background-color: #fadbd8;
+    border-left-color: #e74c3c;
+}
+
+.dropdown-divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 0.5rem 0;
 }
 
 /* ==================== HERO SECTION ==================== */
@@ -467,11 +625,60 @@ a:hover {
         grid-template-columns: 1fr;
         text-align: center;
     }
+
+    /* Adjust dropdown for tablets */
+    .user-dropdown {
+        right: -50px;
+        min-width: 220px;
+    }
+
+    .navbar-actions {
+        gap: 0.75rem;
+    }
+
+    .btn-login {
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+    }
 }
 
 @media (max-width: 480px) {
     .navbar-brand span {
         display: none;
+    }
+
+    .navbar-actions {
+        gap: 0.5rem;
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .btn-login {
+        padding: 0.5rem 0.8rem;
+        font-size: 0.85rem;
+    }
+
+    .btn-login span {
+        display: none;
+    }
+
+    .btn-login i {
+        font-size: 1rem;
+    }
+
+    .user-menu-btn {
+        padding: 0.5rem;
+        gap: 0.25rem;
+    }
+
+    .user-dropdown {
+        right: 0;
+        min-width: 200px;
+    }
+
+    .dropdown-item {
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
     }
 
     .hero-content h1 {
@@ -491,4 +698,29 @@ a:hover {
     .stat-number {
         font-size: 2rem;
     }
+}
+/* ==================== NOTIFICATION COLORS ==================== */
+.noti-warning {
+    border-left-color: var(--warning-color);
+}
+
+.noti-warning .feature-icon {
+    color: var(--warning-color);
+}
+
+.noti-success {
+    border-left-color: var(--success-color);
+}
+
+.noti-success .feature-icon {
+    color: var(--success-color);
+}
+
+.noti-info {
+    border-left-color: var(--secondary-color);
+}
+.feature-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
 }

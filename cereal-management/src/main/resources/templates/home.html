@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,25 +8,13 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
+
 <body>
     <!-- Navigation Bar -->
     <nav class="navbar">
         <div class="container">
             <div class="navbar-brand">
-                <svg class="logo-svg" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Warehouse building -->
-                    <rect x="5" y="15" width="30" height="20" fill="currentColor" opacity="0.3"/>
-                    <rect x="8" y="18" width="24" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                    <!-- Door -->
-                    <rect x="16" y="20" width="8" height="12" fill="currentColor" opacity="0.5"/>
-                    <!-- Windows -->
-                    <circle cx="11" cy="22" r="1.5" fill="currentColor"/>
-                    <circle cx="11" cy="27" r="1.5" fill="currentColor"/>
-                    <circle cx="29" cy="22" r="1.5" fill="currentColor"/>
-                    <circle cx="29" cy="27" r="1.5" fill="currentColor"/>
-                    <!-- Roof -->
-                    <polygon points="5,15 20,5 35,15" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.5"/>
-                </svg>
+                <img src="/images/logo-drygoo.png" alt="Quản Lý Kho Logo" class="logo-img">
                 <span>Quản Lý Kho</span>
             </div>
             <ul class="navbar-menu">
@@ -34,6 +23,57 @@
                 <li><a href="#features">Tính Năng</a></li>
                 <li><a href="/about">Về Chúng Tôi</a></li>
             </ul>
+            <!-- Right Side Menu (Login + User Menu) -->
+            <div class="navbar-actions">
+                <!-- Login Button -->
+                <a href="/login" class="btn-login">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Đăng Nhập</span>
+                </a>
+
+                <!-- User Menu Dropdown -->
+                <div class="user-menu-wrapper">
+                    <button class="user-menu-btn" id="userMenuBtn">
+                        <i class="fas fa-user-circle"></i>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <a href="/profile" class="dropdown-item">
+                            <i class="fas fa-user"></i>
+                            <span>Hồ Sơ Người Dùng</span>
+                        </a>
+                        <a href="/publicProduct" class="dropdown-item">
+                            <i class="fas fa-boxes"></i>
+                            <span>Sản phẩm công khai</span>
+                        </a>
+                        <a href="/warehouse" class="dropdown-item">
+                            <i class="fas fa-warehouse"></i>
+                            <span>Kho Của Bạn</span>
+                        </a>
+                        <a href="/inventory" class="dropdown-item">
+                            <i class="fas fa-boxes"></i>
+                            <span>Quản Lý Hàng Tồn</span>
+                        </a>
+                        <a href="/reports" class="dropdown-item">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Báo Cáo & Thống Kê</span>
+                        </a>
+                        <a href="/settings" class="dropdown-item">
+                            <i class="fas fa-cog"></i>
+                            <span>Cài Đặt Hệ Thống</span>
+                        </a>
+                        <a href="/help" class="dropdown-item">
+                            <i class="fas fa-question-circle"></i>
+                            <span>Trợ Giúp & Hỗ Trợ</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="/logout" class="dropdown-item logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Đăng Xuất</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
     </nav>
 
@@ -42,15 +82,16 @@
         <div class="container">
             <div class="hero-content">
                 <h1>Committed To <span class="highlight">Superior Quality</span> And Results</h1>
-                <p>Moving male there under air all beast lesser creeping saying wherein two y ness saw set meat our. Whose give day. Morning own fifth from Were in darkness. Female bring abundantly and research</p>
+                <p>Moving male there under air all beast lesser creeping saying wherein two y ness saw set meat our.
+                    Whose give day. Morning own fifth from Were in darkness. Female bring abundantly and research</p>
                 <div class="hero-buttons">
                     <a href="/dashboard" class="btn btn-primary">
-                        <i class="fas fa-arrow-right"></i> View Project
+                        <i class="fas fa-arrow-right"></i> View Dashboard
                     </a>
                 </div>
             </div>
             <div class="hero-image">
-                <img src="https://via.placeholder.com/600x500/f0f0f0/999?text=Construction+Team" alt="Construction Team">
+                <img src="/images/vuavu-homepage.jpg" alt="Construction Team">
             </div>
         </div>
     </section>
@@ -106,87 +147,87 @@
                 </div>
 
                 <!-- Feature 6 -->
-                <div class="feature-card">
+                <a href="/notifications" class="feature-card feature-link">
                     <div class="feature-icon">
                         <i class="fas fa-bell"></i>
                     </div>
                     <h3>Thông Báo & Cảnh Báo</h3>
                     <p>Nhận thông báo khi hàng tồn kho thấp hoặc có đơn hàng mới</p>
-                </div>
+                </a>
             </div>
         </div>
-    </section>
+        </section>
+                <!-- Stats Section -->
+                <section class="stats">
+                    <div class="container">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h3 class="stat-number">1,250</h3>
+                                <p class="stat-label">Sản Phẩm Quản Lý</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3 class="stat-number">450</h3>
+                                <p class="stat-label">Đơn Hàng Hôm Nay</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3 class="stat-number">98%</h3>
+                                <p class="stat-label">Tỉ Lệ Đúng Hạn</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3 class="stat-number">24/7</h3>
+                                <p class="stat-label">Hỗ Trợ Khách Hàng</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
-    <!-- Stats Section -->
-    <section class="stats">
-        <div class="container">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <h3 class="stat-number">1,250</h3>
-                    <p class="stat-label">Sản Phẩm Quản Lý</p>
-                </div>
-                <div class="stat-card">
-                    <h3 class="stat-number">450</h3>
-                    <p class="stat-label">Đơn Hàng Hôm Nay</p>
-                </div>
-                <div class="stat-card">
-                    <h3 class="stat-number">98%</h3>
-                    <p class="stat-label">Tỉ Lệ Đúng Hạn</p>
-                </div>
-                <div class="stat-card">
-                    <h3 class="stat-number">24/7</h3>
-                    <p class="stat-label">Hỗ Trợ Khách Hàng</p>
-                </div>
-            </div>
-        </div>
-    </section>
+                <!-- CTA Section -->
+                <section class="cta">
+                    <div class="container">
+                        <h2>Sẵn Sàng Để Bắt Đầu?</h2>
+                        <p>Tham gia với hàng trăm doanh nghiệp đang sử dụng hệ thống của chúng tôi</p>
+                        <a href="/dashboard" class="btn btn-primary btn-large">
+                            <i class="fas fa-rocket"></i> Truy Cập Hệ Thống Ngay
+                        </a>
+                    </div>
+                </section>
 
-    <!-- CTA Section -->
-    <section class="cta">
-        <div class="container">
-            <h2>Sẵn Sàng Để Bắt Đầu?</h2>
-            <p>Tham gia với hàng trăm doanh nghiệp đang sử dụng hệ thống của chúng tôi</p>
-            <a href="/dashboard" class="btn btn-primary btn-large">
-                <i class="fas fa-rocket"></i> Truy Cập Hệ Thống Ngay
-            </a>
-        </div>
-    </section>
+                <!-- Footer -->
+                <footer class="footer">
+                    <div class="container">
+                        <div class="footer-content">
+                            <div class="footer-section">
+                                <h4>Về Hệ Thống</h4>
+                                <ul>
+                                    <li><a href="/about">Về Chúng Tôi</a></li>
+                                    <li><a href="#features">Tính Năng</a></li>
+                                    <li><a href="#">Tài Liệu</a></li>
+                                </ul>
+                            </div>
+                            <div class="footer-section">
+                                <h4>Hỗ Trợ</h4>
+                                <ul>
+                                    <li><a href="#">Trợ Giúp</a></li>
+                                    <li><a href="#">Liên Hệ</a></li>
+                                    <li><a href="#">FAQ</a></li>
+                                </ul>
+                            </div>
+                            <div class="footer-section">
+                                <h4>Pháp Lý</h4>
+                                <ul>
+                                    <li><a href="#">Điều Khoản Sử Dụng</a></li>
+                                    <li><a href="#">Chính Sách Bảo Mật</a></li>
+                                    <li><a href="#">Chính Sách Cookie</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="footer-bottom">
+                            <p>&copy; 2026 Hệ Thống Quản Lý Kho Xuất Nhập Khẩu. Tất cả quyền được bảo lưu.</p>
+                        </div>
+                    </div>
+                </footer>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <h4>Về Hệ Thống</h4>
-                    <ul>
-                        <li><a href="/about">Về Chúng Tôi</a></li>
-                        <li><a href="#features">Tính Năng</a></li>
-                        <li><a href="#">Tài Liệu</a></li>
-                    </ul>
-                </div>
-                <div class="footer-section">
-                    <h4>Hỗ Trợ</h4>
-                    <ul>
-                        <li><a href="#">Trợ Giúp</a></li>
-                        <li><a href="#">Liên Hệ</a></li>
-                        <li><a href="#">FAQ</a></li>
-                    </ul>
-                </div>
-                <div class="footer-section">
-                    <h4>Pháp Lý</h4>
-                    <ul>
-                        <li><a href="#">Điều Khoản Sử Dụng</a></li>
-                        <li><a href="#">Chính Sách Bảo Mật</a></li>
-                        <li><a href="#">Chính Sách Cookie</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 Hệ Thống Quản Lý Kho Xuất Nhập Khẩu. Tất cả quyền được bảo lưu.</p>
-            </div>
-        </div>
-    </footer>
-
-    <script th:src="@{/js/script.js}"></script>
+                <script th:src="@{/js/script.js}"></script>
 </body>
+
 </html>
