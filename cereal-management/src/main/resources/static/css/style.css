@@ -699,3 +699,28 @@ a:hover {
         font-size: 2rem;
     }
 }
+/* ==================== NOTIFICATION COLORS ==================== */
+.noti-warning {
+    border-left-color: var(--warning-color);
+}
+
+.noti-warning .feature-icon {
+    color: var(--warning-color);
+}
+
+.noti-success {
+    border-left-color: var(--success-color);
+}
+
+.noti-success .feature-icon {
+    color: var(--success-color);
+}
+
+.noti-info {
+    border-left-color: var(--secondary-color);
+}
+.feature-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
