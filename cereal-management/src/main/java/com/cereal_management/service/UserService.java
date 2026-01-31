@@ -58,6 +58,7 @@ public class UserService {
     public boolean register(String username, String password, String email) {
         if (username == null || username.isBlank()) return false;
         if (userRepository.findByUsername(username).orElse(null) != null) return false;
+        if (findByEmail(email) != null) return false;
         userRepository.save(new User(username, passwordEncoder.encode(password), email));
         return true;
     }
@@ -65,7 +66,8 @@ public class UserService {
     public boolean resetPasswordByEmail(String email, String newPassword) {
         User u = findByEmail(email);
         if (u == null) return false;
-        u.setPassword(newPassword);
+        u.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(u);
         return true;
     }
 
