@@ -1,7 +1,7 @@
 package com.cereal_management.model;
 
 public enum NotificationType {
-    INFO,
-    WARNING,
-    SUCCESS
+    SYSTEM, // Tin nhắn hệ thống
+    MANAGEMENT, // Thông báo từ cấp trên
+    CRITICAL // Thông báo khẩn về tình trạng kho
 }
