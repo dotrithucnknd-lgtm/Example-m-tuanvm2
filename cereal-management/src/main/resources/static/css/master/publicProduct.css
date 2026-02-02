@@ -12,7 +12,6 @@
 
 /* Khoảng trống để nội dung không bị đè bởi navbar cố định */
 body {
-    padding-top: 80px; 
     background-color: #f8f9fa;
 }
 
