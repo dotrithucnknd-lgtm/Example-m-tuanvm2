@@ -1,5 +1,8 @@
+server:
+  port: 8080
+
 weather:
   api:
-    url: https://api.openweathermap.org/data/2.5/weather
-    key: 
-    city: Hanoi
+    url: https://api.open-meteo.com/v1/forecast
+    latitude: 21.03     # Hà Nội
+    longitude: 105.85
