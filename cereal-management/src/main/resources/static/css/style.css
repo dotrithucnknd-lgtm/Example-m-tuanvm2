@@ -118,6 +118,7 @@ a:hover {
     align-items: center;
     gap: 1rem;
     flex-shrink: 0;
+    
 }
 
 /* ==================== LOGIN BUTTON ==================== */
@@ -134,6 +135,7 @@ a:hover {
     border: 2px solid var(--secondary-color);
     transition: all 0.3s ease;
     cursor: pointer;
+    margin-right: 20px;
 }
 
 .btn-login:hover {
@@ -696,4 +698,53 @@ a:hover {
     .stat-number {
         font-size: 2rem;
     }
+}
+/* ==================== NOTIFICATION COLORS ==================== */
+.noti-warning {
+    border-left-color: var(--warning-color);
+}
+
+.noti-warning .feature-icon {
+    color: var(--warning-color);
+}
+
+.noti-success {
+    border-left-color: var(--success-color);
+}
+
+.noti-success .feature-icon {
+    color: var(--success-color);
+}
+
+.noti-info {
+    border-left-color: var(--secondary-color);
+}
+.feature-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+/* System message */
+.noti-system {
+    border-left: 6px solid #3498db;
+    background-color: #eef6fd;
+}
+
+/* Management message */
+.noti-management {
+    border-left: 6px solid #f39c12;
+    background-color: #fff6e5;
+}
+
+/* Critical alert */
+.noti-critical {
+    border-left: 6px solid #e74c3c;
+    background-color: #fdecea;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 rgba(231,76,60,0.4); }
+    50% { box-shadow: 0 0 10px rgba(231,76,60,0.8); }
+    100% { box-shadow: 0 0 0 rgba(231,76,60,0.4); }
 }
