@@ -1,5 +1,6 @@
 package com.cereal_management.controller;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -7,12 +8,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.cereal_management.model.Import;
 import com.cereal_management.model.Product;
 import com.cereal_management.model.Warehouse;
 import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.repository.WarehouseRepository;
+import com.cereal_management.service.ImportService;
 
 @Controller
 @RequestMapping("/import")
@@ -24,6 +31,12 @@ public class ImportController {
     @Autowired
     private ProductRepository productRepository;
 
+    @Autowired
+    private ImportService importService;
+
+    /**
+     * Show import form page
+     */
     @GetMapping
     public String showImportForm(Model model) {
         // Lấy tất cả warehouse
@@ -35,5 +48,168 @@ public class ImportController {
         model.addAttribute("products", products != null ? products : new ArrayList<Product>());
 
         return "import-form";
+    }
+
+    /**
+     * Save a new import record
+     */
+    @PostMapping("/save")
+    public String saveImport(
+            @RequestParam(name = "warehouseId") Long warehouseId,
+            @RequestParam(name = "importDate") LocalDate importDate,
+            @RequestParam(name = "supplier") String supplierName,
+            @RequestParam(name = "invoiceNumber") String invoiceNumber,
+            @RequestParam(name = "zone") String zone,
+            @RequestParam(name = "shelf") String shelf,
+            @RequestParam(name = "position") String position,
+            @RequestParam(name = "receiveDate") LocalDate receiveDate,
+            @RequestParam(name = "receivedBy", required = false) String receivedBy,
+            @RequestParam(name = "description", required = false) String description,
+            RedirectAttributes redirectAttributes) {
+        
+        try {
+            // Validate inputs
+            if (warehouseId == null || importDate == null || supplierName == null || supplierName.trim().isEmpty()
+                    || invoiceNumber == null || invoiceNumber.trim().isEmpty()) {
+                redirectAttributes.addFlashAttribute("error", "Vui lòng điền tất cả các trường bắt buộc");
+                return "redirect:/import";
+            }
+
+            // Get warehouse
+            Warehouse warehouse = warehouseRepository.findById(warehouseId).orElse(null);
+            if (warehouse == null) {
+                redirectAttributes.addFlashAttribute("error", "Kho hàng không tồn tại");
+                return "redirect:/import";
+            }
+
+            // Create new import record
+            Import importRecord = new Import();
+            importRecord.setWarehouse(warehouse);
+            importRecord.setImportDate(importDate);
+            importRecord.setSupplierName(supplierName.trim());
+            importRecord.setInvoiceNumber(invoiceNumber.trim());
+            importRecord.setZone(zone.trim());
+            importRecord.setShelf(shelf.trim());
+            importRecord.setPosition(position.trim());
+            importRecord.setReceiveDate(receiveDate);
+            importRecord.setReceivedBy(receivedBy != null ? receivedBy.trim() : null);
+            importRecord.setDescription(description != null ? description.trim() : null);
+
+            // Save import record
+            Import savedImport = importService.saveImport(importRecord);
+
+            redirectAttributes.addFlashAttribute("success", 
+                "Tạo đơn nhập hàng thành công. ID: " + savedImport.getImportId());
+            return "redirect:/import";
+
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Lỗi khi lưu đơn nhập hàng: " + e.getMessage());
+            return "redirect:/import";
+        }
+    }
+
+    /**
+     * Get list of all imports
+     */
+    @GetMapping("/list")
+    public String listImports(Model model) {
+        List<Import> imports = importService.getAllImports();
+        model.addAttribute("imports", imports);
+        return "import-list";
+    }
+
+    /**
+     * Get import details by ID
+     */
+    @GetMapping("/{importId}")
+    public String getImportDetails(@PathVariable Long importId, Model model, RedirectAttributes redirectAttributes) {
+        try {
+            Import importRecord = importService.getImportById(importId);
+            if (importRecord == null) {
+                redirectAttributes.addFlashAttribute("error", "Đơn nhập hàng không tồn tại");
+                return "redirect:/import/list";
+            }
+            model.addAttribute("import", importRecord);
+            return "import-detail";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Lỗi khi lấy thông tin: " + e.getMessage());
+            return "redirect:/import/list";
+        }
+    }
+
+    /**
+     * Delete import by ID
+     */
+    @PostMapping("/{importId}/delete")
+    public String deleteImport(@PathVariable Long importId, RedirectAttributes redirectAttributes) {
+        try {
+            if (!importService.importExists(importId)) {
+                redirectAttributes.addFlashAttribute("error", "Đơn nhập hàng không tồn tại");
+                return "redirect:/import/list";
+            }
+            importService.deleteImport(importId);
+            redirectAttributes.addFlashAttribute("success", "Xóa đơn nhập hàng thành công");
+            return "redirect:/import/list";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Lỗi khi xóa: " + e.getMessage());
+            return "redirect:/import/list";
+        }
+    }
+
+    /**
+     * Search imports by warehouse
+     */
+    @GetMapping("/search/warehouse")
+    public String searchByWarehouse(@RequestParam(name = "warehouseId") Long warehouseId, Model model) {
+        try {
+            List<Import> imports = importService.getImportsByWarehouse(warehouseId);
+            List<Warehouse> warehouses = warehouseRepository.findAll();
+            
+            model.addAttribute("imports", imports);
+            model.addAttribute("warehouses", warehouses);
+            model.addAttribute("selectedWarehouseId", warehouseId);
+            return "import-list";
+        } catch (Exception e) {
+            model.addAttribute("error", "Lỗi khi tìm kiếm: " + e.getMessage());
+            return "import-list";
+        }
+    }
+
+    /**
+     * Search imports by date range
+     */
+    @GetMapping("/search/date")
+    public String searchByDateRange(
+            @RequestParam(name = "startDate") LocalDate startDate,
+            @RequestParam(name = "endDate") LocalDate endDate,
+            Model model) {
+        try {
+            List<Import> imports = importService.getImportsByDateRange(startDate, endDate);
+            
+            model.addAttribute("imports", imports);
+            model.addAttribute("startDate", startDate);
+            model.addAttribute("endDate", endDate);
+            return "import-list";
+        } catch (Exception e) {
+            model.addAttribute("error", "Lỗi khi tìm kiếm: " + e.getMessage());
+            return "import-list";
+        }
+    }
+
+    /**
+     * Search imports by supplier
+     */
+    @GetMapping("/search/supplier")
+    public String searchBySupplier(@RequestParam(name = "supplierName") String supplierName, Model model) {
+        try {
+            List<Import> imports = importService.getImportsBySupplier(supplierName);
+            
+            model.addAttribute("imports", imports);
+            model.addAttribute("supplierName", supplierName);
+            return "import-list";
+        } catch (Exception e) {
+            model.addAttribute("error", "Lỗi khi tìm kiếm: " + e.getMessage());
+            return "import-list";
+        }
     }
 }
