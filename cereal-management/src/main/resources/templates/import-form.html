@@ -75,117 +75,97 @@
                     <fieldset class="form-section">
                         <legend><i class="fas fa-boxes"></i> Chi Tiết Sản Phẩm</legend>
                         
-                        <div class="product-list-header">
-                            <h3>Danh Sách Sản Phẩm Nhập</h3>
-                            <button type="button" class="btn-add-product" id="addProductBtn">
-                                <i class="fas fa-plus"></i> Thêm Sản Phẩm
-                            </button>
-                        </div>
+                        <!-- Product Input Form -->
+                        <div class="product-input-section" id="productInputSection">
+                            <h3>Thêm Sản Phẩm Nhập</h3>
+                            <div class="product-input-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="inputProductId" class="form-label">
+                                            <span>Sản Phẩm</span>
+                                            <span class="required">*</span>
+                                        </label>
+                                        <select id="inputProductId" class="form-control" required>
+                                            <option value="">-- Chọn sản phẩm --</option>
+                                            <option th:each="product : ${products}" 
+                                                    th:value="${product.productId}" 
+                                                    th:text="${product.productName}">
+                                            </option>
+                                        </select>
+                                    </div>
 
-                        <div id="productsList" class="products-list">
-                            <!-- Product rows will be added here dynamically -->
-                            <div class="product-item">
-                                <div class="product-item-header">
-                                    <span class="product-number">Sản Phẩm 1</span>
-                                    <button type="button" class="btn-remove" onclick="removeProduct(this)">
-                                        <i class="fas fa-trash"></i>
+                                    <div class="form-group">
+                                        <label for="inputBatchCode" class="form-label">
+                                            <span>Số Lô</span>
+                                            <span class="required">*</span>
+                                        </label>
+                                        <input type="text" id="inputBatchCode" class="form-control" 
+                                               placeholder="Mã lô" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="inputQuantity" class="form-label">
+                                            <span>Số Lượng</span>
+                                            <span class="required">*</span>
+                                        </label>
+                                        <input type="number" id="inputQuantity" class="form-control" 
+                                               min="1" step="1" placeholder="0" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="inputUnit" class="form-label">
+                                            <span>Đơn Vị</span>
+                                            <span class="required">*</span>
+                                        </label>
+                                        <select id="inputUnit" class="form-control" required>
+                                            <option value="">-- Chọn --</option>
+                                            <option value="KG">kg</option>
+                                            <option value="TON">tấn</option>
+                                            <option value="BAG">bao</option>
+                                            <option value="BOX">hộp</option>
+                                            <option value="LITER">L</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="inputManufacturingDate" class="form-label">Ngày Sản Xuất</label>
+                                        <input type="date" id="inputManufacturingDate" class="form-control">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="inputExpiryDate" class="form-label">
+                                            <span>Ngày Hết Hạn</span>
+                                            <span class="required">*</span>
+                                        </label>
+                                        <input type="date" id="inputExpiryDate" class="form-control" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="inputQuality" class="form-label">Chất Lượng</label>
+                                        <select id="inputQuality" class="form-control">
+                                            <option value="">-- Chọn --</option>
+                                            <option value="EXCELLENT">Xuất sắc</option>
+                                            <option value="GOOD">Tốt</option>
+                                            <option value="FAIR">Trung bình</option>
+                                            <option value="POOR">Kém</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="inputNotes" class="form-label">Ghi Chú</label>
+                                        <input type="text" id="inputNotes" class="form-control" placeholder="Ghi chú">
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <button type="button" class="btn btn-primary" id="addProductBtn">
+                                        <i class="fas fa-plus"></i> Thêm Sản Phẩm
                                     </button>
                                 </div>
-                                
-                                <div class="product-fields">
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label class="form-label">
-                                                <span>Sản Phẩm</span>
-                                                <span class="required">*</span>
-                                            </label>
-                                            <select name="productId[]" class="form-control product-select" required>
-                                                <option value="">-- Chọn sản phẩm --</option>
-                                                <option th:each="product : ${products}" 
-                                                        th:value="${product.productId}" 
-                                                        th:text="${product.productName}">
-                                                </option>
-                                            </select>
-                                        </div>
-
-                                        <div class="form-group">
-                                            <label class="form-label">
-                                                <span>Số Lô (Batch)</span>
-                                                <span class="required">*</span>
-                                            </label>
-                                            <input type="text" name="batchCode[]" class="form-control" 
-                                                   placeholder="Mã lô" required>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label class="form-label">
-                                                <span>Số Lượng</span>
-                                                <span class="required">*</span>
-                                            </label>
-                                            <input type="number" name="quantity[]" class="form-control" 
-                                                   min="1" step="1" placeholder="0" required>
-                                        </div>
-
-                                        <div class="form-group">
-                                            <label class="form-label">
-                                                <span>Đơn Vị</span>
-                                                <span class="required">*</span>
-                                            </label>
-                                            <select name="unit[]" class="form-control" required>
-                                                <option value="">-- Chọn đơn vị --</option>
-                                                <option value="KG">Kilogram (kg)</option>
-                                                <option value="TON">Tấn (tấn)</option>
-                                                <option value="BAG">Bao (bao)</option>
-                                                <option value="BOX">Hộp (hộp)</option>
-                                                <option value="LITER">Lít (L)</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label class="form-label">
-                                                <span>Ngày Sản Xuất</span>
-                                            </label>
-                                            <input type="date" name="manufacturingDate[]" class="form-control">
-                                        </div>
-
-                                        <div class="form-group">
-                                            <label class="form-label">
-                                                <span>Ngày Hết Hạn</span>
-                                                <span class="required">*</span>
-                                            </label>
-                                            <input type="date" name="expiryDate[]" class="form-control" required>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-row">
-                                        <div class="form-group">
-                                            <label class="form-label">
-                                                <span>Chất Lượng</span>
-                                            </label>
-                                            <select name="quality[]" class="form-control">
-                                                <option value="">-- Chọn chất lượng --</option>
-                                                <option value="EXCELLENT">Xuất sắc</option>
-                                                <option value="GOOD">Tốt</option>
-                                                <option value="FAIR">Trung bình</option>
-                                                <option value="POOR">Kém</option>
-                                            </select>
-                                        </div>
-
-                                        <div class="form-group">
-                                            <label class="form-label">
-                                                <span>Ghi Chú</span>
-                                            </label>
-                                            <input type="text" name="notes[]" class="form-control" 
-                                                   placeholder="Ghi chú sản phẩm">
-                                        </div>
-                                    </div>
-                                </div>
                             </div>
-                        </div>
+                        </div>                                   
                     </fieldset>
 
                     <!-- Storage Location Section -->
@@ -289,138 +269,136 @@
             const productsList = document.getElementById('productsList');
             const productCount = productsList.children.length + 1;
             
-            const newProduct = document.createElement('div');
-            newProduct.className = 'product-item';
-            newProduct.innerHTML = `
-                <div class="product-item-header">
-                    <span class="product-number">Sản Phẩm ${productCount}</span>
+            const newRow = document.createElement('tr');
+            newRow.className = 'product-row';
+            newRow.innerHTML = `
+                <td class="row-number">${productCount}</td>
+                <td>
+                    <select name="productId[]" class="form-control product-select" required>
+                        <option value="">-- Chọn sản phẩm --</option>
+                        <option th:each="product : ${products}" 
+                                th:value="${product.productId}" 
+                                th:text="${product.productName}">
+                        </option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text" name="batchCode[]" class="form-control" placeholder="Mã lô" required>
+                </td>
+                <td>
+                    <input type="number" name="quantity[]" class="form-control" min="1" step="1" placeholder="0" required>
+                </td>
+                <td>
+                    <select name="unit[]" class="form-control" required>
+                        <option value="">-- Chọn --</option>
+                        <option value="KG">kg</option>
+                        <option value="TON">tấn</option>
+                        <option value="BAG">bao</option>
+                        <option value="BOX">hộp</option>
+                        <option value="LITER">L</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="date" name="manufacturingDate[]" class="form-control">
+                </td>
+                <td>
+                    <input type="date" name="expiryDate[]" class="form-control" required>
+                </td>
+                <td>
+                    <select name="quality[]" class="form-control">
+                        <option value="">-- Chọn --</option>
+                        <option value="EXCELLENT">Xuất sắc</option>
+                        <option value="GOOD">Tốt</option>
+                        <option value="FAIR">Trung bình</option>
+                        <option value="POOR">Kém</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text" name="notes[]" class="form-control" placeholder="Ghi chú">
+                </td>
+                <td>
                     <button type="button" class="btn-remove" onclick="removeProduct(this)">
                         <i class="fas fa-trash"></i>
                     </button>
-                </div>
-                
-                <div class="product-fields">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">
-                                <span>Sản Phẩm</span>
-                                <span class="required">*</span>
-                            </label>
-                            <select name="productId[]" class="form-control product-select" required>
-                                <option value="">-- Chọn sản phẩm --</option>
-                                <option th:each="product : ${products}" 
-                                        th:value="${product.productId}" 
-                                        th:text="${product.productName}">
-                                </option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">
-                                <span>Số Lô (Batch)</span>
-                                <span class="required">*</span>
-                            </label>
-                            <input type="text" name="batchCode[]" class="form-control" 
-                                   placeholder="Mã lô" required>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">
-                                <span>Số Lượng</span>
-                                <span class="required">*</span>
-                            </label>
-                            <input type="number" name="quantity[]" class="form-control" 
-                                   min="1" step="1" placeholder="0" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">
-                                <span>Đơn Vị</span>
-                                <span class="required">*</span>
-                            </label>
-                            <select name="unit[]" class="form-control" required>
-                                <option value="">-- Chọn đơn vị --</option>
-                                <option value="KG">Kilogram (kg)</option>
-                                <option value="TON">Tấn (tấn)</option>
-                                <option value="BAG">Bao (bao)</option>
-                                <option value="BOX">Hộp (hộp)</option>
-                                <option value="LITER">Lít (L)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">
-                                <span>Ngày Sản Xuất</span>
-                            </label>
-                            <input type="date" name="manufacturingDate[]" class="form-control">
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">
-                                <span>Ngày Hết Hạn</span>
-                                <span class="required">*</span>
-                            </label>
-                            <input type="date" name="expiryDate[]" class="form-control" required>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">
-                                <span>Chất Lượng</span>
-                            </label>
-                            <select name="quality[]" class="form-control">
-                                <option value="">-- Chọn chất lượng --</option>
-                                <option value="EXCELLENT">Xuất sắc</option>
-                                <option value="GOOD">Tốt</option>
-                                <option value="FAIR">Trung bình</option>
-                                <option value="POOR">Kém</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">
-                                <span>Ghi Chú</span>
-                            </label>
-                            <input type="text" name="notes[]" class="form-control" 
-                                   placeholder="Ghi chú sản phẩm">
-                        </div>
-                    </div>
-                </div>
+                </td>
             `;
-            productsList.appendChild(newProduct);
+            productsList.appendChild(newRow);
         });
 
         function removeProduct(btn) {
             const productsList = document.getElementById('productsList');
             if (productsList.children.length > 1) {
-                btn.closest('.product-item').remove();
-                updateProductNumbers();
-            } else {
-                alert('Phải có ít nhất một sản phẩm trong đơn nhập hàng');
-            }
-        }
-
-        function updateProductNumbers() {
-            const products = document.querySelectorAll('.product-item');
-            products.forEach((product, index) => {
-                product.querySelector('.product-number').textContent = `Sản Phẩm ${index + 1}`;
-            });
-        }
-
-        // Form validation
-        document.getElementById('importForm').addEventListener('submit', function(e) {
-            const products = document.querySelectorAll('.product-item');
-            if (products.length === 0) {
-                e.preventDefault();
-                alert('Vui lòng thêm ít nhất một sản phẩm');
-                return false;
-            }
-        });
-    </script>
-</body>
-</html>
+                btn.closest('.product-row').remove();
+                // Add Product functionality - Get values from input fields
+                document.getElementById('addProductBtn').addEventListener('click', function(e) {
+                    e.preventDefault();
+            
+                    // Validate required fields
+                    const productId = document.getElementById('inputProductId').value;
+                    const batchCode = document.getElementById('inputBatchCode').value;
+                    const quantity = document.getElementById('inputQuantity').value;
+                    const unit = document.getElementById('inputUnit').value;
+                    const expiryDate = document.getElementById('inputExpiryDate').value;
+            
+                    if (!productId || !batchCode || !quantity || !unit || !expiryDate) {
+                        alert('Vui lòng điền tất cả các trường bắt buộc');
+                        return;
+                    }
+            
+                    // Get product name from select
+                    const productSelect = document.getElementById('inputProductId');
+                    const productName = productSelect.options[productSelect.selectedIndex].text;
+            
+                    // Get quality label
+                    const qualitySelect = document.getElementById('inputQuality');
+                    const qualityLabel = qualitySelect.value ? qualitySelect.options[qualitySelect.selectedIndex].text : '';
+            
+                    // Get unit label
+                    const unitSelect = document.getElementById('inputUnit');
+                    const unitLabel = unitSelect.options[unitSelect.selectedIndex].text;
+            
+                    const productsList = document.getElementById('productsList');
+                    const productCount = productsList.children.length + 1;
+            
+                    const newRow = document.createElement('tr');
+                    newRow.className = 'product-row';
+                    newRow.innerHTML = `
+                        <td class="row-number">${productCount}</td>
+                        <td>${productName}</td>
+                        <td>${batchCode}</td>
+                        <td>${quantity}</td>
+                        <td>${unitLabel}</td>
+                        <td>${document.getElementById('inputManufacturingDate').value || '-'}</td>
+                        <td>${expiryDate}</td>
+                        <td>${qualityLabel || '-'}</td>
+                        <td>${document.getElementById('inputNotes').value || '-'}</td>
+                        <td>
+                            <button type="button" class="btn-remove" onclick="removeProduct(this)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                        <!-- Hidden inputs for form submission -->
+                        <input type="hidden" name="productId[]" value="${productId}">
+                        <input type="hidden" name="batchCode[]" value="${batchCode}">
+                        <input type="hidden" name="quantity[]" value="${quantity}">
+                        <input type="hidden" name="unit[]" value="${unit}">
+                        <input type="hidden" name="manufacturingDate[]" value="${document.getElementById('inputManufacturingDate').value}">
+                        <input type="hidden" name="expiryDate[]" value="${expiryDate}">
+                        <input type="hidden" name="quality[]" value="${document.getElementById('inputQuality').value}">
+                        <input type="hidden" name="notes[]" value="${document.getElementById('inputNotes').value}">
+                    `;
+                    productsList.appendChild(newRow);
+            
+                    // Clear input fields
+                    document.getElementById('inputProductId').value = '';
+                    document.getElementById('inputBatchCode').value = '';
+                    document.getElementById('inputQuantity').value = '';
+                    document.getElementById('inputUnit').value = '';
+                    document.getElementById('inputManufacturingDate').value = '';
+                    document.getElementById('inputExpiryDate').value = '';
+                    document.getElementById('inputQuality').value = '';
+                    document.getElementById('inputNotes').value = '';
+            
+                    // Focus back to first field
+                    document.getElementById('inputProductId').focus();
+                });
