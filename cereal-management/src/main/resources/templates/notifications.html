@@ -27,8 +27,8 @@
                     </div>
 
                     <h3 th:text="${noti.title}">Notification Title</h3>
-                    <p th:text="${noti.message}">
-                        Notification message goes here
+                    <p th:text="${noti.content}">
+                        Notification content goes here
                     </p>
 
                     <small th:text="${#temporals.format(noti.createdAt, 'dd/MM/yyyy HH:mm')}">

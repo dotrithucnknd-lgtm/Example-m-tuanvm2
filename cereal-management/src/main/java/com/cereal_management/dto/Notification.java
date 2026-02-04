@@ -18,5 +18,19 @@ public class Notification {
         this.createdAt = createdAt;
     }
 
-    // getters
+    public String getTitle() {
+        return title;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public NotificationType getType() {
+        return type;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 }

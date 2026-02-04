@@ -15,8 +15,9 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Query("""
         SELECT n FROM Notification n
         WHERE (:type IS NULL OR n.type = :type)
-          AND (:fromDate IS NULL OR n.createdAt >= :fromDate)
-          AND (:toDate IS NULL OR n.createdAt <= :toDate)
+          AND (:fromDate IS NULL OR CAST(n.createdAt AS date) >= :fromDate)
+          AND (:toDate IS NULL OR CAST(n.createdAt AS date) <= :toDate)
+        ORDER BY n.createdAt DESC
     """)
     List<Notification> filter(
             @Param("fromDate") LocalDate fromDate,
