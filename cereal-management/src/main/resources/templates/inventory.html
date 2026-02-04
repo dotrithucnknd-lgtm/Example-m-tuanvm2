@@ -31,33 +31,62 @@
         <div class="container">
             <h2 class="inventory-section-title">Product Inventory</h2>
 
-            <!-- Search and Filter Controls -->
-            <div class="inventory-controls">
+            <!-- Search and Filter Controls (server-side via query params) -->
+            <form class="inventory-controls" th:action="@{/inventory}" method="get">
                 <div class="search-box">
                     <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Search by name or SKU">
+                    <input type="text"
+                           name="search"
+                           placeholder="Search by name or SKU"
+                           th:value="${search}">
                 </div>
                 <div class="filter-controls">
                     <div class="filter-group">
                         <label>Sort by:</label>
-                        <button class="filter-btn">
-                            SKU <i class="fas fa-chevron-down"></i>
-                        </button>
+                        <select class="filter-btn" name="sortField">
+                            <option value="productCode"
+                                    th:selected="${sortField} == 'productCode'">SKU</option>
+                            <option value="productName"
+                                    th:selected="${sortField} == 'productName'">Product Name</option>
+                            <option value="category"
+                                    th:selected="${sortField} == 'category'">Category</option>
+                        </select>
+                        <select class="filter-btn" name="sortDir">
+                            <option value="asc"
+                                    th:selected="${sortDir} == 'asc'">Asc</option>
+                            <option value="desc"
+                                    th:selected="${sortDir} == 'desc'">Desc</option>
+                        </select>
                     </div>
                     <div class="filter-group">
                         <label>Filter category:</label>
-                        <button class="filter-btn">
-                            All categories <i class="fas fa-chevron-down"></i>
-                        </button>
+                        <select class="filter-btn" name="category">
+                            <option value="" th:selected="${category} == null or category == ''">
+                                All categories
+                            </option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat}"
+                                    th:text="${cat}"
+                                    th:selected="${category} == cat"></option>
+                        </select>
                     </div>
                     <div class="filter-group">
                         <label>Filter status:</label>
-                        <button class="filter-btn">
-                            All status <i class="fas fa-chevron-down"></i>
-                        </button>
+                        <select class="filter-btn" name="status">
+                            <option value="" th:selected="${status} == null or status == ''">
+                                All status
+                            </option>
+                            <option th:each="st : ${statuses}"
+                                    th:value="${st}"
+                                    th:text="${st}"
+                                    th:selected="${status} == st"></option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <button type="submit" class="filter-btn">Apply</button>
                     </div>
                 </div>
-            </div>
+            </form>
 
             <!-- Inventory Table -->
             <div class="inventory-table-wrapper">
@@ -75,119 +104,47 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>GRN-001</td>
-                            <td>Gạo ST25</td>
-                            <td>Grain</td>
-                            <td>500</td>
-                            <td>200</td>
-                            <td>1.20/kg</td>
-                            <td>Lộc Trời Group</td>
-                            <td><span class="status-badge status-in-stock">In Stock</span></td>
-                        </tr>
-                        <tr>
-                            <td>GRN-002</td>
-                            <td>Gạo Nếp Cái Hoa Vàng</td>
-                            <td>Grain</td>
-                            <td>300</td>
-                            <td>150</td>
-                            <td>1.50/kg</td>
-                            <td>Tân Long Rice</td>
-                            <td><span class="status-badge status-in-stock">In Stock</span></td>
-                        </tr>
-                        <tr>
-                            <td>GRN-003</td>
-                            <td>Bắp hạt khô</td>
-                            <td>Grain</td>
-                            <td>220</td>
-                            <td>100</td>
-                            <td>0.80/kg</td>
-                            <td>Vinaseed</td>
-                            <td><span class="status-badge status-in-stock">In Stock</span></td>
-                        </tr>
-                        <tr>
-                            <td>GRN-004</td>
-                            <td>Lúa mì</td>
-                            <td>Grain</td>
-                            <td>180</td>
-                            <td>90</td>
-                            <td>0.95/kg</td>
-                            <td>Vinafood 1</td>
-                            <td><span class="status-badge status-in-stock">In Stock</span></td>
-                        </tr>
-                        <tr>
-                            <td>GRN-005</td>
-                            <td>Yên mạch cán dẹt</td>
-                            <td>Grain</td>
-                            <td>120</td>
-                            <td>60</td>
-                            <td>2.10/kg</td>
-                            <td>Dabaco Group</td>
-                            <td><span class="status-badge status-in-stock">In Stock</span></td>
-                        </tr>
-                        <tr>
-                            <td>GRN-006</td>
-                            <td>Gạo lứt</td>
-                            <td>Grain</td>
-                            <td>90</td>
-                            <td>50</td>
-                            <td>1.80/kg</td>
-                            <td>Lộc Trời Group</td>
-                            <td><span class="status-badge status-in-stock">In Stock</span></td>
-                        </tr>
-                        <tr>
-                            <td>GRN-007</td>
-                            <td>Kê vàng</td>
-                            <td>Grain</td>
-                            <td>70</td>
-                            <td>40</td>
-                            <td>1.40/kg</td>
-                            <td>Hapro</td>
-                            <td><span class="status-badge status-in-stock">In Stock</span></td>
-                        </tr>
-                        <tr>
-                            <td>GRN-008</td>
-                            <td>Đậu xanh</td>
-                            <td>Grain</td>
-                            <td>160</td>
-                            <td>80</td>
-                            <td>1.60/kg</td>
-                            <td>Vina T&T</td>
-                            <td><span class="status-badge status-in-stock">In Stock</span></td>
-                        </tr>
-                        <tr>
-                            <td>GRN-009</td>
-                            <td>Đậu đỏ</td>
-                            <td>Grain</td>
-                            <td>110</td>
-                            <td>60</td>
-                            <td>1.70/kg</td>
-                            <td>Vina T&T</td>
-                            <td><span class="status-badge status-in-stock">In Stock</span></td>
-                        </tr>
-                        <tr>
-                            <td>GRN-010</td>
-                            <td>Gạo tẻ thường</td>
-                            <td>Grain</td>
-                            <td>35</td>
-                            <td>100</td>
-                            <td>0.90/kg</td>
-                            <td>Vinafood 2</td>
-                            <td><span class="status-badge status-low-stock">Low Stock</span></td>
+                        <!-- Dynamic rows from database -->
+                        <tr th:each="product : ${products}">
+                            <!-- Mapped fields from Product entity -->
+                            <td th:text="${product.productCode}">SKU</td>
+                            <td th:text="${product.productName}">Product Name</td>
+                            <td th:text="${product.category}">Category</td>
+
+                            <!-- Hardcoded / placeholder fields (not yet mapped in DB) -->
+                            <td>0</td>
+                            <td>0</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+
+                            <!-- Status from DB, with default badge style -->
+                            <td>
+                                <span class="status-badge status-in-stock"
+                                      th:text="${product.status}">Status</span>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
-            <!-- Pagination -->
-            <div class="pagination-wrapper">
+            <!-- Pagination (server-side) -->
+            <div class="pagination-wrapper" th:if="${totalPages > 1}">
                 <div class="pagination-info">
-                    Showing 1 to 10 of 60 products
+                    <span th:text="'Page ' + ${currentPage + 1} + ' of ' + ${totalPages}"></span>
                 </div>
                 <div class="pagination-controls">
-                    <button class="pagination-btn" disabled>Previous</button>
-                    <span class="pagination-page">Page 1 of 6</span>
-                    <button class="pagination-btn">Next</button>
+                    <a class="pagination-btn"
+                       th:if="${currentPage > 0}"
+                       th:href="@{/inventory(page=${currentPage - 1}, size=${pageSize}, search=${search}, category=${category}, status=${status}, sortField=${sortField}, sortDir=${sortDir})}">
+                        Previous
+                    </a>
+                    <span class="pagination-page"
+                          th:text="'Page ' + ${currentPage + 1} + ' of ' + ${totalPages}"></span>
+                    <a class="pagination-btn"
+                       th:if="${currentPage + 1 < totalPages}"
+                       th:href="@{/inventory(page=${currentPage + 1}, size=${pageSize}, search=${search}, category=${category}, status=${status}, sortField=${sortField}, sortDir=${sortDir})}">
+                        Next
+                    </a>
                 </div>
             </div>
         </div>
