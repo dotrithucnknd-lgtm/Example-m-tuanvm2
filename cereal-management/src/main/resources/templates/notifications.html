@@ -16,7 +16,8 @@
         <div class="container">
             <h2 class="section-title">Thông Báo & Cảnh Báo</h2>
 
-            <div class="features-grid">
+            <!-- Hiển thị danh sách thông báo theo dạng dọc (xếp chồng lên nhau) -->
+            <div class="features-grid notifications-vertical">
                 <div class="feature-card" th:each="noti : ${notifications}" th:classappend="
         ${noti.type.name() == 'CRITICAL'} ? ' noti-critical' :
         (${noti.type.name() == 'MANAGEMENT'} ? ' noti-management' : ' noti-system')
