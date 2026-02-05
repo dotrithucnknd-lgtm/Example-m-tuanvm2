@@ -56,34 +56,18 @@ public class UserService {
     }
 
     public boolean register(String username, String password, String email) {
-<<<<<<< HEAD
         if (username == null || username.isBlank()) return false;
         if (userRepository.findByUsername(username).orElse(null) != null) return false;
         if (findByEmail(email) != null) return false;
-=======
-        if (username == null || username.isBlank()) {
-            return false;
-        }
-        if (userRepository.findByUsername(username).orElse(null) != null) {
-            return false;
-        }
->>>>>>> 45d36148360d8c7163272930fb5570d1713c521f
         userRepository.save(new User(username, passwordEncoder.encode(password), email));
         return true;
     }
 
     public boolean resetPasswordByEmail(String email, String newPassword) {
         User u = findByEmail(email);
-<<<<<<< HEAD
         if (u == null) return false;
         u.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(u);
-=======
-        if (u == null) {
-            return false;
-        }
-        u.setPassword(newPassword);
->>>>>>> 45d36148360d8c7163272930fb5570d1713c521f
         return true;
     }
 
