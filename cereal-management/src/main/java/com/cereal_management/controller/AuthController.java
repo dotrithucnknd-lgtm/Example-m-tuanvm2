@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import org.springframework.security.core.Authentication;
+
 import com.cereal_management.model.User;
 import com.cereal_management.service.UserService;
 
@@ -18,24 +20,31 @@ public class AuthController {
     @Autowired
     private UserService userService;
 
-    @GetMapping("/login")
-    public String loginPage(@RequestParam(required = false) String error, Model model) {
-        model.addAttribute("error", error);
-        return "login";
-    }
+    @GetMapping
+    public String home(Model model, Authentication authentication) {
 
-    @PostMapping("/login")
-public String doLogin(@RequestParam String username, @RequestParam String password, HttpSession session, Model model) {
-    if (userService.authenticate(username, password)) {
-        session.setAttribute("user", username);
-        // session timeout 10 minutes (seconds)
-        session.setMaxInactiveInterval(60 * 10);
-        return "redirect:/dashboard";
-    } else {
-        model.addAttribute("error", "Tên đăng nhập hoặc mật khẩu không đúng");
+        System.out.println(authentication);
+        System.out.println(authentication.isAuthenticated());
+        System.out.println(authentication.getName());
+
+        model.addAttribute("username", authentication.getName());
+        return "home";
+    }
+    
+    @GetMapping("/login")
+    public String loginPage(
+            @RequestParam(required = false) String error,
+            @RequestParam(required = false) String logout,
+            Model model
+    ) {
+        if (error != null) {
+            model.addAttribute("error", "Tên đăng nhập hoặc mật khẩu không đúng");
+        }
+        if (logout != null) {
+            model.addAttribute("msg", "Đã đăng xuất");
+        }
         return "login";
     }
-}
 
     @GetMapping("/forgot")
     public String forgotPage() {
@@ -80,7 +89,8 @@ public String doLogin(@RequestParam String username, @RequestParam String passwo
     }
 
     @PostMapping("/register")
-    public String doRegister(@RequestParam String username, @RequestParam String password, @RequestParam String email, Model model) {
+    public String doRegister(@RequestParam String username, @RequestParam String password, @RequestParam String email,
+            Model model) {
         if (userService.findByUsername(username) != null) {
             model.addAttribute("error", "Tên đăng nhập đã tồn tại");
             return "register";
@@ -96,22 +106,32 @@ public String doLogin(@RequestParam String username, @RequestParam String passwo
     }
 
     @GetMapping("/profile")
-    public String profile(HttpSession session, Model model) {
-        Object o = session.getAttribute("user");
-        if (o == null) {
-            return "redirect:/login";
+    public String profile(Model model, Authentication authentication) {
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            model.addAttribute("error", "Bạn chưa đăng nhập");
+            return "login";
         }
-        String username = o.toString();
-        System.out.println("SESSION user = [" + o + "]");
-        User u = userService.findByUsername(username);
-        model.addAttribute("user", u);
+
+        String username = authentication.getName();
+        User user = userService.findByUsername(username);
+
+        if (user == null) {
+            model.addAttribute("error", "Không tìm thấy thông tin người dùng");
+            return "login";
+        }
+
+        model.addAttribute("user", user);
         return "profile";
     }
+
+
 
     @GetMapping("/change-password")
     public String changePasswordPage(HttpSession session, Model model) {
         Object o = session.getAttribute("user");
-        if (o == null) return "redirect:/login";
+        if (o == null)
+            return "redirect:/login";
         return "change-password";
     }
 
@@ -121,7 +141,8 @@ public String doLogin(@RequestParam String username, @RequestParam String passwo
             @RequestParam String newPassword,
             Model model) {
         Object o = session.getAttribute("user");
-        if (o == null) return "redirect:/login";
+        if (o == null)
+            return "redirect:/login";
         String username = o.toString();
         System.out.println("userNOW = [" + username + "]");
         boolean ok = userService.changePassword(username, oldPassword, newPassword);

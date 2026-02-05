@@ -17,30 +17,42 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
         http
             .csrf(csrf -> csrf.disable())
+
             .authorizeHttpRequests(auth -> auth
-                // Phân quyền dựa trên RoleCode trong bảng ROLE
-                // Lưu ý: .hasRole("ADMIN") sẽ tự tìm quyền có tên "ROLE_ADMIN"
-                
+                .requestMatchers(
+                    "/login",
+                    "/register",
+                    "/home",
+                    "/about",
+                    "/publicProduct",
+                    "/css/**",
+                    "/js/**",
+                    "/images/**"
+                ).permitAll()
+
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/manager/**").hasAnyRole("ADMIN", "WAREHOUSE_MANAGER")
                 .requestMatchers("/staff/**").hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
                 .requestMatchers("/partner/**").hasRole("PARTNER")
-                
-                // Các tài nguyên tĩnh và trang login
-                .requestMatchers("/css/**", "/js/**", "/login").permitAll()
-                
-                // Tất cả các yêu cầu khác đều phải đăng nhập
+
                 .anyRequest().authenticated()
             )
+
             .formLogin(login -> login
                 .loginPage("/login")
-                .defaultSuccessUrl("/home")
+                .loginProcessingUrl("/login")
+                .defaultSuccessUrl("/dashboard", true)
+                .failureUrl("/login?error=true")
                 .permitAll()
             )
-            .logout(logout -> logout.permitAll())
-            .exceptionHandling(ex -> ex.accessDeniedPage("/403")); // Trang báo lỗi khi sai quyền
+
+            .logout(logout -> logout
+                .logoutSuccessUrl("/login?logout=true")
+                .permitAll()
+            );
 
         return http.build();
     }
@@ -50,3 +62,4 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 }
+

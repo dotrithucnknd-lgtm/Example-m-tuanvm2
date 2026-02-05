@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+    xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+
 
 <head>
     <meta charset="UTF-8">
@@ -26,10 +28,15 @@
             <!-- Right Side Menu (Login + User Menu) -->
             <div class="navbar-actions">
                 <!-- Login Button -->
-                <a href="/login" class="btn-login">
-                    <i class="fas fa-sign-in-alt"></i>
-                    <span>Đăng Nhập</span>
-                </a>
+                <div sec:authorize="isAuthenticated()">
+                    <span sec:authentication="name"></span>
+                </div> 
+                <div sec:authorize="isAnonymous()">
+                    <a href="/login" class="btn-login">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Đăng Nhập</span>
+                    </a>
+                </div>
 
                 <!-- User Menu Dropdown -->
                 <div class="user-menu-wrapper">

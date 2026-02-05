@@ -16,6 +16,10 @@ public class User {
     @Column(name = "user_id")
     private Long userId;
 
+    public Long getUserId() {
+        return userId;
+    }
+
     @Column(name = "username")
     private String username;
 

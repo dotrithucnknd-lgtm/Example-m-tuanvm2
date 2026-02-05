@@ -18,7 +18,8 @@
     <main class="container">
         <div class="auth-card">
             <h2>Đăng nhập</h2>
-            <div th:if="${error}" style="color:red">[[${error}]]</div>
+            <p th:if="${error}" style="color:red" th:text="${error}"></p>
+            <p th:if="${msg}" style="color:green" th:text="${msg}"></p>
             <form th:action="@{/login}" method="post">
                 <label>Username: <input type="text" name="username" required/></label>
                 <label>Password: <input type="password" name="password" required/></label>
