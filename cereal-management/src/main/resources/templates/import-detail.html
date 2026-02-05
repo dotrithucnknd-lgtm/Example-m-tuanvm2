@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết đơn nhập</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<main class="main-content">
+    <div class="container">
+
+        <h1>📄 Chi tiết đơn nhập</h1>
+
+        <!-- Thông tin chung -->
+        <div class="card">
+            <p><b>ID:</b> <span th:text="${import.importId}"></span></p>
+            <p><b>Kho:</b> <span th:text="${import.warehouse.warehouseName}"></span></p>
+            <p><b>Nhà cung cấp:</b> <span th:text="${import.supplierName}"></span></p>
+            <p><b>Ngày nhập:</b> <span th:text="${import.importDate}"></span></p>
+            <p><b>Ngày nhận:</b> <span th:text="${import.receiveDate}"></span></p>
+            <p><b>Vị trí:</b>
+                <span th:text="${import.zone}"></span> -
+                <span th:text="${import.shelf}"></span> -
+                <span th:text="${import.position}"></span>
+            </p>
+        </div>
+
+        <!-- Danh sách sản phẩm -->
+        <h2>📦 Danh sách sản phẩm</h2>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Sản phẩm</th>
+                    <th>Mã lô</th>
+                    <th>Số lượng</th>
+                    <th>Đơn vị</th>
+                    <th>NSX</th>
+                    <th>HSD</th>
+                    <th>Chất lượng</th>
+                    <th>Ghi chú</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="d, iter : ${import.importDetails}">
+                    <td th:text="${iter.count}"></td>
+                    <td th:text="${d.product.productName}"></td>
+                    <td th:text="${d.batchCode}"></td>
+                    <td th:text="${d.quantity}"></td>
+                    <td th:text="${d.unit}"></td>
+                    <td th:text="${d.manufacturingDate}"></td>
+                    <td th:text="${d.expiryDate}"></td>
+                    <td th:text="${d.quality}"></td>
+                    <td th:text="${d.notes}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(import.importDetails)}">
+                    <td colspan="9">Không có sản phẩm</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <a th:href="@{/import/list}" class="btn btn-secondary">⬅ Quay lại</a>
+
+    </div>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>

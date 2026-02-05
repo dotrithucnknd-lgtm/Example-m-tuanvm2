@@ -6,17 +6,16 @@ import java.util.List;
 
 import jakarta.persistence.*;
 
-
 @Entity
-@Table(name = "import")
+@Table(name = "IMPORT_ORDER")
 public class Import {
-    //Trường autofill --> 1 đơn tự cập nhật nhật ID --> dễ truy xuất
+    // Trường autofill --> 1 đơn tự cập nhật nhật ID --> dễ truy xuất
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "import_id")
     private Long importId;
 
-    //Thông tin cơ bản
+    // Thông tin cơ bản
     @ManyToOne
     @JoinColumn(name = "warehouse_id", nullable = false)
     private Warehouse warehouse;
@@ -30,7 +29,7 @@ public class Import {
     @Column(name = "invoice_number", length = 50, nullable = false)
     private String invoiceNumber;
 
-    // 
+    //
 
     // Vị trí lưu trữ
     @Column(name = "zone", length = 50, nullable = false)
@@ -42,14 +41,14 @@ public class Import {
     @Column(name = "position", length = 50, nullable = false)
     private String position;
 
-    //Thông tin thêm
+    // Thông tin thêm
     @Column(name = "receive_date", nullable = false)
     private LocalDate receiveDate;
 
     @Column(name = "received_by", length = 100)
     private String receivedBy;
 
-    //Note field
+    // Note field
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
@@ -141,4 +140,16 @@ public class Import {
     public void setDescription(String description) {
         this.description = description;
     }
+
+    // @OneToMany(mappedBy = "importRecord", cascade = CascadeType.ALL, orphanRemoval = true)
+    // private List<ImportDetail> importDetails = new ArrayList<>();
+
+    // public List<ImportDetail> getImportDetails() {
+    //     return importDetails;
+    // }
+
+    // public void setImportDetails(List<ImportDetail> importDetails) {
+    //     this.importDetails = importDetails;
+    // }
+
 }
