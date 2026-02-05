@@ -118,6 +118,7 @@ a:hover {
     align-items: center;
     gap: 1rem;
     flex-shrink: 0;
+    
 }
 
 /* ==================== LOGIN BUTTON ==================== */
@@ -134,6 +135,7 @@ a:hover {
     border: 2px solid var(--secondary-color);
     transition: all 0.3s ease;
     cursor: pointer;
+    margin-right: 20px;
 }
 
 .btn-login:hover {
@@ -696,4 +698,275 @@ a:hover {
     .stat-number {
         font-size: 2rem;
     }
+}
+/* ==================== NOTIFICATION COLORS ==================== */
+.noti-warning {
+    border-left-color: var(--warning-color);
+}
+
+.noti-warning .feature-icon {
+    color: var(--warning-color);
+}
+
+.noti-success {
+    border-left-color: var(--success-color);
+}
+
+.noti-success .feature-icon {
+    color: var(--success-color);
+}
+
+.noti-info {
+    border-left-color: var(--secondary-color);
+}
+.feature-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+/* ==================== INVENTORY MANAGEMENT PAGE ==================== */
+body.inventory-page {
+    background-color: var(--white);
+    color: var(--dark-text);
+}
+
+.inventory-header {
+    background-color: var(--white);
+    padding: 2rem 0;
+    text-align: center;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.inventory-header h1 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin: 0;
+}
+
+.inventory-nav {
+    background-color: var(--light-bg);
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.inventory-nav .container {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.nav-btn {
+    padding: 0.75rem 2rem;
+    background-color: transparent;
+    color: var(--dark-text);
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border-radius: 4px;
+}
+
+.nav-btn:hover {
+    background-color: var(--white);
+    color: var(--secondary-color);
+}
+
+.nav-btn.active {
+    background-color: var(--white);
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.inventory-content {
+    background-color: var(--white);
+    padding: 2rem 0;
+    min-height: calc(100vh - 300px);
+}
+
+.inventory-section-title {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin-bottom: 1.5rem;
+}
+
+.inventory-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    background-color: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.5rem 1rem;
+    flex: 1;
+    min-width: 250px;
+}
+
+.search-box i {
+    color: var(--light-text);
+    margin-right: 0.5rem;
+}
+
+.search-box input {
+    background: transparent;
+    border: none;
+    color: var(--dark-text);
+    outline: none;
+    flex: 1;
+    font-size: 0.95rem;
+}
+
+.search-box input::placeholder {
+    color: var(--light-text);
+}
+
+.filter-controls {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-group label {
+    color: var(--dark-text);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.filter-btn {
+    padding: 0.5rem 1rem;
+    background-color: var(--white);
+    color: var(--dark-text);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+    background-color: var(--light-bg);
+    border-color: var(--secondary-color);
+    color: var(--secondary-color);
+}
+
+.inventory-table-wrapper {
+    background-color: var(--white);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.inventory-table thead {
+    background-color: var(--light-bg);
+}
+
+.inventory-table th {
+    padding: 1rem;
+    text-align: left;
+    color: var(--primary-color);
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.inventory-table td {
+    padding: 1rem;
+    color: var(--dark-text);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+.inventory-table tbody tr:hover {
+    background-color: var(--light-bg);
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: inline-block;
+}
+
+.status-in-stock {
+    background-color: var(--success-color);
+    color: var(--white);
+}
+
+.status-low-stock {
+    background-color: var(--warning-color);
+    color: var(--white);
+}
+
+.pagination-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding: 1rem 0;
+    color: var(--dark-text);
+}
+
+.pagination-info {
+    font-size: 0.9rem;
+    color: var(--light-text);
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.pagination-btn {
+    padding: 0.5rem 1rem;
+    background-color: var(--white);
+    color: var(--dark-text);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.pagination-btn:hover:not(:disabled) {
+    background-color: var(--light-bg);
+    border-color: var(--secondary-color);
+    color: var(--secondary-color);
+}
+
+.pagination-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pagination-page {
+    color: var(--dark-text);
+    font-size: 0.9rem;
 }

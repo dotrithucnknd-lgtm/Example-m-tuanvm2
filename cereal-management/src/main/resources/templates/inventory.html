@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management Tool</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="inventory-page">
+    <!-- Header -->
+    <header class="inventory-header">
+        <div class="container">
+            <h1>Inventory Management Tool</h1>
+        </div>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav class="inventory-nav">
+        <div class="container">
+            <button class="nav-btn">Dashboard</button>
+            <button class="nav-btn active">Inventory</button>
+            <button class="nav-btn">Report</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="inventory-content">
+        <div class="container">
+            <h2 class="inventory-section-title">Product Inventory</h2>
+
+            <!-- Search and Filter Controls -->
+            <div class="inventory-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search by name or SKU">
+                </div>
+                <div class="filter-controls">
+                    <div class="filter-group">
+                        <label>Sort by:</label>
+                        <button class="filter-btn">
+                            SKU <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="filter-group">
+                        <label>Filter category:</label>
+                        <button class="filter-btn">
+                            All categories <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="filter-group">
+                        <label>Filter status:</label>
+                        <button class="filter-btn">
+                            All status <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Table -->
+            <div class="inventory-table-wrapper">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Reorder Point</th>
+                            <th>Price</th>
+                            <th>Partner</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>GRN-001</td>
+                            <td>Gạo ST25</td>
+                            <td>Grain</td>
+                            <td>500</td>
+                            <td>200</td>
+                            <td>1.20/kg</td>
+                            <td>Lộc Trời Group</td>
+                            <td><span class="status-badge status-in-stock">In Stock</span></td>
+                        </tr>
+                        <tr>
+                            <td>GRN-002</td>
+                            <td>Gạo Nếp Cái Hoa Vàng</td>
+                            <td>Grain</td>
+                            <td>300</td>
+                            <td>150</td>
+                            <td>1.50/kg</td>
+                            <td>Tân Long Rice</td>
+                            <td><span class="status-badge status-in-stock">In Stock</span></td>
+                        </tr>
+                        <tr>
+                            <td>GRN-003</td>
+                            <td>Bắp hạt khô</td>
+                            <td>Grain</td>
+                            <td>220</td>
+                            <td>100</td>
+                            <td>0.80/kg</td>
+                            <td>Vinaseed</td>
+                            <td><span class="status-badge status-in-stock">In Stock</span></td>
+                        </tr>
+                        <tr>
+                            <td>GRN-004</td>
+                            <td>Lúa mì</td>
+                            <td>Grain</td>
+                            <td>180</td>
+                            <td>90</td>
+                            <td>0.95/kg</td>
+                            <td>Vinafood 1</td>
+                            <td><span class="status-badge status-in-stock">In Stock</span></td>
+                        </tr>
+                        <tr>
+                            <td>GRN-005</td>
+                            <td>Yên mạch cán dẹt</td>
+                            <td>Grain</td>
+                            <td>120</td>
+                            <td>60</td>
+                            <td>2.10/kg</td>
+                            <td>Dabaco Group</td>
+                            <td><span class="status-badge status-in-stock">In Stock</span></td>
+                        </tr>
+                        <tr>
+                            <td>GRN-006</td>
+                            <td>Gạo lứt</td>
+                            <td>Grain</td>
+                            <td>90</td>
+                            <td>50</td>
+                            <td>1.80/kg</td>
+                            <td>Lộc Trời Group</td>
+                            <td><span class="status-badge status-in-stock">In Stock</span></td>
+                        </tr>
+                        <tr>
+                            <td>GRN-007</td>
+                            <td>Kê vàng</td>
+                            <td>Grain</td>
+                            <td>70</td>
+                            <td>40</td>
+                            <td>1.40/kg</td>
+                            <td>Hapro</td>
+                            <td><span class="status-badge status-in-stock">In Stock</span></td>
+                        </tr>
+                        <tr>
+                            <td>GRN-008</td>
+                            <td>Đậu xanh</td>
+                            <td>Grain</td>
+                            <td>160</td>
+                            <td>80</td>
+                            <td>1.60/kg</td>
+                            <td>Vina T&T</td>
+                            <td><span class="status-badge status-in-stock">In Stock</span></td>
+                        </tr>
+                        <tr>
+                            <td>GRN-009</td>
+                            <td>Đậu đỏ</td>
+                            <td>Grain</td>
+                            <td>110</td>
+                            <td>60</td>
+                            <td>1.70/kg</td>
+                            <td>Vina T&T</td>
+                            <td><span class="status-badge status-in-stock">In Stock</span></td>
+                        </tr>
+                        <tr>
+                            <td>GRN-010</td>
+                            <td>Gạo tẻ thường</td>
+                            <td>Grain</td>
+                            <td>35</td>
+                            <td>100</td>
+                            <td>0.90/kg</td>
+                            <td>Vinafood 2</td>
+                            <td><span class="status-badge status-low-stock">Low Stock</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-wrapper">
+                <div class="pagination-info">
+                    Showing 1 to 10 of 60 products
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" disabled>Previous</button>
+                    <span class="pagination-page">Page 1 of 6</span>
+                    <button class="pagination-btn">Next</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+
+</html>
