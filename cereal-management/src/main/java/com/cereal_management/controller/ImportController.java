@@ -15,8 +15,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.cereal_management.model.Import;
+import com.cereal_management.model.ImportDetail;
 import com.cereal_management.model.Product;
 import com.cereal_management.model.Warehouse;
+import com.cereal_management.repository.ImportDetailRepository;
 import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.service.ImportService;
@@ -33,6 +35,9 @@ public class ImportController {
 
     @Autowired
     private ImportService importService;
+
+    @Autowired
+    private ImportDetailRepository importDetailRepository;
 
     /**
      * Show import form page
@@ -65,8 +70,19 @@ public class ImportController {
             @RequestParam(name = "receiveDate") LocalDate receiveDate,
             @RequestParam(name = "receivedBy", required = false) String receivedBy,
             @RequestParam(name = "description", required = false) String description,
+
+            // IMPORT DETAIL
+            @RequestParam(name = "productIds", required = false) Long[] productIds,
+            @RequestParam(name = "batchCodes", required = false) String[] batchCodes,
+            @RequestParam(name = "quantities", required = false) Integer[] quantities,
+            @RequestParam(name = "units", required = false) String[] units,
+            @RequestParam(name = "manufacturingDates", required = false) String[] manufacturingDates,
+            @RequestParam(name = "expiryDates", required = false) String[] expiryDates,
+            @RequestParam(name = "qualities", required = false) String[] qualities,
+            @RequestParam(name = "notes", required = false) String[] notes,
+
             RedirectAttributes redirectAttributes) {
-        
+
         try {
             // Validate inputs
             if (warehouseId == null || importDate == null || supplierName == null || supplierName.trim().isEmpty()
@@ -98,8 +114,43 @@ public class ImportController {
             // Save import record
             Import savedImport = importService.saveImport(importRecord);
 
-            redirectAttributes.addFlashAttribute("success", 
-                "Tạo đơn nhập hàng thành công. ID: " + savedImport.getImportId());
+            // Save import details (products)
+            if (productIds != null && productIds.length > 0) {
+                for (int i = 0; i < productIds.length; i++) {
+                    try {
+                        Product product = productRepository.findById(productIds[i]).orElse(null);
+                        if (product == null)
+                            continue;
+
+                        ImportDetail detail = new ImportDetail();
+                        detail.setImportRecord(savedImport);
+                        detail.setProduct(product);
+                        detail.setBatchCode(batchCodes != null && i < batchCodes.length ? batchCodes[i].trim() : "");
+                        detail.setQuantity(quantities != null && i < quantities.length ? quantities[i] : 0);
+                        detail.setUnit(units != null && i < units.length ? units[i].trim() : "");
+
+                        // Parse dates
+                        if (manufacturingDates != null && i < manufacturingDates.length
+                                && !manufacturingDates[i].isEmpty()) {
+                            detail.setManufacturingDate(LocalDate.parse(manufacturingDates[i]));
+                        }
+                        if (expiryDates != null && i < expiryDates.length && !expiryDates[i].isEmpty()) {
+                            detail.setExpiryDate(LocalDate.parse(expiryDates[i]));
+                        }
+
+                        detail.setQuality(qualities != null && i < qualities.length ? qualities[i].trim() : "");
+                        detail.setNotes(notes != null && i < notes.length ? notes[i].trim() : "");
+
+                        importDetailRepository.save(detail);
+                    } catch (Exception e) {
+                        // Log error but continue saving other products
+                        System.err.println("Error saving import detail " + i + ": " + e.getMessage());
+                    }
+                }
+            }
+
+            redirectAttributes.addFlashAttribute("success",
+                    "Tạo đơn nhập hàng thành công. ID: " + savedImport.getImportId());
             return "redirect:/import";
 
         } catch (Exception e) {
@@ -164,7 +215,7 @@ public class ImportController {
         try {
             List<Import> imports = importService.getImportsByWarehouse(warehouseId);
             List<Warehouse> warehouses = warehouseRepository.findAll();
-            
+
             model.addAttribute("imports", imports);
             model.addAttribute("warehouses", warehouses);
             model.addAttribute("selectedWarehouseId", warehouseId);
@@ -185,7 +236,7 @@ public class ImportController {
             Model model) {
         try {
             List<Import> imports = importService.getImportsByDateRange(startDate, endDate);
-            
+
             model.addAttribute("imports", imports);
             model.addAttribute("startDate", startDate);
             model.addAttribute("endDate", endDate);
@@ -203,7 +254,7 @@ public class ImportController {
     public String searchBySupplier(@RequestParam(name = "supplierName") String supplierName, Model model) {
         try {
             List<Import> imports = importService.getImportsBySupplier(supplierName);
-            
+
             model.addAttribute("imports", imports);
             model.addAttribute("supplierName", supplierName);
             return "import-list";
