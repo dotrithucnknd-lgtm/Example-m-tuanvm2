@@ -387,6 +387,11 @@ a:hover {
     gap: 2rem;
 }
 
+/* Layout dọc cho trang Notifications (xếp chồng các thẻ thông báo) */
+.features-grid.notifications-vertical {
+    grid-template-columns: 1fr;
+}
+
 .feature-card {
     background: var(--white);
     padding: 2rem;

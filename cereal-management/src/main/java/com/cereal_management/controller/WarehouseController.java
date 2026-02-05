@@ -6,18 +6,17 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.cereal_management.model.Warehouse;
 import com.cereal_management.repository.ClimateZoneRepository;
 import com.cereal_management.repository.WarehouseRepository;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
 @RequestMapping("/warehouses")
 public class WarehouseController {
+
     @Autowired
     private WarehouseRepository warehouseRepository;
 
@@ -40,8 +39,8 @@ public class WarehouseController {
     @PostMapping("/save")
     public String saveWarehouse(@ModelAttribute("warehouse") Warehouse warehouse, Model model) {
         // Validation: Kiểm tra ID có tồn tại trong bảng CLIMATE_ZONE không
-        if (warehouse.getClimateZoneId() == null ||
-                !climateZoneRepository.existsById(warehouse.getClimateZoneId())) {
+        if (warehouse.getClimateZoneId() == null
+                || !climateZoneRepository.existsById(warehouse.getClimateZoneId())) {
 
             model.addAttribute("error", "Vùng khí hậu không hợp lệ hoặc không tồn tại!");
             model.addAttribute("allZones", climateZoneRepository.findAll());
