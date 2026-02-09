@@ -104,9 +104,10 @@ public class ImportController {
             importRecord.setImportDate(importDate);
             importRecord.setSupplierName(supplierName.trim());
             importRecord.setInvoiceNumber(invoiceNumber.trim());
-            importRecord.setZone(zone.trim());
-            importRecord.setShelf(shelf.trim());
-            importRecord.setPosition(position.trim());
+            importRecord.setZone(zone != null ? zone.trim() : null);
+            importRecord.setShelf(shelf != null ? shelf.trim() : null);
+            importRecord.setPosition(position != null ? position.trim() : null);
+
             importRecord.setReceiveDate(receiveDate);
             importRecord.setReceivedBy(receivedBy != null ? receivedBy.trim() : null);
             importRecord.setDescription(description != null ? description.trim() : null);
