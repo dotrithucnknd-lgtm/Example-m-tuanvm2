@@ -20,6 +20,12 @@ public class AuthController {
     @Autowired
     private UserService userService;
 
+    @GetMapping("/")
+    public String index(Model model) {
+        model.addAttribute("title", "Trang Chủ - Quản Lý Kho Xuất Nhập Khẩu");
+        return "redirect:home";
+    }
+
     @GetMapping
     public String home(Model model, Authentication authentication) {
 

@@ -23,14 +23,16 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
-                    "/login",
-                    "/register",
+                    "/",
                     "/home",
                     "/about",
                     "/publicProduct",
                     "/css/**",
                     "/js/**",
-                    "/images/**"
+                    "/images/**",
+                    "/notifications",
+                    "/api/weather/**",
+                    "/weather/**"
                 ).permitAll()
 
                 .requestMatchers("/admin/**").hasRole("ADMIN")

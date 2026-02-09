@@ -14,6 +14,21 @@
 
     <section class="features">
         <div class="container">
+            <!-- WEATHER -->
+            <div class="feature-card noti-system">
+                <div class="feature-icon">
+                    <i class="fa fa-cloud"></i>
+                </div>
+
+                <h3>Thời tiết hiện tại</h3>
+
+                <p>
+                    🌡 Nhiệt độ: <span id="temp">...</span> °C <br>
+                    💧 Độ ẩm: <span id="humidity">...</span> % <br>
+                    📟 Mã: <span id="code">...</span>
+                </p>
+            </div>
+
             <h2 class="section-title">Thông Báo & Cảnh Báo</h2>
 
             <!-- Hiển thị danh sách thông báo theo dạng dọc (xếp chồng lên nhau) -->
@@ -44,5 +59,23 @@
     <div th:replace="fragments/footer :: footer"></div>
 
 </body>
+
+<script>
+    function loadWeather() {
+        fetch("/weather")
+            .then(res => res.json())
+            .then(data => {
+                const weather = data.current;
+
+                document.getElementById("temp").innerText = weather.temperature_2m;
+                document.getElementById("humidity").innerText = weather.relative_humidity_2m;
+                document.getElementById("code").innerText = weather.weather_code;
+            })
+            .catch(err => console.error(err));
+    }
+
+    loadWeather();
+</script>
+
 
 </html>

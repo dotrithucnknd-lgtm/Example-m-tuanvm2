@@ -16,23 +16,8 @@ import jakarta.servlet.http.HttpSession;
 public class HomeController {
 
     /**
-     * Hiển thị trang chủ - route /
-     */
-    @GetMapping
-    public String index(Model model) {
-        model.addAttribute("title", "Trang Chủ - Quản Lý Kho Xuất Nhập Khẩu");
-        return "home";
-    }
-
-    /**
      * Hiển thị trang chủ - route /home
      */
-    @GetMapping("home")
-    public String home(Model model) {
-        model.addAttribute("title", "Trang Chủ");
-        return "home";
-    }
-    
     @GetMapping("dashboard")
     public String dashboard(Model model) {
         model.addAttribute("title", "Bảng Điều Khiển");

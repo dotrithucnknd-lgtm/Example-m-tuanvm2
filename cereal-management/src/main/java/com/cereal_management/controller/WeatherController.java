@@ -9,7 +9,7 @@ import com.cereal_management.dto.OpenMeteoResponse;
 import com.cereal_management.model.WeatherData;
 import com.cereal_management.service.WeatherService;
 
-@RestController
+@RestController("/weather")
 public class WeatherController {
 
     @Autowired
