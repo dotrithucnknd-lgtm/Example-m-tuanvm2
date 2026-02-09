@@ -91,6 +91,27 @@ public class ImportController {
                 return "redirect:/import";
             }
 
+            // validate product details
+            if (productIds == null || productIds.length == 0) {
+                redirectAttributes.addFlashAttribute("error",
+                        "Đơn nhập phải có ít nhất 1 sản phẩm");
+                return "redirect:/import";
+            }
+
+            //validate each line of detail
+            for (int i = 0; i < productIds.length; i++) {
+                if (productIds[i] == null) {
+                    redirectAttributes.addFlashAttribute("error",
+                            "Sản phẩm ở dòng " + (i + 1) + " không hợp lệ");
+                    return "redirect:/import";
+                }
+                if (quantities == null || quantities.length <= i || quantities[i] == null || quantities[i] <= 0) {
+                    redirectAttributes.addFlashAttribute("error",
+                            "Số lượng ở dòng " + (i + 1) + " phải lớn hơn 0");
+                    return "redirect:/import";
+                }
+            }
+
             // Get warehouse
             Warehouse warehouse = warehouseRepository.findById(warehouseId).orElse(null);
             if (warehouse == null) {
