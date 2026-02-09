@@ -98,7 +98,7 @@ public class ImportController {
                 return "redirect:/import";
             }
 
-            //validate each line of detail
+            // validate each line of detail
             for (int i = 0; i < productIds.length; i++) {
                 if (productIds[i] == null) {
                     redirectAttributes.addFlashAttribute("error",
@@ -147,9 +147,9 @@ public class ImportController {
                         ImportDetail detail = new ImportDetail();
                         detail.setImportRecord(savedImport);
                         detail.setProduct(product);
-                        detail.setBatchCode(batchCodes != null && i < batchCodes.length ? batchCodes[i].trim() : "");
-                        detail.setQuantity(quantities != null && i < quantities.length ? quantities[i] : 0);
-                        detail.setUnit(units != null && i < units.length ? units[i].trim() : "");
+                        detail.setBatchCode(getSafe(batchCodes, i));
+                        detail.setQuantity(quantities[i]); // quantity đã validate trước đó
+                        detail.setUnit(getSafe(units, i));
 
                         // Parse dates
                         if (manufacturingDates != null && i < manufacturingDates.length
@@ -160,8 +160,8 @@ public class ImportController {
                             detail.setExpiryDate(LocalDate.parse(expiryDates[i]));
                         }
 
-                        detail.setQuality(qualities != null && i < qualities.length ? qualities[i].trim() : "");
-                        detail.setNotes(notes != null && i < notes.length ? notes[i].trim() : "");
+                        detail.setQuality(getSafe(qualities, i));
+                        detail.setNotes(getSafe(notes, i));
 
                         importDetailRepository.save(detail);
                     } catch (Exception e) {
@@ -284,5 +284,10 @@ public class ImportController {
             model.addAttribute("error", "Lỗi khi tìm kiếm: " + e.getMessage());
             return "import-list";
         }
+    }
+
+    // check String length safe for batch, unit and notes
+    private String getSafe(String[] arr, int index) {
+        return (arr != null && arr.length > index && arr[index] != null) ? arr[index].trim() : "";
     }
 }
