@@ -187,7 +187,10 @@ public class ImportController {
     @GetMapping("/list")
     public String listImports(Model model) {
         List<Import> imports = importService.getAllImports();
+        List<Warehouse> warehouses = warehouseRepository.findAll();
+
         model.addAttribute("imports", imports);
+        model.addAttribute("warehouses", warehouses);
         return "import-list";
     }
 
