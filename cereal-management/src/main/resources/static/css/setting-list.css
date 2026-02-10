@@ -1,0 +1,118 @@
+.settings-page {
+    padding: 32px;
+    background: #f5f7fb;
+    min-height: 100vh;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+    font-size: 14px;
+    color: #7a7a7a;
+    margin-bottom: 12px;
+}
+
+.breadcrumb span {
+    color: #2d2d2d;
+    font-weight: 500;
+}
+
+/* Title */
+.page-title {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 24px;
+}
+
+/* Toolbar */
+.settings-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.search-box input {
+    width: 320px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #dcdfe6;
+    font-size: 14px;
+}
+
+.btn {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-add {
+    background: #ff6b2c;
+    color: white;
+}
+
+/* Table */
+.settings-table-wrapper {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+}
+
+.settings-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.settings-table thead {
+    background: #eef1f7;
+}
+
+.settings-table th,
+.settings-table td {
+    padding: 16px;
+    text-align: left;
+}
+
+.settings-table th {
+    font-size: 14px;
+    color: #4a4a4a;
+}
+
+.settings-table td {
+    font-size: 14px;
+    color: #2d2d2d;
+}
+
+.settings-table tbody tr:not(:last-child) {
+    border-bottom: 1px solid #e6e9f0;
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* Action buttons */
+.btn-edit {
+    background: #3b82f6;
+    color: white;
+    margin-right: 8px;
+}
+
+.btn-delete {
+    background: #ef4444;
+    color: white;
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+}
+
+.btn-page {
+    background: white;
+    border: 1px solid #dcdfe6;
+}
