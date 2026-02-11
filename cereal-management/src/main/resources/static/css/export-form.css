@@ -1,0 +1,43 @@
+/* ==================== EXPORT FORM EXTRA STYLES ==================== */
+
+/* Tô màu khác nhẹ cho icon export để phân biệt với import */
+.page-header h1 i.fa-file-export {
+    color: var(--success-color);
+}
+
+/* Bảng chi tiết xuất hàng */
+.export-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+}
+
+.export-table th,
+.export-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+.export-table thead {
+    background-color: var(--light-bg);
+}
+
+.export-table th {
+    text-align: left;
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+@media (max-width: 768px) {
+    .export-table th,
+    .export-table td {
+        white-space: nowrap;
+    }
+}
+
