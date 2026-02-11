@@ -27,20 +27,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Đăng ký chặn submit thật – chỉ demo frontend
+    // Validate đơn giản trước khi submit
     const form = document.getElementById('exportForm');
     if (form) {
         form.addEventListener('submit', (e) => {
-            e.preventDefault();
-
             // Kiểm tra nhanh: phải có ít nhất 1 dòng sản phẩm hợp lệ
             const rows = tbody ? tbody.querySelectorAll('.product-row') : [];
             if (!rows.length) {
+                e.preventDefault();
                 alert('Đơn xuất hàng phải có ít nhất 1 dòng sản phẩm.');
                 return;
             }
-
-            alert('Frontend Export Form hoạt động OK.\nBackend lưu đơn sẽ được bổ sung sau.');
+            // Nếu hợp lệ thì để form submit bình thường tới backend /export/save
         });
     }
 });

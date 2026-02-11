@@ -26,8 +26,7 @@
             </div>
 
             <div class="form-wrapper">
-                <!-- Chỉ hiển thị form frontend, backend xử lý sẽ bổ sung sau -->
-                <form id="exportForm" class="import-form">
+                <form th:action="@{/export/save}" method="POST" id="exportForm" class="import-form">
 
                     <!-- Thông tin cơ bản -->
                     <fieldset class="form-section">
