@@ -2,8 +2,8 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Chi tiết đơn nhập</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <title>Import Detailed</title>
+    <link rel="stylesheet" th:href="@{/css/import-detail.css}">
 </head>
 <body>
 
@@ -12,59 +12,125 @@
 <main class="main-content">
     <div class="container">
 
-        <h1>📄 Chi tiết đơn nhập</h1>
+        <h1>Import Detailed</h1>
 
-        <!-- Thông tin chung -->
-        <div class="card">
-            <p><b>ID:</b> <span th:text="${import.importId}"></span></p>
-            <p><b>Kho:</b> <span th:text="${import.warehouse.warehouseName}"></span></p>
-            <p><b>Nhà cung cấp:</b> <span th:text="${import.supplierName}"></span></p>
-            <p><b>Ngày nhập:</b> <span th:text="${import.importDate}"></span></p>
-            <p><b>Ngày nhận:</b> <span th:text="${import.receiveDate}"></span></p>
-            <p><b>Vị trí:</b>
-                <span th:text="${import.zone}"></span> -
-                <span th:text="${import.shelf}"></span> -
-                <span th:text="${import.position}"></span>
-            </p>
+        <!-- Tabs -->
+        <div class="tabs">
+            <a th:href="@{/import/detail/{id}(id=${import.importId}, tab='process')}"
+               th:classappend="${tab == 'process'} ? 'active'">
+                Import processing status
+            </a>
+
+            <a th:href="@{/import/detail/{id}(id=${import.importId}, tab='quality')}"
+               th:classappend="${tab == 'quality'} ? 'active'">
+                Quality inspection
+            </a>
         </div>
 
-        <!-- Danh sách sản phẩm -->
-        <h2>📦 Danh sách sản phẩm</h2>
+        <!-- ===== TAB 1: PROCESSING STATUS ===== -->
+        <div th:if="${tab == 'process'}">
 
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>STT</th>
-                    <th>Sản phẩm</th>
-                    <th>Mã lô</th>
-                    <th>Số lượng</th>
-                    <th>Đơn vị</th>
-                    <th>NSX</th>
-                    <th>HSD</th>
-                    <th>Chất lượng</th>
-                    <th>Ghi chú</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="d, iter : ${import.importDetails}">
-                    <td th:text="${iter.count}"></td>
-                    <td th:text="${d.product.productName}"></td>
-                    <td th:text="${d.batchCode}"></td>
-                    <td th:text="${d.quantity}"></td>
-                    <td th:text="${d.unit}"></td>
-                    <td th:text="${d.manufacturingDate}"></td>
-                    <td th:text="${d.expiryDate}"></td>
-                    <td th:text="${d.quality}"></td>
-                    <td th:text="${d.notes}"></td>
-                </tr>
+            <div class="card">
+                <h3>Thông tin cơ bản</h3>
+                <p><b>ID:</b> <span th:text="${import.importId}"></span></p>
+                <p><b>Kho:</b> <span th:text="${import.warehouse.warehouseName}"></span></p>
+                <p><b>Nhà cung cấp:</b> <span th:text="${import.supplierName}"></span></p>
+                <p><b>Ngày nhập:</b> <span th:text="${import.importDate}"></span></p>
+                <p><b>Ngày nhận:</b> <span th:text="${import.receiveDate}"></span></p>
+            </div>
 
-                <tr th:if="${#lists.isEmpty(import.importDetails)}">
-                    <td colspan="9">Không có sản phẩm</td>
-                </tr>
-            </tbody>
-        </table>
+            <h3>Trạng thái nhập hàng</h3>
 
-        <a th:href="@{/import/list}" class="btn btn-secondary">⬅ Quay lại</a>
+            <div class="timeline">
+                <div class="step completed">
+                    <div class="circle"></div>
+                    <p>Tạo đơn</p>
+                </div>
+
+                <div class="line"></div>
+
+                <div class="step completed">
+                    <div class="circle"></div>
+                    <p>Đang nhập</p>
+                </div>
+
+                <div class="line"></div>
+
+                <div class="step">
+                    <div class="circle"></div>
+                    <p>Hoàn tất</p>
+                </div>
+            </div>
+
+            <h3>Tổng hợp quá trình nhập hàng</h3>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Trạng thái</th>
+                        <th>Ngày & Giờ</th>
+                        <th>Người thực hiện</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Pending</td>
+                        <td>21/02/2026 13:31</td>
+                        <td>Manager</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <!-- ===== TAB 2: QUALITY INSPECTION ===== -->
+        <div th:if="${tab == 'quality'}">
+
+            <h3>Thống kê kiểm tra chất lượng</h3>
+
+            <div class="card quality-summary">
+                <div>
+                    <p>Tổng số lượng</p>
+                    <h4>100</h4>
+                </div>
+                <div>
+                    <p>Đạt chuẩn</p>
+                    <h4 class="success">95</h4>
+                </div>
+                <div>
+                    <p>Không đạt</p>
+                    <h4 class="danger">5</h4>
+                </div>
+            </div>
+
+            <h3>Danh sách sản phẩm chưa đạt chuẩn</h3>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Mã SP</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Lý do</th>
+                        <th>Số lượng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>A123</td>
+                        <td>Ngũ cốc A</td>
+                        <td>Lỗi đóng gói</td>
+                        <td>5</td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="4" class="empty">Không có sản phẩm lỗi</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <a th:href="@{/import/list}" class="btn-back">⬅ Quay lại</a>
 
     </div>
 </main>
