@@ -141,15 +141,32 @@ public class Import {
         this.description = description;
     }
 
-    // @OneToMany(mappedBy = "importRecord", cascade = CascadeType.ALL, orphanRemoval = true)
-    // private List<ImportDetail> importDetails = new ArrayList<>();
+    @OneToMany(mappedBy = "importRecord", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ImportDetail> importDetails = new ArrayList<>();
 
-    // public List<ImportDetail> getImportDetails() {
-    //     return importDetails;
-    // }
+    public List<ImportDetail> getImportDetails() {
+        return importDetails;
+    }
 
-    // public void setImportDetails(List<ImportDetail> importDetails) {
-    //     this.importDetails = importDetails;
-    // }
+    public void setImportDetails(List<ImportDetail> importDetails) {
+        this.importDetails = importDetails;
+    }
 
+    public enum ImportStatus {
+        CREATED,
+        PROCESSING,
+        COMPLETED
+    }
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20, nullable = false)
+    private ImportStatus status;
+
+    public ImportStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ImportStatus status) {
+        this.status = status;
+    }
 }
