@@ -16,12 +16,12 @@
 
         <!-- Tabs -->
         <div class="tabs">
-            <a th:href="@{/import/detail/{id}(id=${import.importId}, tab='process')}"
+            <a th:href="@{/import/{id}(id=${import.importId}, tab='process')}"
                th:classappend="${tab == 'process'} ? 'active'">
                 Import processing status
             </a>
 
-            <a th:href="@{/import/detail/{id}(id=${import.importId}, tab='quality')}"
+            <a th:href="@{/import/{id}(id=${import.importId}, tab='quality')}"
                th:classappend="${tab == 'quality'} ? 'active'">
                 Quality inspection
             </a>
