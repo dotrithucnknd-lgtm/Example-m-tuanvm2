@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export List</title>
+    <link rel="stylesheet" th:href="@{/css/export-list.css}">
+</head>
+<body class="exl-page">
+<main class="exl-shell">
+    <section class="exl-card">
+        <header class="exl-header">
+            <div>
+                <h1 class="exl-title">Export List</h1>
+                <p class="exl-subtitle">Track and manage export orders</p>
+            </div>
+        </header>
+
+        <div class="exl-alert exl-alert-ok" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="exl-alert exl-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <form id="exportFilterForm" class="exl-toolbar" th:action="@{/exports}" method="get">
+            <div class="exl-group">
+                <input class="exl-input" type="text" name="keyword" placeholder="Search export code or partner" th:value="${keyword}">
+                <select class="exl-select js-submit-on-change" name="status">
+                    <option value="">All status</option>
+                    <option th:each="st : ${statuses}"
+                            th:value="${st}"
+                            th:text="${st}"
+                            th:selected="${status != null and status.name() == st.name()}"></option>
+                </select>
+                <select class="exl-select js-submit-on-change" name="sortField">
+                    <option value="createdDate" th:selected="${sortField == 'createdDate'}">Sort: Created Date</option>
+                    <option value="status" th:selected="${sortField == 'status'}">Sort: Status</option>
+                    <option value="exportCode" th:selected="${sortField == 'exportCode'}">Sort: Export Code</option>
+                </select>
+                <select class="exl-select js-submit-on-change" name="sortDir">
+                    <option value="desc" th:selected="${sortDir == 'desc'}">Desc</option>
+                    <option value="asc" th:selected="${sortDir == 'asc'}">Asc</option>
+                </select>
+                <input type="hidden" name="size" th:value="${size}">
+                <input type="hidden" name="page" value="0">
+            </div>
+
+            <div class="exl-actions">
+                <button class="exl-btn exl-btn-secondary" type="submit">Apply</button>
+                <a class="exl-btn exl-btn-secondary" th:href="@{/exports}">Reset</a>
+                <a sec:authorize="hasAuthority('CREATE_EXPORT')" class="exl-btn exl-btn-primary" th:href="@{/export}">
+                    Create Export
+                </a>
+            </div>
+        </form>
+
+        <div class="exl-table-wrap">
+            <table class="exl-table">
+                <thead>
+                <tr>
+                    <th>Export Code</th>
+                    <th>Partner</th>
+                    <th>Warehouse</th>
+                    <th>Total Qty</th>
+                    <th>Status</th>
+                    <th>Created Date</th>
+                    <th>Created By</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(exports)}">
+                    <td class="exl-empty" colspan="8">No export orders found.</td>
+                </tr>
+                <tr th:each="item : ${exports}">
+                    <td th:text="${item.exportCode}">EX-001</td>
+                    <td th:text="${item.partnerName}">Partner A</td>
+                    <td th:text="${item.warehouseName}">WH-1</td>
+                    <td th:text="${item.totalQuantity}">120</td>
+                    <td>
+                        <span class="exl-badge exl-badge-draft" th:if="${item.status.name() == 'DRAFT'}">DRAFT</span>
+                        <span class="exl-badge exl-badge-approved" th:if="${item.status.name() == 'APPROVED'}">APPROVED</span>
+                        <span class="exl-badge exl-badge-completed" th:if="${item.status.name() == 'COMPLETED'}">COMPLETED</span>
+                    </td>
+                    <td th:text="${#temporals.format(item.createdDate, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td th:text="${item.createdBy}">admin</td>
+                    <td>
+                        <div class="exl-row-actions">
+                            <a class="exl-btn exl-btn-secondary" th:href="@{/exports/{id}(id=${item.id})}">View Details</a>
+                            <form th:action="@{/exports/{id}/complete(id=${item.id})}" method="post">
+                                <button th:if="${item.status.name() == 'APPROVED'}" class="exl-btn exl-btn-success" type="submit">Complete</button>
+                                <button th:if="${item.status.name() != 'APPROVED'}"
+                                        class="exl-btn exl-btn-disabled"
+                                        type="button"
+                                        th:title="${item.status.name() == 'COMPLETED' ? 'Completed orders are read-only' : 'Only APPROVED orders can be completed'}">
+                                    Complete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="exl-pagination" th:if="${exportPage.totalPages > 1}">
+            <a class="exl-btn exl-btn-secondary"
+               th:if="${exportPage.hasPrevious()}"
+               th:href="@{/exports(page=${exportPage.number - 1},size=${size},keyword=${keyword},status=${status},sortField=${sortField},sortDir=${sortDir})}">
+                Prev
+            </a>
+            <span class="exl-page-indicator" th:text="${exportPage.number + 1} + ' / ' + ${exportPage.totalPages}"></span>
+            <a class="exl-btn exl-btn-secondary"
+               th:if="${exportPage.hasNext()}"
+               th:href="@{/exports(page=${exportPage.number + 1},size=${size},keyword=${keyword},status=${status},sortField=${sortField},sortDir=${sortDir})}">
+                Next
+            </a>
+        </div>
+    </section>
+</main>
+<script th:src="@{/js/export-list.js}"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export Detail</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; background: #f5f7fb; color: #1f2937; }
+        .card { max-width: 720px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 10px; }
+        .line { margin: 8px 0; }
+        .label { font-weight: bold; min-width: 150px; display: inline-block; }
+        .back { margin-top: 16px; display: inline-block; padding: 8px 12px; text-decoration: none; background: #e5e7eb; color: #111827; border-radius: 6px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>Export Detail</h1>
+    <div class="line"><span class="label">Export Code:</span><span th:text="${exportOrder.exportCode}"></span></div>
+    <div class="line"><span class="label">Partner Name:</span><span th:text="${exportOrder.partnerName}"></span></div>
+    <div class="line"><span class="label">Warehouse Name:</span><span th:text="${exportOrder.warehouseName}"></span></div>
+    <div class="line"><span class="label">Total Quantity:</span><span th:text="${exportOrder.totalQuantity}"></span></div>
+    <div class="line"><span class="label">Status:</span><span th:text="${exportOrder.status}"></span></div>
+    <div class="line"><span class="label">Created Date:</span><span th:text="${#temporals.format(exportOrder.createdDate, 'yyyy-MM-dd HH:mm')}"></span></div>
+    <div class="line"><span class="label">Created By:</span><span th:text="${exportOrder.createdBy}"></span></div>
+    <a class="back" th:href="@{/exports}">Back to list</a>
+</div>
+</body>
+</html>
