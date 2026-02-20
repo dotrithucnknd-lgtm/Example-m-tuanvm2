@@ -212,7 +212,7 @@ public class ImportController {
             }
 
             model.addAttribute("import", importRecord);
-            model.addAttribute("tab", tab); // 👈 thêm dòng này
+            model.addAttribute("tab", tab); 
 
             return "import-detail";
 
