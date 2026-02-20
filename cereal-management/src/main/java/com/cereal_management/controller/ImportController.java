@@ -198,15 +198,24 @@ public class ImportController {
      * Get import details by ID
      */
     @GetMapping("/{importId}")
-    public String getImportDetails(@PathVariable Long importId, Model model, RedirectAttributes redirectAttributes) {
+    public String getImportDetails(@PathVariable Long importId,
+            @RequestParam(defaultValue = "process") String tab,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
         try {
             Import importRecord = importService.getImportById(importId);
+
             if (importRecord == null) {
                 redirectAttributes.addFlashAttribute("error", "Đơn nhập hàng không tồn tại");
                 return "redirect:/import/list";
             }
+
             model.addAttribute("import", importRecord);
+            model.addAttribute("tab", tab); // 👈 thêm dòng này
+
             return "import-detail";
+
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Lỗi khi lấy thông tin: " + e.getMessage());
             return "redirect:/import/list";
