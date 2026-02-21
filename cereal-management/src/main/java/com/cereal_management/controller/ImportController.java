@@ -210,9 +210,28 @@ public class ImportController {
                 redirectAttributes.addFlashAttribute("error", "Đơn nhập hàng không tồn tại");
                 return "redirect:/import/list";
             }
+            List<ImportDetail> details = importRecord.getImportDetails();
 
+            // Tổng số lượng
+            int totalQuantity = details.stream()
+                    .mapToInt(ImportDetail::getQuantity)
+                    .sum();
+
+            // Số đạt (ví dụ quality = PASS là đạt)
+            int passedQuantity = details.stream()
+                    .filter(d -> "PASS".equalsIgnoreCase(d.getQuality()))
+                    .mapToInt(ImportDetail::getQuantity)
+                    .sum();
+
+            // Không đạt
+            int failedQuantity = totalQuantity - passedQuantity;
+
+            model.addAttribute("details", details);
+            model.addAttribute("totalQuantity", totalQuantity);
+            model.addAttribute("passedQuantity", passedQuantity);
+            model.addAttribute("failedQuantity", failedQuantity);
             model.addAttribute("import", importRecord);
-            model.addAttribute("tab", tab); 
+            model.addAttribute("tab", tab);
 
             return "import-detail";
 
