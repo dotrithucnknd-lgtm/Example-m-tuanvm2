@@ -98,15 +98,15 @@
                 <div class="card quality-summary">
                     <div>
                         <p>Tổng số lượng</p>
-                        <h4>100</h4>
+                        <h4 th:text="${totalQuantity}">0</h4>
                     </div>
                     <div>
                         <p>Đạt chuẩn</p>
-                        <h4 class="success">95</h4>
+                        <h4 class="success" th:text="${passedQuantity}">0</h4>
                     </div>
                     <div>
                         <p>Không đạt</p>
-                        <h4 class="danger">5</h4>
+                        <h4 class="danger" th:text="${failedQuantity}">0</h4>
                     </div>
                 </div>
 
@@ -122,16 +122,20 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>A123</td>
-                            <td>Ngũ cốc A</td>
-                            <td>Lỗi đóng gói</td>
-                            <td>5</td>
+
+                        <tr th:each="detail : ${details}" th:if="${detail.quality != 'PASS'}">
+
+                            <td th:text="${detail.product.productCode}"></td>
+                            <td th:text="${detail.product.productName}"></td>
+                            <td th:text="${detail.quality}"></td>
+                            <td th:text="${detail.quantity}"></td>
+
                         </tr>
 
-                        <tr>
+                        <tr th:if="${failedQuantity == 0}">
                             <td colspan="4" class="empty">Không có sản phẩm lỗi</td>
                         </tr>
+
                     </tbody>
                 </table>
 
