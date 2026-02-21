@@ -46,8 +46,7 @@ public class ImportService {
         if (importId == null) {
             throw new IllegalArgumentException("Import ID cannot be null");
         }
-        Optional<Import> importRecord = importRepository.findById(importId);
-        return importRecord.orElse(null);
+        return importRepository.findByIdWithDetails(importId).orElse(null);     
     }
     
     /**
