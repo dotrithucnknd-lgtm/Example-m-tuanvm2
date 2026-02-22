@@ -7,17 +7,36 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.cereal_management.model.ExportOrder;
+import com.cereal_management.model.ExportOrderItem;
 import com.cereal_management.model.ExportStatus;
+import com.cereal_management.model.InventorySnapshot;
+import com.cereal_management.repository.ExportOrderItemRepository;
 import com.cereal_management.repository.ExportOrderRepository;
+import com.cereal_management.repository.InventorySnapshotRepository;
+import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.repository.specification.ExportOrderSpecifications;
+
+import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class ExportOrderServiceImpl implements ExportOrderService {
 
     private final ExportOrderRepository exportOrderRepository;
+    private final ExportOrderItemRepository exportOrderItemRepository;
+    private final InventorySnapshotRepository inventorySnapshotRepository;
+    private final WarehouseRepository warehouseRepository;
 
-    public ExportOrderServiceImpl(ExportOrderRepository exportOrderRepository) {
+    public ExportOrderServiceImpl(
+            ExportOrderRepository exportOrderRepository,
+            ExportOrderItemRepository exportOrderItemRepository,
+            InventorySnapshotRepository inventorySnapshotRepository,
+            WarehouseRepository warehouseRepository
+    ) {
         this.exportOrderRepository = exportOrderRepository;
+        this.exportOrderItemRepository = exportOrderItemRepository;
+        this.inventorySnapshotRepository = inventorySnapshotRepository;
+        this.warehouseRepository = warehouseRepository;
     }
 
     @Override
@@ -38,6 +57,22 @@ public class ExportOrderServiceImpl implements ExportOrderService {
 
     @Override
     @Transactional
+    public ExportOrder approveOrder(Long id) {
+        ExportOrder order = findById(id);
+
+        if (order.getStatus() == ExportStatus.COMPLETED) {
+            throw new IllegalStateException("Completed orders are read-only.");
+        }
+        if (order.getStatus() != ExportStatus.DRAFT) {
+            throw new IllegalStateException("Only DRAFT orders can be approved.");
+        }
+
+        order.setStatus(ExportStatus.APPROVED);
+        return exportOrderRepository.save(order);
+    }
+
+    @Override
+    @Transactional
     public ExportOrder completeOrder(Long id) {
         ExportOrder order = findById(id);
 
@@ -46,6 +81,45 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         }
         if (order.getStatus() != ExportStatus.APPROVED) {
             throw new IllegalStateException("Only APPROVED orders can be completed.");
+        }
+
+        Long warehouseId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
+                .orElseThrow(() -> new IllegalStateException("Warehouse not found for order."))
+                .getWarehouseId();
+
+        List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(order.getId());
+        if (items.isEmpty()) {
+            throw new IllegalStateException("Export order has no items.");
+        }
+
+        // Kiem tra ton kho truoc khi tru ton.
+        for (ExportOrderItem item : items) {
+            InventorySnapshot snapshot = inventorySnapshotRepository
+                    .findTopByProductIdAndWarehouseIdOrderBySnapshotDateDescSnapshotIdDesc(
+                            item.getProductId(),
+                            warehouseId
+                    )
+                    .orElseThrow(() -> new IllegalStateException("Inventory snapshot not found for product."));
+
+            int available = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
+            if (available < item.getQuantity()) {
+                throw new IllegalStateException("Insufficient inventory for product id: " + item.getProductId());
+            }
+        }
+
+        // Tru ton kho sau khi da check hop le.
+        for (ExportOrderItem item : items) {
+            InventorySnapshot snapshot = inventorySnapshotRepository
+                    .findTopByProductIdAndWarehouseIdOrderBySnapshotDateDescSnapshotIdDesc(
+                            item.getProductId(),
+                            warehouseId
+                    )
+                    .orElseThrow(() -> new IllegalStateException("Inventory snapshot not found for product."));
+
+            int currentQty = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
+            snapshot.setTotalQuantity(currentQty - item.getQuantity());
+            snapshot.setSnapshotDate(LocalDate.now());
+            inventorySnapshotRepository.save(snapshot);
         }
 
         order.setStatus(ExportStatus.COMPLETED);

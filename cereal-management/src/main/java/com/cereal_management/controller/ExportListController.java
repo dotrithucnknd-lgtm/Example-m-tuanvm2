@@ -81,6 +81,18 @@ public class ExportListController {
         return "redirect:/exports";
     }
 
+    @PostMapping("/{id}/approve")
+    @PreAuthorize("hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')")
+    public String approveOrder(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            exportOrderService.approveOrder(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Export order approved successfully.");
+        } catch (IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/exports";
+    }
+
     private String resolveSortField(String sortField) {
         if ("status".equals(sortField) || "exportCode".equals(sortField) || "createdDate".equals(sortField)) {
             return sortField;

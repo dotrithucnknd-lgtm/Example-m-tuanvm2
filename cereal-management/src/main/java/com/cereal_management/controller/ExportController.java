@@ -1,13 +1,11 @@
 package com.cereal_management.controller;
 
 import java.time.LocalDate;
-import java.util.Collection;
 import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -64,8 +62,7 @@ public class ExportController {
                     exportDate,
                     productIds,
                     quantities,
-                    authentication.getName(),
-                    false
+                    authentication.getName()
             );
             redirectAttributes.addFlashAttribute("successMessage", "Da luu nhap: " + order.getExportCode());
         } catch (IllegalArgumentException ex) {
@@ -75,7 +72,7 @@ public class ExportController {
     }
 
     /**
-     * Gui don cho quan ly duyet, hoac duyet ngay neu dung role.
+     * Gui don cho quan ly duyet.
      */
     @PostMapping("/submit")
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
@@ -89,7 +86,6 @@ public class ExportController {
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
         try {
-            boolean canApproveImmediately = hasManagerRole(authentication.getAuthorities());
             ExportOrder order = exportFormService.createExportOrder(
                     exportCode,
                     partnerId,
@@ -97,12 +93,9 @@ public class ExportController {
                     exportDate,
                     productIds,
                     quantities,
-                    authentication.getName(),
-                    canApproveImmediately
+                    authentication.getName()
             );
-            String msg = canApproveImmediately
-                    ? "Don da duoc duyet ngay: " + order.getExportCode()
-                    : "Da gui don cho quan ly duyet: " + order.getExportCode();
+            String msg = "Da gui don cho quan ly duyet: " + order.getExportCode();
             redirectAttributes.addFlashAttribute("successMessage", msg);
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -116,10 +109,5 @@ public class ExportController {
         model.addAttribute("partners", exportFormService.getPartners());
         model.addAttribute("products", exportFormService.getProducts());
         model.addAttribute("defaultStatus", "DRAFT");
-    }
-
-    private boolean hasManagerRole(Collection<? extends GrantedAuthority> authorities) {
-        return authorities.stream().anyMatch(auth ->
-                "ROLE_ADMIN".equals(auth.getAuthority()) || "ROLE_WAREHOUSE_MANAGER".equals(auth.getAuthority()));
     }
 }

@@ -40,7 +40,6 @@ public interface ExportFormService {
             LocalDate exportDate,
             List<Long> productIds,
             List<Integer> quantities,
-            String createdBy,
-            boolean canApproveImmediately
+            String createdBy
     );
 }
