@@ -204,6 +204,14 @@ CREATE TABLE ORDER_ITEM (
     CONSTRAINT FK_ORDER_ITEM_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id)
 );
 
+CREATE TABLE EXPORT_ORDER_ITEM (
+    id BIGINT IDENTITY PRIMARY KEY,
+    export_order_id BIGINT NOT NULL,
+    product_id BIGINT NOT NULL,
+    quantity INT NOT NULL,
+    CONSTRAINT FK_EXPORT_ORDER_ITEM_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id)
+);
+
 /* =========================
    7. KITTING
 ========================= */

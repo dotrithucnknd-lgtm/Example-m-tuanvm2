@@ -26,7 +26,9 @@ E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_m
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\mapper\ExportOrderMapper.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\ClimateZone.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\ExportOrder.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\ExportOrderItem.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\ExportStatus.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\InventorySnapshot.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\Max.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\Notification.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\NotificationType.java
@@ -41,8 +43,10 @@ E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_m
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\Warehouse.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\WeatherData.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\ClimateZoneRepository.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\ExportOrderItemRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\ExportOrderRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\GenericRepository.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\InventorySnapshotRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\NotificationRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\PartnerRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\PermissionRepository.java
