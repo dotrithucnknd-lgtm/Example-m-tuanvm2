@@ -48,7 +48,11 @@ public class CustomUserDetailsService implements UserDetailsService {
             Role role = roleRepository.findByRoleId(ur.getRoleId())
                 .orElseThrow(() -> new RuntimeException("Role not found"));
 
-            authorities.add(new SimpleGrantedAuthority(role.getRoleCode()));
+            String roleCode = role.getRoleCode();
+            if (roleCode != null && !roleCode.startsWith("ROLE_")) {
+                roleCode = "ROLE_" + roleCode;
+            }
+            authorities.add(new SimpleGrantedAuthority(roleCode));
         }
 
 

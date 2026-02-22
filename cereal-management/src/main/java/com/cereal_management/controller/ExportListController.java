@@ -31,7 +31,7 @@ public class ExportListController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')")
     public String listExports(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) ExportStatus status,
@@ -63,14 +63,14 @@ public class ExportListController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')")
     public String viewDetails(@PathVariable Long id, Model model) {
         model.addAttribute("exportOrder", exportOrderService.findById(id));
         return "export-detail";
     }
 
     @PostMapping("/{id}/complete")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')")
     public String completeOrder(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             exportOrderService.completeOrder(id);
