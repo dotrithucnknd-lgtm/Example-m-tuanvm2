@@ -1,211 +1,102 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tạo Đơn Xuất Hàng</title>
-
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <title>Create Export Order</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <!-- Dùng lại layout của import-form để giao diện đồng nhất -->
-    <link rel="stylesheet" th:href="@{/css/import-form.css}">
-    <!-- CSS riêng cho export nếu cần tinh chỉnh thêm -->
     <link rel="stylesheet" th:href="@{/css/export-form.css}">
 </head>
+<body class="efc-page">
+<div th:replace="fragments/header :: header"></div>
 
-<body>
-    <!-- Header chung -->
-    <div th:replace="fragments/header :: header"></div>
+<main class="efc-main">
+    <section class="efc-card">
+        <h1 class="efc-title">Export Form Creation</h1>
+        <p class="efc-subtitle">Simple form for Warehouse Staff and Manager</p>
 
-    <main class="main-content">
-        <div class="container">
-            <div class="page-header">
-                <h1><i class="fas fa-file-export"></i> Tạo Đơn Xuất Hàng</h1>
-                <p>Form đơn giản, dễ hiểu để tạo đơn xuất kho</p>
+        <div class="efc-alert efc-alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="efc-alert efc-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <form id="exportForm" class="efc-form" method="post" th:action="@{/export/draft}">
+            <div class="efc-grid">
+                <label class="efc-field">
+                    <span>Export Code</span>
+                    <input type="text" name="exportCode" th:value="${exportCode}" readonly>
+                </label>
+                <label class="efc-field">
+                    <span>Status</span>
+                    <input type="text" name="statusLabel" th:value="${defaultStatus}" readonly>
+                </label>
+                <label class="efc-field">
+                    <span>Partner</span>
+                    <select name="partnerId" required>
+                        <option value="">Select partner</option>
+                        <option th:each="p : ${partners}" th:value="${p.partnerId}" th:text="${p.partnerName}"></option>
+                    </select>
+                </label>
+                <label class="efc-field">
+                    <span>Warehouse</span>
+                    <select name="warehouseId" required>
+                        <option value="">Select warehouse</option>
+                        <option th:each="w : ${warehouses}" th:value="${w.warehouseId}" th:text="${w.warehouseName}"></option>
+                    </select>
+                </label>
+                <label class="efc-field">
+                    <span>Export Date</span>
+                    <input type="date" id="exportDate" name="exportDate" required>
+                </label>
             </div>
 
-            <div class="form-wrapper">
-                <form th:action="@{/export/save}" method="POST" id="exportForm" class="import-form">
+            <section class="efc-products">
+                <div class="efc-products-head">
+                    <h2>Products</h2>
+                    <button type="button" id="addRowBtn" class="efc-btn efc-btn-secondary">+ Add Row</button>
+                </div>
 
-                    <!-- Thông tin cơ bản -->
-                    <fieldset class="form-section">
-                        <legend><i class="fas fa-box"></i> Thông Tin Cơ Bản</legend>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="warehouseId" class="form-label">
-                                    <span>Chọn Kho Xuất</span>
-                                    <span class="required">*</span>
-                                </label>
-                                <select id="warehouseId" name="warehouseId" class="form-control" required>
-                                    <option value="">-- Chọn kho hàng --</option>
-                                    <option th:each="warehouse : ${warehouses}"
-                                            th:value="${warehouse.warehouseId}"
-                                            th:text="${warehouse.warehouseName}">
-                                    </option>
+                <div class="efc-table-wrap">
+                    <table class="efc-table">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody id="productRows">
+                        <tr class="efc-row">
+                            <td class="efc-index">1</td>
+                            <td>
+                                <select name="productIds" required>
+                                    <option value="">Select product</option>
+                                    <option th:each="product : ${products}"
+                                            th:value="${product.productId}"
+                                            th:text="${product.productName}"></option>
                                 </select>
-                            </div>
+                            </td>
+                            <td>
+                                <input type="number" name="quantities" min="1" step="1" required>
+                            </td>
+                            <td>
+                                <button type="button" class="efc-btn efc-btn-danger efc-remove-btn">Remove</button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-                            <div class="form-group">
-                                <label for="exportDate" class="form-label">
-                                    <span>Ngày Xuất</span>
-                                    <span class="required">*</span>
-                                </label>
-                                <input type="date" id="exportDate" name="exportDate" class="form-control" required>
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="customer" class="form-label">
-                                    <span>Khách Hàng</span>
-                                    <span class="required">*</span>
-                                </label>
-                                <input type="text" id="customer" name="customer"
-                                       class="form-control" placeholder="Tên khách hàng / đơn vị nhận" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="orderNumber" class="form-label">
-                                    <span>Số Đơn Hàng</span>
-                                    <span class="required">*</span>
-                                </label>
-                                <input type="text" id="orderNumber" name="orderNumber"
-                                       class="form-control" placeholder="Số đơn hàng / PO" required>
-                            </div>
-                        </div>
-                    </fieldset>
-
-                    <!-- Chi tiết sản phẩm xuất -->
-                    <fieldset class="form-section">
-                        <legend><i class="fas fa-boxes"></i> Chi Tiết Sản Phẩm Xuất</legend>
-
-                        <div class="product-list-header">
-                            <h3>Danh sách sản phẩm trong đơn</h3>
-                            <button type="button" class="btn btn-primary" id="addExportRowBtn">
-                                <i class="fas fa-plus"></i> Thêm Sản Phẩm
-                            </button>
-                        </div>
-
-                        <div class="table-responsive">
-                            <table class="table export-table">
-                                <thead>
-                                    <tr>
-                                        <th>STT</th>
-                                        <th>Sản Phẩm</th>
-                                        <th>Mã Lô</th>
-                                        <th>Số Lượng</th>
-                                        <th>Đơn Vị</th>
-                                        <th>Ghi Chú</th>
-                                        <th>Xóa</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="exportProductsBody">
-                                    <!-- Hàng mẫu đầu tiên - sẽ clone bằng JS -->
-                                    <tr class="product-row">
-                                        <td class="row-number">1</td>
-                                        <td>
-                                            <select name="productIds" class="form-control" required>
-                                                <option value="">-- Chọn sản phẩm --</option>
-                                                <option th:each="product : ${products}"
-                                                        th:value="${product.productId}"
-                                                        th:text="${product.productName}">
-                                                </option>
-                                            </select>
-                                        </td>
-                                        <td>
-                                            <input type="text" name="batchCodes" class="form-control"
-                                                   placeholder="Mã lô (nếu có)" required>
-                                        </td>
-                                        <td>
-                                            <input type="number" name="quantities" class="form-control"
-                                                   min="1" step="1" placeholder="0" required>
-                                        </td>
-                                        <td>
-                                            <select name="units" class="form-control" required>
-                                                <option value="">-- Chọn --</option>
-                                                <option value="KG">kg</option>
-                                                <option value="TON">tấn</option>
-                                                <option value="BAG">bao</option>
-                                                <option value="BOX">hộp</option>
-                                                <option value="LITER">L</option>
-                                            </select>
-                                        </td>
-                                        <td>
-                                            <input type="text" name="notes" class="form-control"
-                                                   placeholder="Ghi chú (tuỳ chọn)">
-                                        </td>
-                                        <td>
-                                            <button type="button" class="btn-remove"
-                                                    onclick="removeExportRow(this)">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </fieldset>
-
-                    <!-- Thông tin giao hàng -->
-                    <fieldset class="form-section">
-                        <legend><i class="fas fa-truck"></i> Thông Tin Giao Hàng</legend>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="destination" class="form-label">
-                                    <span>Địa Điểm Giao Hàng</span>
-                                    <span class="required">*</span>
-                                </label>
-                                <input type="text" id="destination" name="destination"
-                                       class="form-control" placeholder="Địa chỉ giao hàng" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="contactPerson" class="form-label">
-                                    <span>Người Liên Hệ / Nhận Hàng</span>
-                                </label>
-                                <input type="text" id="contactPerson" name="contactPerson"
-                                       class="form-control" placeholder="Tên người nhận / liên hệ">
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group full-width">
-                                <label for="exportNote" class="form-label">Ghi Chú Chung</label>
-                                <textarea id="exportNote" name="exportNote" class="form-control" rows="3"
-                                          placeholder="Ghi chú thêm cho đơn xuất hàng (nếu cần)"></textarea>
-                            </div>
-                        </div>
-                    </fieldset>
-
-                    <!-- Nút hành động -->
-                    <div class="form-actions">
-                        <!-- Tạm thời chỉ chặn submit thật, dùng alert demo để frontend dễ test -->
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save"></i> Lưu Đơn Xuất Hàng (Demo)
-                        </button>
-                        <button type="reset" class="btn btn-secondary">
-                            <i class="fas fa-redo"></i> Làm Mới
-                        </button>
-                        <a th:href="@{/}" class="btn btn-cancel">
-                            <i class="fas fa-times"></i> Hủy
-                        </a>
-                    </div>
-                </form>
+            <div class="efc-actions">
+                <button type="submit" class="efc-btn efc-btn-primary" data-submit-mode="draft">Save Draft</button>
+                <button type="submit" class="efc-btn efc-btn-accent" data-submit-mode="submit">Submit for Approval</button>
+                <a th:href="@{/exports}" class="efc-btn efc-btn-secondary">Back to Export List</a>
             </div>
-        </div>
-    </main>
+        </form>
+    </section>
+</main>
 
-    <!-- Footer chung -->
-    <div th:replace="fragments/footer :: footer"></div>
-
-    <!-- JS layout chung -->
-    <script th:src="@{/js/script.js}"></script>
-    <!-- JS riêng cho export form -->
-    <script th:src="@{/js/export-form.js}"></script>
+<div th:replace="fragments/footer :: footer"></div>
+<script th:src="@{/js/export-form.js}"></script>
 </body>
-
 </html>
-

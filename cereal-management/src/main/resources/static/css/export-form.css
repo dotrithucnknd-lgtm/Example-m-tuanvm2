@@ -1,43 +1,156 @@
-/* ==================== EXPORT FORM EXTRA STYLES ==================== */
-
-/* Tô màu khác nhẹ cho icon export để phân biệt với import */
-.page-header h1 i.fa-file-export {
-    color: var(--success-color);
+.efc-page {
+    background: #f3f6fb;
 }
 
-/* Bảng chi tiết xuất hàng */
-.export-table {
+.efc-main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px;
+}
+
+.efc-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.efc-title {
+    margin: 0;
+    color: #0f172a;
+}
+
+.efc-subtitle {
+    margin: 6px 0 14px;
+    color: #64748b;
+}
+
+.efc-alert {
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.efc-alert-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.efc-alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.efc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.efc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.92rem;
+}
+
+.efc-field input,
+.efc-field select,
+.efc-table input,
+.efc-table select {
+    min-height: 38px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.92rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.efc-products {
+    margin-top: 18px;
+}
+
+.efc-products-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.efc-products-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.efc-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.efc-table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 0.5rem;
+    min-width: 620px;
 }
 
-.export-table th,
-.export-table td {
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--border-color);
+.efc-table th,
+.efc-table td {
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    padding: 10px;
     font-size: 0.9rem;
 }
 
-.export-table thead {
-    background-color: var(--light-bg);
+.efc-table th {
+    background: #f8fafc;
+    color: #334155;
 }
 
-.export-table th {
-    text-align: left;
-    color: var(--primary-color);
-    font-weight: 600;
+.efc-actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
-.table-responsive {
-    width: 100%;
-    overflow-x: auto;
+.efc-btn {
+    border: 0;
+    border-radius: 8px;
+    min-height: 36px;
+    padding: 8px 12px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.efc-btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.efc-btn-accent {
+    background: #f59e0b;
+    color: #ffffff;
+}
+
+.efc-btn-secondary {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+.efc-btn-danger {
+    background: #ef4444;
+    color: #ffffff;
 }
 
 @media (max-width: 768px) {
-    .export-table th,
-    .export-table td {
-        white-space: nowrap;
+    .efc-grid {
+        grid-template-columns: 1fr;
     }
 }
-

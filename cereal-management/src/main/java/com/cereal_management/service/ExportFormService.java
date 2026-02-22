@@ -11,27 +11,27 @@ import com.cereal_management.model.Warehouse;
 public interface ExportFormService {
 
     /**
-     * Sinh mã export để hiển thị trên form.
+     * Sinh ma export de hien thi tren form.
      */
     String generateExportCode();
 
     /**
-     * Lấy danh sách kho phục vụ dropdown.
+     * Lay danh sach kho cho dropdown.
      */
     List<Warehouse> getWarehouses();
 
     /**
-     * Lấy danh sách đối tác phục vụ dropdown.
+     * Lay danh sach doi tac cho dropdown.
      */
     List<Partner> getPartners();
 
     /**
-     * Lấy danh sách sản phẩm phục vụ dropdown.
+     * Lay danh sach san pham cho dropdown.
      */
     List<Product> getProducts();
 
     /**
-     * Tạo đơn xuất từ form với trạng thái đầu vào.
+     * Tao don xuat tu form.
      */
     ExportOrder createExportOrder(
             String exportCode,
