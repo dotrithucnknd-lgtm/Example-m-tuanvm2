@@ -72,14 +72,18 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         }
 
         List<Long> productIds = items.stream().map(ExportOrderItem::getProductId).toList();
-        Map<Long, String> productNameMap = productRepository.findAllById(productIds).stream()
-                .collect(Collectors.toMap(Product::getProductId, Product::getProductName));
+        Map<Long, Product> productMap = productRepository.findAllById(productIds).stream()
+                .collect(Collectors.toMap(Product::getProductId, p -> p));
 
         return items.stream()
                 .map(item -> new ExportOrderItemView(
-                        item.getProductId(),
-                        productNameMap.getOrDefault(item.getProductId(), "Product #" + item.getProductId()),
-                        item.getQuantity()))
+                        productMap.containsKey(item.getProductId())
+                                ? productMap.get(item.getProductId()).getProductName()
+                                : "Product #" + item.getProductId(),
+                        item.getQuantity(),
+                        productMap.containsKey(item.getProductId())
+                                ? productMap.get(item.getProductId()).getUnit()
+                                : "-"))
                 .toList();
     }
 

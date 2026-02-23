@@ -2,18 +2,14 @@ package com.cereal_management.dto;
 
 public class ExportOrderItemView {
 
-    private Long productId;
     private String productName;
     private Integer quantity;
+    private String unit;
 
-    public ExportOrderItemView(Long productId, String productName, Integer quantity) {
-        this.productId = productId;
+    public ExportOrderItemView(String productName, Integer quantity, String unit) {
         this.productName = productName;
         this.quantity = quantity;
-    }
-
-    public Long getProductId() {
-        return productId;
+        this.unit = unit;
     }
 
     public String getProductName() {
@@ -22,5 +18,9 @@ public class ExportOrderItemView {
 
     public Integer getQuantity() {
         return quantity;
+    }
+
+    public String getUnit() {
+        return unit;
     }
 }

@@ -22,11 +22,13 @@
         </header>
 
         <div class="exd-grid">
+            <div class="exd-line"><span class="exd-label">Export Code</span><span th:text="${exportOrder.exportCode}"></span></div>
             <div class="exd-line"><span class="exd-label">Partner</span><span th:text="${exportOrder.partnerName}"></span></div>
             <div class="exd-line"><span class="exd-label">Warehouse</span><span th:text="${exportOrder.warehouseName}"></span></div>
-            <div class="exd-line"><span class="exd-label">Total Qty</span><span th:text="${exportOrder.totalQuantity}"></span></div>
+            <div class="exd-line"><span class="exd-label">Status</span><span th:text="${exportOrder.status}"></span></div>
             <div class="exd-line"><span class="exd-label">Created By</span><span th:text="${exportOrder.createdBy}"></span></div>
             <div class="exd-line"><span class="exd-label">Created Date</span><span th:text="${#temporals.format(exportOrder.createdDate, 'yyyy-MM-dd HH:mm')}"></span></div>
+            <div class="exd-line"><span class="exd-label">Total Quantity</span><span th:text="${exportOrder.totalQuantity}"></span></div>
         </div>
 
         <h2 class="exd-section-title">Items</h2>
@@ -35,9 +37,9 @@
                 <thead>
                 <tr>
                     <th>#</th>
-                    <th>Product</th>
-                    <th>Product ID</th>
+                    <th>Product Name</th>
                     <th>Quantity</th>
+                    <th>Unit</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -47,8 +49,8 @@
                 <tr th:each="it, iStat : ${detailItems}">
                     <td th:text="${iStat.index + 1}">1</td>
                     <td th:text="${it.productName}">Rice A</td>
-                    <td th:text="${it.productId}">10</td>
                     <td th:text="${it.quantity}">20</td>
+                    <td th:text="${it.unit}">KG</td>
                 </tr>
                 </tbody>
             </table>
