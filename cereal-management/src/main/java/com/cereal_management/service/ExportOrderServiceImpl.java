@@ -6,18 +6,23 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.cereal_management.dto.ExportOrderItemView;
 import com.cereal_management.model.ExportOrder;
 import com.cereal_management.model.ExportOrderItem;
 import com.cereal_management.model.ExportStatus;
 import com.cereal_management.model.InventorySnapshot;
+import com.cereal_management.model.Product;
 import com.cereal_management.repository.ExportOrderItemRepository;
 import com.cereal_management.repository.ExportOrderRepository;
 import com.cereal_management.repository.InventorySnapshotRepository;
+import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.repository.specification.ExportOrderSpecifications;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class ExportOrderServiceImpl implements ExportOrderService {
@@ -26,17 +31,20 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     private final ExportOrderItemRepository exportOrderItemRepository;
     private final InventorySnapshotRepository inventorySnapshotRepository;
     private final WarehouseRepository warehouseRepository;
+    private final ProductRepository productRepository;
 
     public ExportOrderServiceImpl(
             ExportOrderRepository exportOrderRepository,
             ExportOrderItemRepository exportOrderItemRepository,
             InventorySnapshotRepository inventorySnapshotRepository,
-            WarehouseRepository warehouseRepository
+            WarehouseRepository warehouseRepository,
+            ProductRepository productRepository
     ) {
         this.exportOrderRepository = exportOrderRepository;
         this.exportOrderItemRepository = exportOrderItemRepository;
         this.inventorySnapshotRepository = inventorySnapshotRepository;
         this.warehouseRepository = warehouseRepository;
+        this.productRepository = productRepository;
     }
 
     @Override
@@ -53,6 +61,26 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     public ExportOrder findById(Long id) {
         return exportOrderRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Export order not found: " + id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ExportOrderItemView> findItemsByOrderId(Long id) {
+        List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(id);
+        if (items.isEmpty()) {
+            return List.of();
+        }
+
+        List<Long> productIds = items.stream().map(ExportOrderItem::getProductId).toList();
+        Map<Long, String> productNameMap = productRepository.findAllById(productIds).stream()
+                .collect(Collectors.toMap(Product::getProductId, Product::getProductName));
+
+        return items.stream()
+                .map(item -> new ExportOrderItemView(
+                        item.getProductId(),
+                        productNameMap.getOrDefault(item.getProductId(), "Product #" + item.getProductId()),
+                        item.getQuantity()))
+                .toList();
     }
 
     @Override

@@ -3,8 +3,11 @@ package com.cereal_management.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import com.cereal_management.dto.ExportOrderItemView;
 import com.cereal_management.model.ExportOrder;
 import com.cereal_management.model.ExportStatus;
+
+import java.util.List;
 
 public interface ExportOrderService {
 
@@ -17,6 +20,11 @@ public interface ExportOrderService {
      * Lay chi tiet don xuat theo id.
      */
     ExportOrder findById(Long id);
+
+    /**
+     * Lay danh sach dong san pham trong don xuat.
+     */
+    List<ExportOrderItemView> findItemsByOrderId(Long id);
 
     /**
      * Duyet don xuat. Chi duyet khi don dang DRAFT.

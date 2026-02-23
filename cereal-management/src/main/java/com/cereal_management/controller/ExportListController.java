@@ -65,7 +65,12 @@ public class ExportListController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')")
     public String viewDetails(@PathVariable Long id, Model model) {
-        model.addAttribute("exportOrder", exportOrderService.findById(id));
+        ExportOrder exportOrder = exportOrderService.findById(id);
+        model.addAttribute("exportOrder", exportOrder);
+        model.addAttribute("detailItems", exportOrderService.findItemsByOrderId(id));
+        model.addAttribute("canApprove", exportOrder.getStatus() == ExportStatus.DRAFT);
+        model.addAttribute("canComplete", exportOrder.getStatus() == ExportStatus.APPROVED);
+        model.addAttribute("isCompleted", exportOrder.getStatus() == ExportStatus.COMPLETED);
         return "export-detail";
     }
 
