@@ -40,9 +40,17 @@ public class ImportController {
     private ImportDetailRepository importDetailRepository;
 
     /**
+     * Show import management page
+     */
+    @GetMapping("/import-management")
+    public String importManagement() {  
+        return "import-management";
+    }
+
+    /**
      * Show import form page
      */
-    @GetMapping
+    @GetMapping("/create")
     public String showImportForm(Model model) {
         // Lấy tất cả warehouse
         List<Warehouse> warehouses = warehouseRepository.findAll();
