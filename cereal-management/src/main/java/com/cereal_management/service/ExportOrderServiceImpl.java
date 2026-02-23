@@ -89,6 +89,27 @@ public class ExportOrderServiceImpl implements ExportOrderService {
 
     @Override
     @Transactional
+    public ExportOrder submitForApproval(Long id, boolean canApproveImmediately) {
+        ExportOrder order = findById(id);
+
+        if (order.getStatus() == ExportStatus.COMPLETED) {
+            throw new IllegalStateException("Completed orders are read-only.");
+        }
+        if (order.getStatus() != ExportStatus.DRAFT) {
+            throw new IllegalStateException("Only DRAFT orders can be submitted for approval.");
+        }
+
+        if (canApproveImmediately) {
+            order.setStatus(ExportStatus.APPROVED);
+            return exportOrderRepository.save(order);
+        }
+
+        // Khong doi trang thai vi enum hien tai khong co PENDING_APPROVAL.
+        return order;
+    }
+
+    @Override
+    @Transactional
     public ExportOrder approveOrder(Long id) {
         ExportOrder order = findById(id);
 

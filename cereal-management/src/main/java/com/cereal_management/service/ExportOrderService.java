@@ -27,6 +27,12 @@ public interface ExportOrderService {
     List<ExportOrderItemView> findItemsByOrderId(Long id);
 
     /**
+     * Gui don DRAFT cho quy trinh duyet.
+     * Neu nguoi gui co quyen manager/admin thi don duoc APPROVED ngay.
+     */
+    ExportOrder submitForApproval(Long id, boolean canApproveImmediately);
+
+    /**
      * Duyet don xuat. Chi duyet khi don dang DRAFT.
      */
     ExportOrder approveOrder(Long id);

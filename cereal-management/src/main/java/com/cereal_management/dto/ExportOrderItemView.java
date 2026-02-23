@@ -1,5 +1,8 @@
 package com.cereal_management.dto;
 
+/**
+ * DTO hien thi dong san pham trong trang Export Detail.
+ */
 public class ExportOrderItemView {
 
     private String productName;

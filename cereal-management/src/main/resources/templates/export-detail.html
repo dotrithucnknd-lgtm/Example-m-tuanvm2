@@ -59,7 +59,18 @@
         <div class="exd-actions">
             <a class="exd-btn exd-btn-secondary" th:href="@{/exports}">Back to list</a>
 
-            <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
+            <a sec:authorize="hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')"
+               th:if="${canEdit}" class="exd-btn exd-btn-secondary" th:href="@{/export}">Edit</a>
+            <button th:if="${!canEdit}" class="exd-btn exd-btn-disabled" type="button"
+                    title="COMPLETED orders are view-only">Edit</button>
+
+            <form sec:authorize="hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')"
+                  th:action="@{/exports/{id}/submit-approval(id=${exportOrder.id})}" method="post">
+                <button th:if="${canApprove}" class="exd-btn exd-btn-primary exd-js-confirm" data-action="submit" type="submit">Submit for Approval</button>
+                <button th:if="${!canApprove}" class="exd-btn exd-btn-disabled" type="button">Submit for Approval</button>
+            </form>
+
+            <form sec:authorize="hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')"
                   th:action="@{/exports/{id}/approve(id=${exportOrder.id})}" method="post">
                 <button th:if="${canApprove}" class="exd-btn exd-btn-primary exd-js-confirm" data-action="approve" type="submit">Approve</button>
                 <button th:if="${!canApprove}" class="exd-btn exd-btn-disabled" type="button">Approve</button>

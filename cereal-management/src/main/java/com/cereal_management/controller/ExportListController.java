@@ -5,6 +5,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +19,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.cereal_management.model.ExportOrder;
 import com.cereal_management.model.ExportStatus;
 import com.cereal_management.service.ExportOrderService;
+
+import java.util.Collection;
 
 @Controller
 @RequestMapping("/exports")
@@ -31,7 +35,7 @@ public class ExportListController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String listExports(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) ExportStatus status,
@@ -63,15 +67,38 @@ public class ExportListController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String viewDetails(@PathVariable Long id, Model model) {
         ExportOrder exportOrder = exportOrderService.findById(id);
         model.addAttribute("exportOrder", exportOrder);
         model.addAttribute("detailItems", exportOrderService.findItemsByOrderId(id));
         model.addAttribute("canApprove", exportOrder.getStatus() == ExportStatus.DRAFT);
         model.addAttribute("canComplete", exportOrder.getStatus() == ExportStatus.APPROVED);
+        model.addAttribute("canEdit", exportOrder.getStatus() == ExportStatus.DRAFT);
         model.addAttribute("isCompleted", exportOrder.getStatus() == ExportStatus.COMPLETED);
         return "export-detail";
+    }
+
+    /**
+     * Gui don DRAFT cho quy trinh duyet.
+     */
+    @PostMapping("/{id}/submit-approval")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    public String submitForApproval(
+            @PathVariable Long id,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        try {
+            boolean canApproveImmediately = hasManagerOrAdmin(authentication.getAuthorities());
+            exportOrderService.submitForApproval(id, canApproveImmediately);
+            String message = canApproveImmediately
+                    ? "Export order approved successfully."
+                    : "Export order submitted for manager approval.";
+            redirectAttributes.addFlashAttribute("successMessage", message);
+        } catch (IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/exports/" + id;
     }
 
     @PostMapping("/{id}/complete")
@@ -87,7 +114,7 @@ public class ExportListController {
     }
 
     @PostMapping("/{id}/approve")
-    @PreAuthorize("hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')")
     public String approveOrder(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             exportOrderService.approveOrder(id);
@@ -103,5 +130,13 @@ public class ExportListController {
             return sortField;
         }
         return DEFAULT_SORT;
+    }
+
+    private boolean hasManagerOrAdmin(Collection<? extends GrantedAuthority> authorities) {
+        return authorities.stream().anyMatch(auth ->
+                "ROLE_ADMIN".equals(auth.getAuthority())
+                        || "ROLE_WAREHOUSE_MANAGER".equals(auth.getAuthority())
+                        || "ADMIN".equals(auth.getAuthority())
+                        || "WAREHOUSE_MANAGER".equals(auth.getAuthority()));
     }
 }
