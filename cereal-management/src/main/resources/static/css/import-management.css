@@ -61,3 +61,8 @@ body {
 .btn:hover {
     background: #e67e22;
 }
+
+html, body {
+    height: 100%;
+}
+
