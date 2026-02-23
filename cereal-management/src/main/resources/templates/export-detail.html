@@ -25,7 +25,14 @@
             <div class="exd-line"><span class="exd-label">Export Code</span><span th:text="${exportOrder.exportCode}"></span></div>
             <div class="exd-line"><span class="exd-label">Partner</span><span th:text="${exportOrder.partnerName}"></span></div>
             <div class="exd-line"><span class="exd-label">Warehouse</span><span th:text="${exportOrder.warehouseName}"></span></div>
-            <div class="exd-line"><span class="exd-label">Status</span><span th:text="${exportOrder.status}"></span></div>
+            <div class="exd-line">
+                <span class="exd-label">Status</span>
+                <span>
+                    <span class="exd-badge exd-draft" th:if="${exportOrder.status.name() == 'DRAFT'}">DRAFT</span>
+                    <span class="exd-badge exd-approved" th:if="${exportOrder.status.name() == 'APPROVED'}">APPROVED</span>
+                    <span class="exd-badge exd-completed" th:if="${exportOrder.status.name() == 'COMPLETED'}">COMPLETED</span>
+                </span>
+            </div>
             <div class="exd-line"><span class="exd-label">Created By</span><span th:text="${exportOrder.createdBy}"></span></div>
             <div class="exd-line"><span class="exd-label">Created Date</span><span th:text="${#temporals.format(exportOrder.createdDate, 'yyyy-MM-dd HH:mm')}"></span></div>
             <div class="exd-line"><span class="exd-label">Total Quantity</span><span th:text="${exportOrder.totalQuantity}"></span></div>
@@ -57,7 +64,7 @@
         </div>
 
         <div class="exd-actions">
-            <a class="exd-btn exd-btn-secondary" th:href="@{/exports}">Back to list</a>
+            <a class="exd-btn exd-btn-secondary" th:href="@{/exports}">Back to List</a>
 
             <a sec:authorize="hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')"
                th:if="${canEdit}" class="exd-btn exd-btn-secondary" th:href="@{/export}">Edit</a>
@@ -68,12 +75,6 @@
                   th:action="@{/exports/{id}/submit-approval(id=${exportOrder.id})}" method="post">
                 <button th:if="${canApprove}" class="exd-btn exd-btn-primary exd-js-confirm" data-action="submit" type="submit">Submit for Approval</button>
                 <button th:if="${!canApprove}" class="exd-btn exd-btn-disabled" type="button">Submit for Approval</button>
-            </form>
-
-            <form sec:authorize="hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')"
-                  th:action="@{/exports/{id}/approve(id=${exportOrder.id})}" method="post">
-                <button th:if="${canApprove}" class="exd-btn exd-btn-primary exd-js-confirm" data-action="approve" type="submit">Approve</button>
-                <button th:if="${!canApprove}" class="exd-btn exd-btn-disabled" type="button">Approve</button>
             </form>
 
             <form sec:authorize="hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')"
