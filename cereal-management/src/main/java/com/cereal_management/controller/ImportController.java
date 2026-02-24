@@ -42,7 +42,7 @@ public class ImportController {
     /**
      * Show import management page
      */
-    @GetMapping("/import-management")
+    @GetMapping
     public String importManagement() {  
         return "import-management";
     }
