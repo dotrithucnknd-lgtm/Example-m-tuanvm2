@@ -35,7 +35,7 @@ public class ExportListController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String listExports(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) ExportStatus status,
@@ -67,7 +67,7 @@ public class ExportListController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String viewDetails(@PathVariable Long id, Model model) {
         ExportOrder exportOrder = exportOrderService.findById(id);
         model.addAttribute("exportOrder", exportOrder);
@@ -83,7 +83,7 @@ public class ExportListController {
      * Gui don DRAFT cho quy trinh duyet.
      */
     @PostMapping("/{id}/submit-approval")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String submitForApproval(
             @PathVariable Long id,
             Authentication authentication,
@@ -102,7 +102,7 @@ public class ExportListController {
     }
 
     @PostMapping("/{id}/complete")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String completeOrder(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             exportOrderService.completeOrder(id);
@@ -114,7 +114,7 @@ public class ExportListController {
     }
 
     @PostMapping("/{id}/approve")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String approveOrder(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             exportOrderService.approveOrder(id);
