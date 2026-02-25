@@ -1,6 +1,7 @@
 package com.cereal_management.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -10,8 +11,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.cereal_management.model.User;
 import com.cereal_management.service.UserService;
-
-import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class AuthController {
@@ -41,57 +40,48 @@ public class AuthController {
     public String loginPage(
             @RequestParam(required = false) String error,
             @RequestParam(required = false) String logout,
+            @RequestParam(required = false) String recover,
             Model model
     ) {
         if (error != null) {
-            model.addAttribute("error", "Ten dang nhap hoac mat khau khong dung");
+            model.addAttribute("error", "Email Gmail hoặc mật khẩu không đúng");
         }
         if (logout != null) {
-            model.addAttribute("msg", "Da dang xuat");
+            model.addAttribute("msg", "Đã đăng xuất");
+        }
+        if (recover != null) {
+            model.addAttribute("msg", "Vui lòng liên hệ quản trị viên qua Gmail để phục hồi mật khẩu.");
         }
         return "login";
     }
 
     @GetMapping("/forgot")
     public String forgotPage() {
-        return "forgot-password";
+        return "redirect:/login?recover=true";
     }
 
     @PostMapping("/forgot")
     public String doForgot(@RequestParam String email, Model model) {
-        User u = userService.findByEmail(email);
-        if (u != null) {
-            model.addAttribute("message", "Gui lien ket dat lai mat khau toi: " + email);
-            model.addAttribute("resetLink", "/reset?email=" + email);
-        } else {
-            model.addAttribute("message", "Khong tim thay email trong he thong");
-        }
-        return "forgot-password";
+        return "redirect:/login?recover=true";
     }
 
     @GetMapping("/reset")
     public String resetPage(@RequestParam(required = false) String email, Model model) {
-        model.addAttribute("email", email);
-        return "reset-password";
+        return "redirect:/login?recover=true";
     }
 
     @PostMapping("/reset")
     public String doReset(@RequestParam String email, @RequestParam String newPassword, Model model) {
-        boolean ok = userService.resetPasswordByEmail(email, newPassword);
-        if (ok) {
-            model.addAttribute("message", "Dat lai mat khau thanh cong cho: " + email);
-            return "login";
-        } else {
-            model.addAttribute("error", "Khong tim thay tai khoan voi email: " + email);
-            return "reset-password";
-        }
+        return "redirect:/login?recover=true";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/register")
     public String registerPage() {
         return "register";
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/register")
     public String doRegister(@RequestParam String username, @RequestParam String password, @RequestParam String email,
             Model model) {
@@ -109,6 +99,7 @@ public class AuthController {
         }
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
     @GetMapping("/profile")
     public String profile(Model model, Authentication authentication) {
 
@@ -129,25 +120,25 @@ public class AuthController {
         return "profile";
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
     @GetMapping("/change-password")
-    public String changePasswordPage(HttpSession session, Model model) {
-        Object o = session.getAttribute("user");
-        if (o == null) {
+    public String changePasswordPage(Authentication authentication, Model model) {
+        if (authentication == null || !authentication.isAuthenticated()) {
             return "redirect:/login";
         }
         return "change-password";
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
     @PostMapping("/change-password")
-    public String doChangePassword(HttpSession session,
+    public String doChangePassword(Authentication authentication,
             @RequestParam String oldPassword,
             @RequestParam String newPassword,
             Model model) {
-        Object o = session.getAttribute("user");
-        if (o == null) {
+        if (authentication == null || !authentication.isAuthenticated()) {
             return "redirect:/login";
         }
-        String username = o.toString();
+        String username = authentication.getName();
         boolean ok = userService.changePassword(username, oldPassword, newPassword);
         if (ok) {
             model.addAttribute("message", "Doi mat khau thanh cong");
