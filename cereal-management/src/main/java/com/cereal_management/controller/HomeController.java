@@ -8,9 +8,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import jakarta.servlet.http.HttpSession;
 
-/**
- * HomeController - Xử lý các trang chủ của ứng dụng quản lý kho
- */
 @Controller
 @RequestMapping("/")
 public class HomeController {
@@ -30,18 +27,20 @@ public class HomeController {
     @GetMapping("dashboard")
     public String dashboard(Model model) {
         model.addAttribute("title", "Bảng Điều Khiển");
-        return "home";
+        return "dashboard";
     }
 
-    /**
-     * Hiển thị trang About
-     */
     @GetMapping("about")
     public String about(Model model) {
-        model.addAttribute("title", "Về Chúng Tôi");
-        // about view not present; reuse home template
+        model.addAttribute("title", "Ve Chung Toi");
         return "about";
     }
+
+    @GetMapping("403")
+    public String accessDenied() {
+        return "403";
+    }
+
     @GetMapping("debug-login")
     @ResponseBody
     public String debugLogin(HttpSession session) {

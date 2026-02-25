@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export Detail</title>
+    <link rel="stylesheet" th:href="@{/css/export-detail.css}">
+</head>
+<body class="exd-page">
+<main class="exd-shell">
+    <section class="exd-card">
+        <header class="exd-header">
+            <div>
+                <h1 class="exd-title">Export Detail</h1>
+                <p class="exd-subtitle" th:text="${exportOrder.exportCode}">EXP-0001</p>
+            </div>
+            <div class="exd-badge-wrap">
+                <span class="exd-badge exd-draft" th:if="${exportOrder.status.name() == 'DRAFT'}">DRAFT</span>
+                <span class="exd-badge exd-approved" th:if="${exportOrder.status.name() == 'APPROVED'}">APPROVED</span>
+                <span class="exd-badge exd-completed" th:if="${exportOrder.status.name() == 'COMPLETED'}">COMPLETED</span>
+            </div>
+        </header>
+
+        <div class="exd-grid">
+            <div class="exd-line"><span class="exd-label">Export Code</span><span th:text="${exportOrder.exportCode}"></span></div>
+            <div class="exd-line"><span class="exd-label">Partner</span><span th:text="${exportOrder.partnerName}"></span></div>
+            <div class="exd-line"><span class="exd-label">Warehouse</span><span th:text="${exportOrder.warehouseName}"></span></div>
+            <div class="exd-line">
+                <span class="exd-label">Status</span>
+                <span>
+                    <span class="exd-badge exd-draft" th:if="${exportOrder.status.name() == 'DRAFT'}">DRAFT</span>
+                    <span class="exd-badge exd-approved" th:if="${exportOrder.status.name() == 'APPROVED'}">APPROVED</span>
+                    <span class="exd-badge exd-completed" th:if="${exportOrder.status.name() == 'COMPLETED'}">COMPLETED</span>
+                </span>
+            </div>
+            <div class="exd-line"><span class="exd-label">Created By</span><span th:text="${exportOrder.createdBy}"></span></div>
+            <div class="exd-line"><span class="exd-label">Created Date</span><span th:text="${#temporals.format(exportOrder.createdDate, 'yyyy-MM-dd HH:mm')}"></span></div>
+            <div class="exd-line"><span class="exd-label">Total Quantity</span><span th:text="${exportOrder.totalQuantity}"></span></div>
+        </div>
+
+        <h2 class="exd-section-title">Items</h2>
+        <div class="exd-table-wrap">
+            <table class="exd-table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product Name</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(detailItems)}">
+                    <td colspan="4" class="exd-empty">No items found.</td>
+                </tr>
+                <tr th:each="it, iStat : ${detailItems}">
+                    <td th:text="${iStat.index + 1}">1</td>
+                    <td th:text="${it.productName}">Rice A</td>
+                    <td th:text="${it.quantity}">20</td>
+                    <td th:text="${it.unit}">KG</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="exd-actions">
+            <a class="exd-btn exd-btn-secondary" th:href="@{/exports}">Back to List</a>
+
+            <a sec:authorize="hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')"
+               th:if="${canEdit}" class="exd-btn exd-btn-secondary" th:href="@{/export}">Edit</a>
+            <button th:if="${!canEdit}" class="exd-btn exd-btn-disabled" type="button"
+                    title="COMPLETED orders are view-only">Edit</button>
+
+            <form sec:authorize="hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')"
+                  th:action="@{/exports/{id}/submit-approval(id=${exportOrder.id})}" method="post">
+                <button th:if="${canApprove}" class="exd-btn exd-btn-primary exd-js-confirm" data-action="submit" type="submit">Submit for Approval</button>
+                <button th:if="${!canApprove}" class="exd-btn exd-btn-disabled" type="button">Submit for Approval</button>
+            </form>
+
+            <form sec:authorize="hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ADMIN','WAREHOUSE_MANAGER')"
+                  th:action="@{/exports/{id}/complete(id=${exportOrder.id})}" method="post">
+                <button th:if="${canComplete}" class="exd-btn exd-btn-success exd-js-confirm" data-action="complete" type="submit">Complete</button>
+                <button th:if="${!canComplete}" class="exd-btn exd-btn-disabled" type="button"
+                        th:title="${isCompleted ? 'Completed orders are read-only' : 'Only APPROVED orders can be completed'}">Complete</button>
+            </form>
+        </div>
+    </section>
+</main>
+<script th:src="@{/js/export-detail.js}"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Export Order</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/export-form.css}">
+</head>
+<body class="efc-page">
+<div th:replace="fragments/header :: header"></div>
+
+<main class="efc-main">
+    <section class="efc-card">
+        <h1 class="efc-title">Export Form Creation</h1>
+        <p class="efc-subtitle">Simple form for Warehouse Staff and Manager</p>
+
+        <div class="efc-alert efc-alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="efc-alert efc-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <form id="exportForm" class="efc-form" method="post" th:action="@{/export/draft}">
+            <div class="efc-grid">
+                <label class="efc-field">
+                    <span>Export Code</span>
+                    <input type="text" name="exportCode" th:value="${exportCode}" readonly>
+                </label>
+                <label class="efc-field">
+                    <span>Status</span>
+                    <input type="text" name="statusLabel" th:value="${defaultStatus}" readonly>
+                </label>
+                <label class="efc-field">
+                    <span>Partner</span>
+                    <select name="partnerId" required>
+                        <option value="">Select partner</option>
+                        <option th:each="p : ${partners}" th:value="${p.partnerId}" th:text="${p.partnerName}"></option>
+                    </select>
+                </label>
+                <label class="efc-field">
+                    <span>Warehouse</span>
+                    <select name="warehouseId" required>
+                        <option value="">Select warehouse</option>
+                        <option th:each="w : ${warehouses}" th:value="${w.warehouseId}" th:text="${w.warehouseName}"></option>
+                    </select>
+                </label>
+                <label class="efc-field">
+                    <span>Export Date</span>
+                    <input type="date" id="exportDate" name="exportDate" required>
+                </label>
+            </div>
+
+            <section class="efc-products">
+                <div class="efc-products-head">
+                    <h2>Products</h2>
+                    <button type="button" id="addRowBtn" class="efc-btn efc-btn-secondary">+ Add Row</button>
+                </div>
+
+                <div class="efc-table-wrap">
+                    <table class="efc-table">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody id="productRows">
+                        <tr class="efc-row">
+                            <td class="efc-index">1</td>
+                            <td>
+                                <select name="productIds" required>
+                                    <option value="">Select product</option>
+                                    <option th:each="product : ${products}"
+                                            th:value="${product.productId}"
+                                            th:text="${product.productName}"></option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="number" name="quantities" min="1" step="1" required>
+                            </td>
+                            <td>
+                                <button type="button" class="efc-btn efc-btn-danger efc-remove-btn">Remove</button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="efc-actions">
+                <button type="submit" class="efc-btn efc-btn-primary" data-submit-mode="draft">Save Draft</button>
+                <button type="submit" class="efc-btn efc-btn-accent" data-submit-mode="submit">Submit for Approval</button>
+                <a th:href="@{/exports}" class="efc-btn efc-btn-secondary">Back to Export List</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+<script th:src="@{/js/export-form.js}"></script>
+</body>
+</html>

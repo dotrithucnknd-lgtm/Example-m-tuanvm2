@@ -1,0 +1,228 @@
+.exl-page {
+    margin: 0;
+    background: #f3f6fb;
+    color: #1f2937;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.exl-shell {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.exl-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.exl-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.exl-title {
+    margin: 0;
+    font-size: 1.7rem;
+    line-height: 1.2;
+    color: #0f172a;
+}
+
+.exl-subtitle {
+    margin: 6px 0 0;
+    font-size: 0.95rem;
+    color: #64748b;
+}
+
+.exl-alert {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+}
+
+.exl-alert-ok {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.exl-alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.exl-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.exl-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 1;
+}
+
+.exl-input,
+.exl-select {
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #111827;
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-height: 38px;
+    font-size: 0.92rem;
+}
+
+.exl-input {
+    min-width: 260px;
+    flex: 1;
+}
+
+.exl-select {
+    min-width: 170px;
+}
+
+.exl-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.exl-btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    line-height: 1;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.exl-btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.exl-btn-secondary {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+.exl-btn-success {
+    background: #059669;
+    color: #ffffff;
+}
+
+.exl-btn-disabled {
+    background: #cbd5e1;
+    color: #475569;
+    cursor: not-allowed;
+}
+
+.exl-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.exl-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 940px;
+}
+
+.exl-table th,
+.exl-table td {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 10px;
+    text-align: left;
+    vertical-align: middle;
+    font-size: 0.9rem;
+}
+
+.exl-table th {
+    background: #f8fafc;
+    color: #334155;
+}
+
+.exl-empty {
+    text-align: center;
+    color: #64748b;
+}
+
+.exl-badge {
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.exl-badge-draft {
+    background: #9ca3af;
+}
+
+.exl-badge-approved {
+    background: #f59e0b;
+}
+
+.exl-badge-completed {
+    background: #10b981;
+}
+
+.exl-row-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.exl-row-actions form {
+    margin: 0;
+}
+
+.exl-pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.exl-page-indicator {
+    font-size: 0.9rem;
+    color: #475569;
+}
+
+@media (max-width: 768px) {
+    .exl-shell {
+        padding: 14px;
+    }
+
+    .exl-card {
+        padding: 14px;
+    }
+
+    .exl-input,
+    .exl-select {
+        min-width: 100%;
+    }
+
+    .exl-actions {
+        width: 100%;
+    }
+}

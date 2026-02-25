@@ -16,9 +16,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.cereal_management.model.Import;
 import com.cereal_management.model.ImportDetail;
+import com.cereal_management.model.InventorySnapshot;
 import com.cereal_management.model.Product;
 import com.cereal_management.model.Warehouse;
 import com.cereal_management.repository.ImportDetailRepository;
+import com.cereal_management.repository.InventorySnapshotRepository;
 import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.service.ImportService;
@@ -38,6 +40,9 @@ public class ImportController {
 
     @Autowired
     private ImportDetailRepository importDetailRepository;
+
+    @Autowired
+    private InventorySnapshotRepository inventorySnapshotRepository;
 
     /**
      * Show import management page
@@ -144,7 +149,7 @@ public class ImportController {
             // Save import record
             Import savedImport = importService.saveImport(importRecord);
 
-            // Save import details (products)
+            // Save import details (products) + cập nhật tồn kho snapshot
             if (productIds != null && productIds.length > 0) {
                 for (int i = 0; i < productIds.length; i++) {
                     try {
@@ -172,6 +177,24 @@ public class ImportController {
                         detail.setNotes(getSafe(notes, i));
 
                         importDetailRepository.save(detail);
+
+                        // Cập nhật tồn kho tổng hợp cho từng sản phẩm trong kho
+                        InventorySnapshot snapshot = inventorySnapshotRepository
+                                .findTopByProductIdAndWarehouseIdOrderBySnapshotDateDescSnapshotIdDesc(
+                                        product.getProductId(),
+                                        warehouse.getWarehouseId())
+                                .orElseGet(() -> {
+                                    InventorySnapshot s = new InventorySnapshot();
+                                    s.setProductId(product.getProductId());
+                                    s.setWarehouseId(warehouse.getWarehouseId());
+                                    s.setTotalQuantity(0);
+                                    return s;
+                                });
+
+                        int currentQty = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
+                        snapshot.setTotalQuantity(currentQty + quantities[i]);
+                        snapshot.setSnapshotDate(LocalDate.now());
+                        inventorySnapshotRepository.save(snapshot);
                     } catch (Exception e) {
                         // Log error but continue saving other products
                         System.err.println("Error saving import detail " + i + ": " + e.getMessage());

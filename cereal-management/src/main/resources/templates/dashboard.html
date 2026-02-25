@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Bảng Điều Khiển</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+
+<main class="container" style="padding:24px">
+    <h1>Bảng Điều Khiển</h1>
+
+    <section class="features" style="margin-top:24px">
+        <div class="features-grid">
+            <a href="/inventory" class="feature-card feature-link">
+                <h3>Stock Management</h3>
+                <p>Inventory Overview, Stock Status, Low Stock Alert.</p>
+            </a>
+            <a href="/import" class="feature-card feature-link">
+                <h3>Import Management</h3>
+                <p>Import List &amp; Import Form Creation.</p>
+            </a>
+            <a href="/exports" class="feature-card feature-link">
+                <h3>Export Management</h3>
+                <p>Export List &amp; Export Form Creation.</p>
+            </a>
+            <a href="/warehouses" class="feature-card feature-link">
+                <h3>Storage Locations</h3>
+                <p>Warehouses &amp; external locations.</p>
+            </a>
+            <a href="/notifications" class="feature-card feature-link">
+                <h3>Low Stock &amp; System Alerts</h3>
+                <p>Low stock alert, weather &amp; system notifications.</p>
+            </a>
+            <a href="/weather" class="feature-card feature-link">
+                <h3>Weather Conditions</h3>
+                <p>Climate &amp; weather conditions impacting stock.</p>
+            </a>
+            <a href="/settings" class="feature-card feature-link">
+                <h3>Settings</h3>
+                <p>System configuration &amp; master data.</p>
+            </a>
+            <a href="/profile" class="feature-card feature-link">
+                <h3>User Profile</h3>
+                <p>Profile, password change &amp; user details.</p>
+            </a>
+        </div>
+    </section>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>
+
