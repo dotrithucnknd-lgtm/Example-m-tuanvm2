@@ -28,7 +28,7 @@ import com.cereal_management.service.ImportService;
 
 @Controller
 @RequestMapping("/import")
-@PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+@PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
 public class ImportController {
 
     @Autowired
@@ -58,6 +58,7 @@ public class ImportController {
      * Show import form page
      */
     @GetMapping("/create")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String showImportForm(Model model) {
         // Lấy tất cả warehouse
         List<Warehouse> warehouses = warehouseRepository.findAll();
@@ -74,6 +75,7 @@ public class ImportController {
      * Save a new import record
      */
     @PostMapping("/save")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String saveImport(
             @RequestParam(name = "warehouseId") Long warehouseId,
             @RequestParam(name = "importDate") LocalDate importDate,
@@ -278,7 +280,7 @@ public class ImportController {
      * Delete import by ID
      */
     @PostMapping("/{importId}/delete")
-    @PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String deleteImport(@PathVariable Long importId, RedirectAttributes redirectAttributes) {
         try {
             if (!importService.importExists(importId)) {
