@@ -38,10 +38,14 @@ public class SecurityConfig {
                         "/css/**",
                         "/js/**",
                         "/images/**",
-                        "/notifications",
                         "/api/weather/**",
                         "/weather/**"
                 ).permitAll()
+
+                .requestMatchers("/import/**", "/export/**", "/exports/**")
+                    .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
+                .requestMatchers("/api/exports/**")
+                    .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER")
 
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/manager/**").hasAnyRole("ADMIN", "WAREHOUSE_MANAGER")
