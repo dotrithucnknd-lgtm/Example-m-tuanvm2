@@ -34,14 +34,15 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
 
-        // Lấy user
-        User user = userRepository.findByUsername(username)
+        String email = username == null ? "" : username.trim().toLowerCase();
+        if (!email.endsWith("@gmail.com")) {
+            throw new UsernameNotFoundException("Only Gmail accounts are allowed");
+        }
+
+        User user = userRepository.findByEmailIgnoreCase(email)
             .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        // Lấy roleId từ USER_ROLE
         List<UserRole> userRoles = userRoleRepository.findByUserId(user.getUserId());
-
-        // Lấy role_code từ ROLE
         List<GrantedAuthority> authorities = new ArrayList<>();
 
         for (UserRole ur : userRoles) {
@@ -55,8 +56,11 @@ public class CustomUserDetailsService implements UserDetailsService {
             authorities.add(new SimpleGrantedAuthority(roleCode));
         }
 
+        if (authorities.isEmpty()) {
+            // Fallback for local data that has not mapped USER_ROLE yet.
+            authorities.add(new SimpleGrantedAuthority("ROLE_WAREHOUSE_STAFF"));
+        }
 
-        // Trả UserDetails cho Spring Security
         return new org.springframework.security.core.userdetails.User(
             user.getUsername(),
             user.getPassword(),
