@@ -34,7 +34,7 @@ public class ExportController {
      * Mo trang tao don xuat.
      */
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String showExportForm(Model model) {
         populateFormData(model);
         return "export-form";
@@ -44,7 +44,7 @@ public class ExportController {
      * Luu don o trang thai nhap.
      */
     @PostMapping("/draft")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String saveDraft(
             @RequestParam("exportCode") String exportCode,
             @RequestParam("partnerId") Long partnerId,
@@ -75,7 +75,7 @@ public class ExportController {
      * Gui don cho quan ly duyet.
      */
     @PostMapping("/submit")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN','ROLE_WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String submitForApproval(
             @RequestParam("exportCode") String exportCode,
             @RequestParam("partnerId") Long partnerId,
