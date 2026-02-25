@@ -12,7 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "EXPORT_ORDER")
+@Table(name = "[EXPORT_ORDER]")
 public class ExportOrder {
 
     @Id
