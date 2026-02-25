@@ -1,0 +1,166 @@
+package com.cereal_management.service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.cereal_management.model.Import;
+import com.cereal_management.repository.ImportRepository;
+
+@Service
+public class ImportService {
+    
+    @Autowired
+    private ImportRepository importRepository;
+    
+    /**
+     * Save a new import record
+     */
+    public Import saveImport(Import importRecord) {
+        if (importRecord == null) {
+            throw new IllegalArgumentException("Import record cannot be null");
+        }
+        return importRepository.save(importRecord);
+    }
+    
+    /**
+     * Update an existing import record
+     */
+    public Import updateImport(Import importRecord) {
+        if (importRecord == null || importRecord.getImportId() == null) {
+            throw new IllegalArgumentException("Import record and ID cannot be null");
+        }
+        if (!importRepository.existsById(importRecord.getImportId())) {
+            throw new IllegalArgumentException("Import record with ID " + importRecord.getImportId() + " not found");
+        }
+        return importRepository.save(importRecord);
+    }
+    
+    /**
+     * Get import by ID
+     */
+    public Import getImportById(Long importId) {
+        if (importId == null) {
+            throw new IllegalArgumentException("Import ID cannot be null");
+        }
+        return importRepository.findByIdWithDetails(importId).orElse(null);     
+    }
+    
+    /**
+     * Get all imports
+     */
+    public List<Import> getAllImports() {
+        return importRepository.findAll();
+    }
+    
+    /**
+     * Get imports by warehouse ID
+     */
+    public List<Import> getImportsByWarehouse(Long warehouseId) {
+        if (warehouseId == null) {
+            throw new IllegalArgumentException("Warehouse ID cannot be null");
+        }
+        return importRepository.findByWarehouse_WarehouseId(warehouseId);
+    }
+    
+    /**
+     * Get imports within a date range
+     */
+    public List<Import> getImportsByDateRange(LocalDate startDate, LocalDate endDate) {
+        if (startDate == null || endDate == null) {
+            throw new IllegalArgumentException("Start and end dates cannot be null");
+        }
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("Start date must be before end date");
+        }
+        return importRepository.findByImportDateBetween(startDate, endDate);
+    }
+    
+    /**
+     * Get imports by supplier name
+     */
+    public List<Import> getImportsBySupplier(String supplierName) {
+        if (supplierName == null || supplierName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Supplier name cannot be empty");
+        }
+        return importRepository.findBySupplierNameContainingIgnoreCase(supplierName);
+    }
+    
+    /**
+     * Get import by invoice number
+     */
+    public Import getImportByInvoiceNumber(String invoiceNumber) {
+        if (invoiceNumber == null || invoiceNumber.trim().isEmpty()) {
+            throw new IllegalArgumentException("Invoice number cannot be empty");
+        }
+        return importRepository.findByInvoiceNumber(invoiceNumber);
+    }
+    
+    /**
+     * Get imports by storage zone
+     */
+    public List<Import> getImportsByZone(String zone) {
+        if (zone == null || zone.trim().isEmpty()) {
+            throw new IllegalArgumentException("Zone cannot be empty");
+        }
+        return importRepository.findByZone(zone);
+    }
+    
+    /**
+     * Get imports by zone and shelf
+     */
+    public List<Import> getImportsByZoneAndShelf(String zone, String shelf) {
+        if (zone == null || zone.trim().isEmpty() || shelf == null || shelf.trim().isEmpty()) {
+            throw new IllegalArgumentException("Zone and shelf cannot be empty");
+        }
+        return importRepository.findByZoneAndShelf(zone, shelf);
+    }
+    
+    /**
+     * Get imports by warehouse and date range
+     */
+    public List<Import> getImportsByWarehouseAndDateRange(Long warehouseId, LocalDate startDate, LocalDate endDate) {
+        if (warehouseId == null || startDate == null || endDate == null) {
+            throw new IllegalArgumentException("Warehouse ID and dates cannot be null");
+        }
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("Start date must be before end date");
+        }
+        return importRepository.findImportsByWarehouseAndDateRange(warehouseId, startDate, endDate);
+    }
+    
+    /**
+     * Delete import by ID
+     */
+    public void deleteImport(Long importId) {
+        if (importId == null) {
+            throw new IllegalArgumentException("Import ID cannot be null");
+        }
+        if (!importRepository.existsById(importId)) {
+            throw new IllegalArgumentException("Import record with ID " + importId + " not found");
+        }
+        importRepository.deleteById(importId);
+    }
+    
+    /**
+     * Check if import exists by ID
+     */
+    public boolean importExists(Long importId) {
+        if (importId == null) {
+            return false;
+        }
+        return importRepository.existsById(importId);
+    }
+    
+    /**
+     * Get total count of imports
+     */
+    public long getImportCount() {
+        return importRepository.count();
+    }    
+    
+    
+}

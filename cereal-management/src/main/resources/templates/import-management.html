@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Quản lý đơn nhập</title>
+    <link rel="stylesheet" th:href="@{/css/import-management.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- HEADER -->
+<div th:replace="fragments/header :: header"></div>
+
+<div class="main-content">
+    <div class="import-management-container">
+
+        <h2 class="title">Quản lý đơn nhập</h2>
+        <p class="subtitle">
+            Vui lòng chọn một trong các chức năng quản lý đơn nhập hàng dưới đây
+        </p>
+
+        <div class="card-wrapper">
+
+            <!-- Danh sách -->
+            <div class="card">
+                <div class="card-icon">📋</div>
+                <h3>Danh sách đơn nhập</h3>
+                <p>Xem danh sách tất cả các đơn nhập hàng</p>
+                <a th:href="@{/import/list}" class="btn">Danh sách</a>
+            </div>
+
+            <!-- Tạo mới -->
+            <div class="card">
+                <div class="card-icon">➕</div>
+                <h3>Tạo đơn nhập mới</h3>
+                <p>Tạo đơn nhập hàng mới</p>
+                <a th:href="@{/import/create}" class="btn">Tạo mới</a>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>
