@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<div th:fragment="header" xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="header" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
     <nav class="navbar">
         <div class="container">
             <div class="navbar-brand">
@@ -15,19 +15,14 @@
             </ul>
 
             <div class="navbar-actions">
-                <div th:if="${session.user == null}">
-                    <div sec:authorize="isAuthenticated()">
-                        <span sec:authentication="name"></span>
-                    </div>
-                    <div sec:authorize="isAnonymous()">
-                        <a href="/login" class="btn-login">
-                            <i class="fas fa-sign-in-alt"></i>
-                            <span>Đăng Nhập</span>
-                        </a>
-                    </div>
+                <div sec:authorize="isAnonymous()">
+                    <a href="/login" class="btn-login">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Đăng Nhập</span>
+                    </a>
                 </div>
-                <div th:if="${session.user != null}" class="user-area">
-                    <span class="user-name">Xin chào, <strong th:text="${session.user}">User</strong></span>
+                <div sec:authorize="isAuthenticated()" class="user-area">
+                    <span class="user-name">Xin chào, <strong sec:authentication="name">User</strong></span>
                     <a th:href="@{/profile}" class="btn-link">Hồ sơ</a>
                     <a th:href="@{/logout}" class="btn-link">Đăng xuất</a>
                 </div>
