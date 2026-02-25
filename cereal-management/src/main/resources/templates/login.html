@@ -1,39 +1,74 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Đăng nhập</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/login-page.css}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        .auth-card{max-width:420px;margin:48px auto;padding:24px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
-        .auth-card label{display:block;margin-bottom:10px}
-        .auth-actions{margin-top:12px}
-    </style>
 </head>
 <body>
-    <div th:replace="fragments/header :: header"></div>
-
-    <main class="container">
-        <div class="auth-card">
-            <h2>Đăng nhập</h2>
-            <p th:if="${error}" style="color:red" th:text="${error}"></p>
-            <p th:if="${msg}" style="color:green" th:text="${msg}"></p>
-            <form th:action="@{/login}" method="post">
-                <label>Username: <input type="text" name="username" required/></label>
-                <label>Password: <input type="password" name="password" required/></label>
-                <div class="auth-actions">
-                    <button type="submit" class="btn btn-primary">Đăng nhập</button>
-                    <a th:href="@{/forgot}" style="margin-left:12px">Quên mật khẩu?</a>
-                    <span style="margin-left:8px">|</span>
-                    <a th:href="@{/register}" style="margin-left:8px">Đăng ký</a>
-                </div>
-            </form>
+<main class="auth-layout">
+    <section class="brand-panel">
+        <div class="brand-badge">
+            <i class="fa-solid fa-warehouse"></i>
         </div>
-    </main>
+        <h1>Quản lý đồ khô</h1>
+        <p>Hệ thống quản lý kho hàng chuyên nghiệp.</p>
 
-    <div th:replace="fragments/footer :: footer"></div>
-    <script th:src="@{/js/script.js}"></script>
+        <div class="brand-features">
+            <article>
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <div>
+                    <h3>Quản lý tồn kho</h3>
+                    <p>Theo dõi số lượng và trạng thái hàng hóa theo thời gian thực.</p>
+                </div>
+            </article>
+            <article>
+                <i class="fa-solid fa-chart-line"></i>
+                <div>
+                    <h3>Báo cáo chi tiết</h3>
+                    <p>Thống kê nhập xuất và tổng hợp dữ liệu nhanh.</p>
+                </div>
+            </article>
+            <article>
+                <i class="fa-solid fa-shield-halved"></i>
+                <div>
+                    <h3>Bảo mật cao</h3>
+                    <p>Dữ liệu được bảo vệ với phân quyền theo vai trò.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="form-panel">
+        <div class="auth-card">
+            <header>
+                <h2>Chào mừng</h2>
+                <p>Đăng nhập bằng Gmail công ty</p>
+            </header>
+
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+            <div th:if="${msg}" class="alert alert-ok" th:text="${msg}"></div>
+
+            <section class="tab-content active" id="tab-login">
+                <form th:action="@{/login}" method="post" class="stack">
+                    <label>Email Gmail</label>
+                    <input type="email" name="email" required placeholder="youremail@gmail.com" pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$">
+                    <label>Mật khẩu</label>
+                    <input type="password" name="password" required placeholder="Nhập mật khẩu">
+                    <button type="submit" class="btn-primary">Đăng nhập</button>
+                </form>
+            </section>
+
+            <p class="hint recover-hint">
+                Quên mật khẩu? Vui lòng liên hệ quản trị viên qua Gmail để được phục hồi tài khoản.
+            </p>
+        </div>
+    </section>
+</main>
 </body>
 </html>
