@@ -16,12 +16,20 @@ import jakarta.servlet.http.HttpSession;
 public class HomeController {
 
     /**
-     * Hiển thị trang chủ - route /home
+     * Hiển thị trang chủ marketing - /home
+     */
+    @GetMapping("home")
+    public String home(Model model) {
+        model.addAttribute("title", "Trang Chủ - Quản Lý Kho Xuất Nhập Khẩu");
+        return "home";
+    }
+
+    /**
+     * Trang dashboard sau khi đăng nhập - /dashboard
      */
     @GetMapping("dashboard")
     public String dashboard(Model model) {
         model.addAttribute("title", "Bảng Điều Khiển");
-        // dashboard view not present; reuse home template to avoid missing template errors
         return "home";
     }
 

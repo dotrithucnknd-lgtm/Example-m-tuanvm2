@@ -24,10 +24,14 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                     "/",
-                    "login",
+                    "/login",
+                    "/login-old",
                     "/home",
                     "/about",
                     "/publicProduct",
+                    "/register",
+                    "/forgot",
+                    "/reset",
                     "/css/**",
                     "/js/**",
                     "/images/**",
