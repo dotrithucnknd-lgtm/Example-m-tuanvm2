@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,6 +28,7 @@ import com.cereal_management.service.ImportService;
 
 @Controller
 @RequestMapping("/import")
+@PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
 public class ImportController {
 
     @Autowired
@@ -276,6 +278,7 @@ public class ImportController {
      * Delete import by ID
      */
     @PostMapping("/{importId}/delete")
+    @PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER')")
     public String deleteImport(@PathVariable Long importId, RedirectAttributes redirectAttributes) {
         try {
             if (!importService.importExists(importId)) {
