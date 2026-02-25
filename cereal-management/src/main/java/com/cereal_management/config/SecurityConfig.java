@@ -32,20 +32,29 @@ public class SecurityConfig {
                         "/about",
                         "/403",
                         "/publicProduct",
-                        "/register",
-                        "/forgot",
-                        "/reset",
                         "/css/**",
                         "/js/**",
-                        "/images/**",
-                        "/api/weather/**",
-                        "/weather/**"
+                        "/images/**"
                 ).permitAll()
 
-                .requestMatchers("/import/**", "/export/**", "/exports/**")
-                    .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
+                .requestMatchers("/dashboard", "/profile", "/change-password", "/notifications")
+                    .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
+                .requestMatchers("/weather/**", "/api/weather/**")
+                    .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
+                .requestMatchers("/inventory/**")
+                    .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
+                .requestMatchers("/import/**")
+                    .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
+                .requestMatchers("/export/**", "/exports/**")
+                    .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
                 .requestMatchers("/api/exports/**")
-                    .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER")
+                    .hasRole("WAREHOUSE_MANAGER")
+                .requestMatchers("/settings/**")
+                    .hasRole("ADMIN")
+                .requestMatchers("/register/**")
+                    .hasRole("ADMIN")
+                .requestMatchers("/warehouses/**")
+                    .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
 
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/manager/**").hasAnyRole("ADMIN", "WAREHOUSE_MANAGER")
@@ -58,7 +67,8 @@ public class SecurityConfig {
             .formLogin(login -> login
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
-                .defaultSuccessUrl("/dashboard", true)
+                .usernameParameter("email")
+                .defaultSuccessUrl("/home", true)
                 .failureUrl("/login?error=true")
                 .permitAll()
             )
