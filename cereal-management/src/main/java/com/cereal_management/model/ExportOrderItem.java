@@ -8,7 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "EXPORT_ORDER_ITEM")
+@Table(name = "[EXPORT_ORDER_ITEM]")
 public class ExportOrderItem {
 
     @Id
