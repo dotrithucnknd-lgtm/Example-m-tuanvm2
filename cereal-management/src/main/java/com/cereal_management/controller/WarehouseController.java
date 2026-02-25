@@ -1,6 +1,7 @@
 package com.cereal_management.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +16,7 @@ import com.cereal_management.repository.WarehouseRepository;
 
 @Controller
 @RequestMapping("/warehouses")
+@PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
 public class WarehouseController {
 
     @Autowired
