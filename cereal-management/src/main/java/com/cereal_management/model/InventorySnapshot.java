@@ -11,9 +11,6 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "INVENTORY_SNAPSHOT")
-/**
- * Ton kho tong hop theo san pham va kho tai thoi diem snapshot.
- */
 public class InventorySnapshot {
 
     @Id
