@@ -3,54 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audit Logs</title>
+    <title>Nhật ký hệ thống</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/audit-logs.css}">
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
 
-<main class="settings-page">
+<main class="audit-page">
     <div class="container">
-        <h1 class="page-title">Audit Logs</h1>
+        <section class="audit-head">
+            <h1>Nhật ký hoạt động (Audit Log)</h1>
+            <p>Theo dõi thao tác người dùng, thực thể bị tác động và dữ liệu trước/sau khi thay đổi.</p>
+        </section>
 
-        <form method="get" th:action="@{/settings/audit-logs}" class="settings-toolbar">
-            <input type="date" name="fromDate" th:value="${fromDate}" aria-label="From date">
-            <input type="date" name="toDate" th:value="${toDate}" aria-label="To date">
-            <input type="number" name="userId" placeholder="User ID" th:value="${userId}" aria-label="User ID">
-            <input type="text" name="action" placeholder="Action" th:value="${action}" aria-label="Action">
-            <input type="text" name="entityName" placeholder="Entity" th:value="${entityName}" aria-label="Entity name">
-            <button type="submit" class="btn-add">Filter</button>
-        </form>
+        <section class="audit-filter">
+            <form method="get" th:action="@{/audit-logs}" class="audit-filter-form">
+                <div class="field">
+                    <label>Từ ngày</label>
+                    <input type="date" name="fromDate" th:value="${fromDate}">
+                </div>
+                <div class="field">
+                    <label>Đến ngày</label>
+                    <input type="date" name="toDate" th:value="${toDate}">
+                </div>
+                <div class="field">
+                    <label>User ID</label>
+                    <input type="number" name="userId" placeholder="Ví dụ: 1" th:value="${userId}">
+                </div>
+                <div class="field">
+                    <label>Action</label>
+                    <input type="text" name="action" placeholder="CREATE / UPDATE / DELETE..." th:value="${action}">
+                </div>
+                <div class="field">
+                    <label>Entity</label>
+                    <input type="text" name="entityName" placeholder="IMPORT_ORDER / NOTIFICATION..." th:value="${entityName}">
+                </div>
+                <button type="submit" class="btn-filter">Lọc dữ liệu</button>
+            </form>
+        </section>
 
-        <table class="settings-table">
-            <thead>
-            <tr>
-                <th>Time</th>
-                <th>User ID</th>
-                <th>Action</th>
-                <th>Entity</th>
-                <th>Entity ID</th>
-                <th>IP</th>
-                <th>Old Value</th>
-                <th>New Value</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="log : ${auditLogs}">
-                <td th:text="${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')}"></td>
-                <td th:text="${log.userId}"></td>
-                <td th:text="${log.action}"></td>
-                <td th:text="${log.entityName}"></td>
-                <td th:text="${log.entityId}"></td>
-                <td th:text="${log.ipAddress}"></td>
-                <td th:text="${log.oldValue}"></td>
-                <td th:text="${log.newValue}"></td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(auditLogs)}">
-                <td colspan="8">No audit logs found.</td>
-            </tr>
-            </tbody>
-        </table>
+        <section class="audit-table-wrap">
+            <table class="audit-table">
+                <thead>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>User ID</th>
+                    <th>Hành động</th>
+                    <th>Thực thể</th>
+                    <th>Entity ID</th>
+                    <th>IP</th>
+                    <th>Giá trị cũ</th>
+                    <th>Giá trị mới</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${auditLogs}">
+                    <td th:text="${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')}">01/01/2026 10:00:00</td>
+                    <td th:text="${log.userId}">1</td>
+                    <td><span class="chip" th:text="${log.action}">CREATE</span></td>
+                    <td th:text="${log.entityName}">IMPORT_ORDER</td>
+                    <td th:text="${log.entityId}">99</td>
+                    <td th:text="${log.ipAddress}">127.0.0.1</td>
+                    <td class="cell-mono" th:text="${log.oldValue}">old</td>
+                    <td class="cell-mono" th:text="${log.newValue}">new</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(auditLogs)}">
+                    <td colspan="8" class="empty">Không có bản ghi audit phù hợp bộ lọc.</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
     </div>
 </main>
 
