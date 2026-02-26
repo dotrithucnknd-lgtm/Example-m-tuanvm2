@@ -31,9 +31,18 @@ public class ExportController {
     }
 
     /**
-     * Mo trang tao don xuat.
+     * Mo trang quan ly don xuat.
      */
     @GetMapping
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public String exportManagement() {
+        return "export-management";
+    }
+
+    /**
+     * Mo trang tao don xuat.
+     */
+    @GetMapping("/create")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String showExportForm(Model model) {
         populateFormData(model);
