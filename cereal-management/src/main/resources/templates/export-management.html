@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Quản lí đơn xuất</title>
+    <link rel="stylesheet" th:href="@{/css/import-management.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="fragments/header :: header"></div>
+
+<div class="main-content">
+    <div class="import-management-container">
+
+        <h2 class="title">Quản lí đơn xuất</h2>
+        <p class="subtitle">
+            Vui lòng chọn một trong các chức năng quản lí đơn xuất hàng dưới đây
+        </p>
+
+        <div class="card-wrapper">
+            <div class="card">
+                <div class="card-icon">📋</div>
+                <h3>Danh sách đơn xuất</h3>
+                <p>Xem danh sách tất cả các đơn xuất hàng</p>
+                <a th:href="@{/exports}" class="btn">Danh sách</a>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">➕</div>
+                <h3>Tạo đơn xuất mới</h3>
+                <p>Tạo đơn xuất hàng mới</p>
+                <a th:href="@{/export/create}" class="btn">Tạo mới</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>
