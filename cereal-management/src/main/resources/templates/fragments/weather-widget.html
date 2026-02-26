@@ -1,0 +1,25 @@
+<div th:fragment="weatherWidget"
+     class="weather-widget"
+     th:if="${weather != null}">
+    <link rel="stylesheet" th:href="@{/css/weather-widget.css}">
+    <div class="weather-title">🌤 Weather</div>
+
+    <div class="weather-temp">
+        <span th:text="${weather.temperature_2m}"></span>°C
+    </div>
+
+    <div class="weather-info">
+        <div>💧 Humidity:
+            <span th:text="${weather.relative_humidity_2m}"></span>%
+        </div>
+
+        <div>☁ Condition:
+            <span th:text="${weatherCondition}"></span>
+        </div>
+    </div>
+
+    <!-- <div class="weather-icon"
+        th:classappend="' icon-' + ${weatherIcon}">
+    </div> -->
+
+</div>

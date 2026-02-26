@@ -1,0 +1,71 @@
+.weather-widget {
+    background: #1e293b;
+    color: #fff;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.weather-title {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.weather-temp {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.weather-info {
+    opacity: 0.9;
+}
+
+.weather-icon {
+    width: 64px;
+    height: 64px;
+
+    background-image: url('/images/common/weather-condition/weather-condition.jpg');
+    background-size: 4500px 4500px;
+    background-repeat: no-repeat;
+
+    /* scale huge sprite → small icon */
+    transform: scale(0.0427);
+    transform-origin: top left;
+}
+
+.icon-clear {
+    background-position: 0px 0px;
+}
+
+.icon-partly {
+    background-position: -1500px 0px;
+}
+
+.icon-fog {
+    background-position: -3000px 0px;
+}
+
+.icon-drizzle {
+    background-position: 0px -1500px;
+}
+
+.icon-freeze-drizzle {
+    background-position: -1500px -1500px;
+}
+
+.icon-rain {
+    background-position: -3000px -1500px;
+}
+
+.icon-freeze-rain {
+    background-position: 0px -3000px;
+}
+
+.icon-snow {
+    background-position: -1500px -3000px;
+}
+
+.icon-thunder {
+    background-position: -3000px -3000px;
+}

@@ -10,6 +10,7 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="container" style="padding:24px">
+<<<<<<< HEAD
     <h1>Bảng Điều Khiển</h1>
 
     <section class="features" style="margin-top:24px">
@@ -53,6 +54,60 @@
             </a>
         </div>
     </section>
+=======
+    <div class="dashboard-layout" style="display:flex; gap:24px; align-items:flex-start;">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <section class="dashboard-main" style="flex:1;">
+            <h1 style="padding-bottom: 24px;">Bảng Điều Khiển</h1>
+            <div class="dashboard-warehouse-selector">
+                <h3>Warehouse:</h3>
+                <select id="warehouseId" name="warehouseId" class="form-control" required>
+                <option value="" disabled selected>Chọn kho hàng</option>
+                <option th:each="warehouse : ${warehouses}" th:value="${warehouse.warehouseId}"
+                    th:text="${warehouse.warehouseName}">
+                </option>
+            </select>
+            </div>
+            <div class="weather-widget">
+                <div th:replace="fragments/weather-widget :: weatherWidget"></div>
+            </div>
+            <div class="dashboard-statistic">
+                <section class="features" style="margin-top:0">
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="statistic-icon">📦</div>
+                        <div class="statistic-info">
+                            <h3 th:text="${totalStock}">0</h3>
+                            <p>Tổng số sản phẩm trong kho</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="statistic-icon">📈</div>
+                        <div class="statistic-info">
+                            <h3 th:text="${totalImport}">0</h3>
+                            <p>Số đơn nhập hàng hôm nay</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="statistic-icon">📉</div>
+                        <div class="statistic-info">
+                            <h3 th:text="${totalExport}">0</h3>
+                        <p>Số đơn xuất hàng hôm nay</p>
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="statistic-icon"></div>
+                        <div class="statistic-info">
+                            <h3 th:text="${totalSku}">0</h3>
+                        <p>Tổng số SKU trong kho</p>
+                        </div>
+                    </div>
+                </div>
+                </section>
+            </div>
+        </section>
+    </div>
+>>>>>>> 81be87c (Add sidebar v1 in fragment, add weather widget v1 in fragment, (FE) add dashboard main feature layout)
 </main>
 
 <div th:replace="fragments/footer :: footer"></div>

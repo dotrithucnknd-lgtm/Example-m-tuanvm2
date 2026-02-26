@@ -2,6 +2,7 @@ package com.cereal_management.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -52,6 +53,7 @@ public class WeatherService {
     /**
      * Lấy theo config mặc định trong yml
      */
+    @Cacheable("weather")
     public OpenMeteoResponse getCurrentWeather() {
         return getCurrentWeather(defaultLatitude, defaultLongitude);
     }
@@ -81,7 +83,7 @@ public class WeatherService {
         return weatherDataRepository.save(weatherData);
     }
 
-    private String getWeatherCondition(Integer weatherCode) {
+    public String getWeatherCondition(Integer weatherCode) {
         if (weatherCode == null) return "Unknown";
 
         if (weatherCode <= 1) return "Clear sky";
@@ -97,6 +99,21 @@ public class WeatherService {
         if (weatherCode >= 95) return "Thunderstorm";
 
         return "Unknown";
+    }
+
+    public String getWeatherIconKey(Integer weatherCode) {
+        if (weatherCode == null) return "unknown";
+        if (weatherCode <= 1) return "clear";
+        if (weatherCode <= 3) return "partly";
+        if (weatherCode <= 48) return "fog";
+        if (weatherCode <= 55) return "drizzle";
+        if (weatherCode <= 57) return "freeze-drizzle";
+        if (weatherCode <= 65) return "rain";
+        if (weatherCode <= 67) return "freeze-rain";
+        if (weatherCode <= 77) return "snow";
+        if (weatherCode >= 95) return "thunder";
+
+        return "unknown";
     }
 
     /**
