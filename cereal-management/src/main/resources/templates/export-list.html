@@ -46,7 +46,7 @@
                 <button class="exl-btn exl-btn-secondary" type="submit">Apply</button>
                 <a class="exl-btn exl-btn-secondary" th:href="@{/exports}">Reset</a>
                 <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                   class="exl-btn exl-btn-primary" th:href="@{/export}">
+                   class="exl-btn exl-btn-primary" th:href="@{/export/create}">
                     Create Export
                 </a>
             </div>
@@ -86,7 +86,7 @@
                         <div class="exl-row-actions">
                             <a class="exl-btn exl-btn-secondary" th:href="@{/exports/{id}(id=${item.id})}">View Details</a>
                             <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                               th:if="${item.status.name() == 'DRAFT'}" class="exl-btn exl-btn-secondary" th:href="@{/export}">Edit</a>
+                               th:if="${item.status.name() == 'DRAFT'}" class="exl-btn exl-btn-secondary" th:href="@{/export/create}">Edit</a>
                             <button th:if="${item.status.name() != 'DRAFT'}" class="exl-btn exl-btn-disabled" type="button">Edit</button>
 
                             <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
