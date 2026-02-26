@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Audit Logs</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
@@ -13,11 +14,11 @@
         <h1 class="page-title">Audit Logs</h1>
 
         <form method="get" th:action="@{/settings/audit-logs}" class="settings-toolbar">
-            <input type="date" name="fromDate" th:value="${fromDate}">
-            <input type="date" name="toDate" th:value="${toDate}">
-            <input type="number" name="userId" placeholder="User ID" th:value="${userId}">
-            <input type="text" name="action" placeholder="Action" th:value="${action}">
-            <input type="text" name="entityName" placeholder="Entity" th:value="${entityName}">
+            <input type="date" name="fromDate" th:value="${fromDate}" aria-label="From date">
+            <input type="date" name="toDate" th:value="${toDate}" aria-label="To date">
+            <input type="number" name="userId" placeholder="User ID" th:value="${userId}" aria-label="User ID">
+            <input type="text" name="action" placeholder="Action" th:value="${action}" aria-label="Action">
+            <input type="text" name="entityName" placeholder="Entity" th:value="${entityName}" aria-label="Entity name">
             <button type="submit" class="btn-add">Filter</button>
         </form>
 
