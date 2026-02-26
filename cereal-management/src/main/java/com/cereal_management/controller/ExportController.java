@@ -15,7 +15,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.cereal_management.model.ExportOrder;
+import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ExportFormService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Dieu khien form tao don xuat.
@@ -25,9 +28,11 @@ import com.cereal_management.service.ExportFormService;
 public class ExportController {
 
     private final ExportFormService exportFormService;
+    private final AuditLogService auditLogService;
 
-    public ExportController(ExportFormService exportFormService) {
+    public ExportController(ExportFormService exportFormService, AuditLogService auditLogService) {
         this.exportFormService = exportFormService;
+        this.auditLogService = auditLogService;
     }
 
     /**
@@ -62,6 +67,7 @@ public class ExportController {
             @RequestParam("productIds") List<Long> productIds,
             @RequestParam("quantities") List<Integer> quantities,
             Authentication authentication,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
         try {
             ExportOrder order = exportFormService.createExportOrder(
@@ -73,6 +79,26 @@ public class ExportController {
                     quantities,
                     authentication.getName()
             );
+            try {
+                String newValue = String.format(
+                        "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d",
+                        order.getExportCode(),
+                        order.getStatus(),
+                        partnerId,
+                        warehouseId,
+                        productIds.size()
+                );
+                auditLogService.createForCurrentUser(
+                        "CREATE",
+                        "EXPORT_ORDER",
+                        order.getId(),
+                        null,
+                        newValue,
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+                // Do not block business flow when audit logging fails.
+            }
             redirectAttributes.addFlashAttribute("successMessage", "Da luu nhap: " + order.getExportCode());
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -93,6 +119,7 @@ public class ExportController {
             @RequestParam("productIds") List<Long> productIds,
             @RequestParam("quantities") List<Integer> quantities,
             Authentication authentication,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
         try {
             ExportOrder order = exportFormService.createExportOrder(
@@ -104,6 +131,26 @@ public class ExportController {
                     quantities,
                     authentication.getName()
             );
+            try {
+                String newValue = String.format(
+                        "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d",
+                        order.getExportCode(),
+                        order.getStatus(),
+                        partnerId,
+                        warehouseId,
+                        productIds.size()
+                );
+                auditLogService.createForCurrentUser(
+                        "SUBMIT_APPROVAL",
+                        "EXPORT_ORDER",
+                        order.getId(),
+                        null,
+                        newValue,
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+                // Do not block business flow when audit logging fails.
+            }
             String msg = "Da gui don cho quan ly duyet: " + order.getExportCode();
             redirectAttributes.addFlashAttribute("successMessage", msg);
         } catch (IllegalArgumentException ex) {
