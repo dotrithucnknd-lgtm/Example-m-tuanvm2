@@ -1,6 +1,7 @@
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\CerealManagementApplication.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\config\DatabaseConfig.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\config\SecurityConfig.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\AuditLogController.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\AuthController.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\ExportApiController.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\ExportController.java
@@ -28,6 +29,7 @@ E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_m
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\exception\GlobalExceptionHandler.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\exception\ReadOnlyExportException.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\mapper\ExportOrderMapper.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\AuditLog.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\ClimateZone.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\ExportOrder.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\ExportOrderItem.java
@@ -48,6 +50,7 @@ E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_m
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\UserRole.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\Warehouse.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\WeatherData.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\AuditLogRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\ClimateZoneRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\ExportOrderItemRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\ExportOrderRepository.java
@@ -67,6 +70,7 @@ E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_m
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\UserRoleRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\WarehouseRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\WeatherDataRepository.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\service\AuditLogService.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\service\CustomUserDetailsService.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\service\ExportFormService.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\service\ExportFormServiceImpl.java

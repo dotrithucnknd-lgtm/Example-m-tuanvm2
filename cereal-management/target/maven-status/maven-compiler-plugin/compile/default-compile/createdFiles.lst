@@ -1,0 +1,4 @@
+com\cereal_management\controller\AuditLogController.class
+com\cereal_management\service\AuditLogService.class
+com\cereal_management\model\AuditLog.class
+com\cereal_management\repository\AuditLogRepository.class
