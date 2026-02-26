@@ -50,7 +50,7 @@ public class ImportController {
      * Show import management page
      */
     @GetMapping
-    public String importManagement() {  
+    public String importManagement() {
         return "import-management";
     }
 
@@ -87,7 +87,6 @@ public class ImportController {
             @RequestParam(name = "receiveDate") LocalDate receiveDate,
             @RequestParam(name = "receivedBy", required = false) String receivedBy,
             @RequestParam(name = "description", required = false) String description,
-
             // IMPORT DETAIL
             @RequestParam(name = "productIds", required = false) Long[] productIds,
             @RequestParam(name = "batchCodes", required = false) String[] batchCodes,
@@ -97,7 +96,6 @@ public class ImportController {
             @RequestParam(name = "expiryDates", required = false) String[] expiryDates,
             @RequestParam(name = "qualities", required = false) String[] qualities,
             @RequestParam(name = "notes", required = false) String[] notes,
-
             RedirectAttributes redirectAttributes) {
 
         try {
@@ -158,8 +156,9 @@ public class ImportController {
                 for (int i = 0; i < productIds.length; i++) {
                     try {
                         Product product = productRepository.findById(productIds[i]).orElse(null);
-                        if (product == null)
+                        if (product == null) {
                             continue;
+                        }
 
                         ImportDetail detail = new ImportDetail();
                         detail.setImportRecord(savedImport);

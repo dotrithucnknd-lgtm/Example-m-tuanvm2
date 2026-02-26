@@ -1,6 +1,7 @@
 package com.cereal_management.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -12,6 +13,8 @@ import com.cereal_management.repository.NotificationRepository;
 
 @Service
 public class NotificationService {
+
+    private static final String WEATHER_ALERT_TITLE = "Canh bao thoi tiet";
 
     private final NotificationRepository notificationRepository;
 
@@ -27,36 +30,28 @@ public class NotificationService {
         return notificationRepository.filter(fromDate, toDate, type);
     }
 
-    /**
-     * Tạo notification mới
-     *
-     * @param title Tiêu đề
-     * @param content Nội dung
-     * @param type Loại notification
-     * @return Notification đã tạo
-     */
     @Transactional
     public Notification createNotification(String title, String content, NotificationType type) {
         Notification notification = new Notification(title, content, type);
         return notificationRepository.save(notification);
     }
 
-    /**
-     * Tạo notification cảnh báo thời tiết
-     *
-     * @param humidity Độ ẩm
-     * @param weatherCondition Điều kiện thời tiết
-     * @return Notification đã tạo
-     */
     @Transactional
     public Notification createWeatherAlert(double humidity, String weatherCondition) {
-        String title = "Cảnh báo thời tiết";
         String content = String.format(
-                "Cảnh báo: Độ ẩm hiện tại là %.1f%% và có %s. "
-                + "Điều kiện này có thể ảnh hưởng đến chất lượng hàng hóa trong kho. "
-                + "Vui lòng kiểm tra và thực hiện các biện pháp bảo quản phù hợp.",
+                "Canh bao: Do am hien tai la %.1f%% va co %s. "
+                        + "Dieu kien nay co the anh huong den chat luong hang hoa trong kho. "
+                        + "Vui long kiem tra va thuc hien cac bien phap bao quan phu hop.",
                 humidity, weatherCondition
         );
-        return createNotification(title, content, NotificationType.CRITICAL);
+        return createNotification(WEATHER_ALERT_TITLE, content, NotificationType.CRITICAL);
+    }
+
+    public boolean hasRecentWeatherAlert(LocalDateTime since) {
+        return notificationRepository.existsByTypeAndTitleAndCreatedAtAfter(
+                NotificationType.CRITICAL,
+                WEATHER_ALERT_TITLE,
+                since
+        );
     }
 }

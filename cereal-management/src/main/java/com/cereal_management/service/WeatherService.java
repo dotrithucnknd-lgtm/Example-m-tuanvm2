@@ -12,6 +12,7 @@ import com.cereal_management.repository.WeatherDataRepository;
 
 @Service
 public class WeatherService {
+    private static final double HUMIDITY_ALERT_THRESHOLD = 70.0;
 
     private final RestTemplate restTemplate = new RestTemplate();
 
@@ -104,13 +105,14 @@ public class WeatherService {
     public boolean shouldAlert(WeatherData weatherData) {
         if (weatherData == null) return false;
 
-        boolean highHumidity = weatherData.getHumidity() != null && weatherData.getHumidity() > 50;
+        boolean highHumidity = weatherData.getHumidity() != null
+                && weatherData.getHumidity() >= HUMIDITY_ALERT_THRESHOLD;
 
         boolean hasRain = weatherData.getWeatherCondition() != null
                 && (weatherData.getWeatherCondition().toLowerCase().contains("rain")
                 || weatherData.getWeatherCondition().toLowerCase().contains("drizzle")
                 || weatherData.getWeatherCondition().toLowerCase().contains("shower"));
 
-        return highHumidity && hasRain;
+        return hasRain || highHumidity;
     }
 }
