@@ -24,7 +24,10 @@ import com.cereal_management.repository.ImportDetailRepository;
 import com.cereal_management.repository.InventorySnapshotRepository;
 import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.repository.WarehouseRepository;
+import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ImportService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
 @RequestMapping("/import")
@@ -45,6 +48,9 @@ public class ImportController {
 
     @Autowired
     private InventorySnapshotRepository inventorySnapshotRepository;
+
+    @Autowired
+    private AuditLogService auditLogService;
 
     /**
      * Show import management page
@@ -96,6 +102,7 @@ public class ImportController {
             @RequestParam(name = "expiryDates", required = false) String[] expiryDates,
             @RequestParam(name = "qualities", required = false) String[] qualities,
             @RequestParam(name = "notes", required = false) String[] notes,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
 
         try {
@@ -205,6 +212,26 @@ public class ImportController {
                 }
             }
 
+            try {
+                String newValue = String.format(
+                        "invoice=%s; supplier=%s; warehouseId=%s; itemCount=%d",
+                        savedImport.getInvoiceNumber(),
+                        savedImport.getSupplierName(),
+                        warehouse.getWarehouseId(),
+                        productIds.length
+                );
+                auditLogService.createForCurrentUser(
+                        "CREATE",
+                        "IMPORT_ORDER",
+                        savedImport.getImportId(),
+                        null,
+                        newValue,
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+                // Do not block business flow when audit logging fails.
+            }
+
             redirectAttributes.addFlashAttribute("success",
                     "Tạo đơn nhập hàng thành công. ID: " + savedImport.getImportId());
             return "redirect:/import";
@@ -280,13 +307,42 @@ public class ImportController {
      */
     @PostMapping("/{importId}/delete")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
-    public String deleteImport(@PathVariable Long importId, RedirectAttributes redirectAttributes) {
+    public String deleteImport(
+            @PathVariable Long importId,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes
+    ) {
         try {
             if (!importService.importExists(importId)) {
                 redirectAttributes.addFlashAttribute("error", "Đơn nhập hàng không tồn tại");
                 return "redirect:/import/list";
             }
+            Import existingImport = importService.getImportById(importId);
+            String oldValue = null;
+            if (existingImport != null) {
+                oldValue = String.format(
+                        "invoice=%s; supplier=%s; warehouseId=%s",
+                        existingImport.getInvoiceNumber(),
+                        existingImport.getSupplierName(),
+                        existingImport.getWarehouse() == null ? null : existingImport.getWarehouse().getWarehouseId()
+                );
+            }
+
             importService.deleteImport(importId);
+
+            try {
+                auditLogService.createForCurrentUser(
+                        "DELETE",
+                        "IMPORT_ORDER",
+                        importId,
+                        oldValue,
+                        null,
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+                // Do not block business flow when audit logging fails.
+            }
+
             redirectAttributes.addFlashAttribute("success", "Xóa đơn nhập hàng thành công");
             return "redirect:/import/list";
         } catch (Exception e) {
