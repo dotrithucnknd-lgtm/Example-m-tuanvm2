@@ -18,9 +18,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.cereal_management.model.ExportOrder;
 import com.cereal_management.model.ExportStatus;
+import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ExportOrderService;
 
 import java.util.Collection;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
 @RequestMapping("/exports")
@@ -29,9 +32,11 @@ public class ExportListController {
     private static final String DEFAULT_SORT = "createdDate";
 
     private final ExportOrderService exportOrderService;
+    private final AuditLogService auditLogService;
 
-    public ExportListController(ExportOrderService exportOrderService) {
+    public ExportListController(ExportOrderService exportOrderService, AuditLogService auditLogService) {
         this.exportOrderService = exportOrderService;
+        this.auditLogService = auditLogService;
     }
 
     @GetMapping
@@ -87,14 +92,31 @@ public class ExportListController {
     public String submitForApproval(
             @PathVariable Long id,
             Authentication authentication,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
         try {
+            ExportOrder beforeOrder = exportOrderService.findById(id);
             boolean canApproveImmediately = hasManagerOrAdmin(authentication.getAuthorities());
-            exportOrderService.submitForApproval(id, canApproveImmediately);
+            ExportOrder updatedOrder = exportOrderService.submitForApproval(id, canApproveImmediately);
             String message = canApproveImmediately
                     ? "Export order approved successfully."
                     : "Export order submitted for manager approval.";
             redirectAttributes.addFlashAttribute("successMessage", message);
+            try {
+                String action = canApproveImmediately ? "APPROVE" : "SUBMIT_APPROVAL";
+                String oldValue = "status=" + beforeOrder.getStatus();
+                String newValue = "status=" + updatedOrder.getStatus();
+                auditLogService.createForCurrentUser(
+                        action,
+                        "EXPORT_ORDER",
+                        id,
+                        oldValue,
+                        newValue,
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+                // Do not block business flow when audit logging fails.
+            }
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -103,10 +125,23 @@ public class ExportListController {
 
     @PostMapping("/{id}/complete")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
-    public String completeOrder(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String completeOrder(@PathVariable Long id, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         try {
-            exportOrderService.completeOrder(id);
+            ExportOrder beforeOrder = exportOrderService.findById(id);
+            ExportOrder updatedOrder = exportOrderService.completeOrder(id);
             redirectAttributes.addFlashAttribute("successMessage", "Export order completed successfully.");
+            try {
+                auditLogService.createForCurrentUser(
+                        "COMPLETE",
+                        "EXPORT_ORDER",
+                        id,
+                        "status=" + beforeOrder.getStatus(),
+                        "status=" + updatedOrder.getStatus(),
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+                // Do not block business flow when audit logging fails.
+            }
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -115,10 +150,23 @@ public class ExportListController {
 
     @PostMapping("/{id}/approve")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
-    public String approveOrder(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String approveOrder(@PathVariable Long id, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         try {
-            exportOrderService.approveOrder(id);
+            ExportOrder beforeOrder = exportOrderService.findById(id);
+            ExportOrder updatedOrder = exportOrderService.approveOrder(id);
             redirectAttributes.addFlashAttribute("successMessage", "Export order approved successfully.");
+            try {
+                auditLogService.createForCurrentUser(
+                        "APPROVE",
+                        "EXPORT_ORDER",
+                        id,
+                        "status=" + beforeOrder.getStatus(),
+                        "status=" + updatedOrder.getStatus(),
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+                // Do not block business flow when audit logging fails.
+            }
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
