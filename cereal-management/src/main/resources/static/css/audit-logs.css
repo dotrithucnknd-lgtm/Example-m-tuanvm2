@@ -1,0 +1,112 @@
+.audit-page {
+    min-height: calc(100vh - 140px);
+    padding: 28px 0 48px;
+    background:
+            radial-gradient(circle at 0% 0%, rgba(14, 116, 188, 0.12), transparent 35%),
+            radial-gradient(circle at 100% 10%, rgba(27, 164, 138, 0.10), transparent 35%),
+            #f4f8fc;
+}
+
+.audit-head h1 {
+    margin: 0;
+    color: #143a67;
+}
+
+.audit-head p {
+    margin: 8px 0 0;
+    color: #53718f;
+}
+
+.audit-filter {
+    margin-top: 16px;
+    border-radius: 14px;
+    background: #fff;
+    padding: 14px;
+    box-shadow: 0 8px 24px rgba(17, 55, 96, 0.08);
+}
+
+.audit-filter-form {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    align-items: end;
+}
+
+.audit-filter-form .field {
+    display: grid;
+    gap: 6px;
+}
+
+.audit-filter-form label {
+    font-size: 13px;
+    color: #34597b;
+    font-weight: 600;
+}
+
+.audit-filter-form input {
+    border: 1px solid #cbdae8;
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.btn-filter {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    background: #1d6fbc;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.audit-table-wrap {
+    margin-top: 16px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(17, 55, 96, 0.08);
+    overflow: auto;
+}
+
+.audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 980px;
+}
+
+.audit-table th,
+.audit-table td {
+    padding: 12px;
+    border-bottom: 1px solid #edf2f7;
+    text-align: left;
+    vertical-align: top;
+    font-size: 14px;
+}
+
+.audit-table th {
+    background: #f2f7fc;
+    color: #2b506f;
+}
+
+.cell-mono {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12px;
+    color: #3d5c7a;
+    word-break: break-word;
+    max-width: 260px;
+}
+
+.chip {
+    display: inline-block;
+    background: #ecf4ff;
+    color: #255a93;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.empty {
+    text-align: center;
+    color: #5c7893;
+    padding: 24px !important;
+}

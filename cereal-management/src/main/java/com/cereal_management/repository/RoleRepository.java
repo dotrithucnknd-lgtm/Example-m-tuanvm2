@@ -10,5 +10,6 @@ import com.cereal_management.model.Role;
 @Repository
 public interface RoleRepository extends JpaRepository<Role, Long> {
     Optional<Role> findByRoleId(Long roleId);
+    Optional<Role> findByRoleCode(String roleCode);
 }
 

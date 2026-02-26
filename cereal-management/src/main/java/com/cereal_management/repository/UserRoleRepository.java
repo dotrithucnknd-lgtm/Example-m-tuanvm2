@@ -9,4 +9,5 @@ import com.cereal_management.model.UserRole;
 
 public interface UserRoleRepository extends JpaRepository<UserRole, Long> {
     List<UserRole> findByUserId(Long userId);
+    List<UserRole> findByRoleId(Long roleId);
 }
