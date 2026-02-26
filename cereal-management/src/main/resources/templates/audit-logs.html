@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Audit Logs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+
+<main class="settings-page">
+    <div class="container">
+        <h1 class="page-title">Audit Logs</h1>
+
+        <form method="get" th:action="@{/settings/audit-logs}" class="settings-toolbar">
+            <input type="date" name="fromDate" th:value="${fromDate}">
+            <input type="date" name="toDate" th:value="${toDate}">
+            <input type="number" name="userId" placeholder="User ID" th:value="${userId}">
+            <input type="text" name="action" placeholder="Action" th:value="${action}">
+            <input type="text" name="entityName" placeholder="Entity" th:value="${entityName}">
+            <button type="submit" class="btn-add">Filter</button>
+        </form>
+
+        <table class="settings-table">
+            <thead>
+            <tr>
+                <th>Time</th>
+                <th>User ID</th>
+                <th>Action</th>
+                <th>Entity</th>
+                <th>Entity ID</th>
+                <th>IP</th>
+                <th>Old Value</th>
+                <th>New Value</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="log : ${auditLogs}">
+                <td th:text="${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                <td th:text="${log.userId}"></td>
+                <td th:text="${log.action}"></td>
+                <td th:text="${log.entityName}"></td>
+                <td th:text="${log.entityId}"></td>
+                <td th:text="${log.ipAddress}"></td>
+                <td th:text="${log.oldValue}"></td>
+                <td th:text="${log.newValue}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(auditLogs)}">
+                <td colspan="8">No audit logs found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

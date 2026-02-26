@@ -1,6 +1,7 @@
 package com.cereal_management.repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,5 +24,11 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             @Param("fromDate") LocalDate fromDate,
             @Param("toDate") LocalDate toDate,
             @Param("type") NotificationType type
+    );
+
+    boolean existsByTypeAndTitleAndCreatedAtAfter(
+            NotificationType type,
+            String title,
+            LocalDateTime createdAt
     );
 }
