@@ -67,7 +67,7 @@
             <a class="exd-btn exd-btn-secondary" th:href="@{/exports}">Back to List</a>
 
             <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-               th:if="${canEdit}" class="exd-btn exd-btn-secondary" th:href="@{/export}">Edit</a>
+               th:if="${canEdit}" class="exd-btn exd-btn-secondary" th:href="@{/export/create}">Edit</a>
             <button th:if="${!canEdit}" class="exd-btn exd-btn-disabled" type="button"
                     title="COMPLETED orders are view-only">Edit</button>
 
