@@ -37,7 +37,7 @@ public class InventoryController {
             @RequestParam(defaultValue = "productCode") String sortField,
             @RequestParam(defaultValue = "asc") String sortDir,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "5") int size,
             Model model) {
 
         // Cấu hình sort

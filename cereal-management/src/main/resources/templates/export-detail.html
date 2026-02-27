@@ -38,6 +38,25 @@
             <div class="exd-line"><span class="exd-label">Total Quantity</span><span th:text="${exportOrder.totalQuantity}"></span></div>
         </div>
 
+        <h2 class="exd-section-title">Export Processing Status</h2>
+        <section class="exd-status-wrap">
+            <div class="exd-step"
+                 th:classappend="${exportOrder.status.name() == 'DRAFT' or exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'COMPLETED'} ? ' is-active'">
+                <span class="exd-step-name">Draft</span>
+                <span class="exd-step-desc">Order is created and editable.</span>
+            </div>
+            <div class="exd-step"
+                 th:classappend="${exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'COMPLETED'} ? ' is-active'">
+                <span class="exd-step-name">Approved</span>
+                <span class="exd-step-desc">Order has been approved for stock deduction.</span>
+            </div>
+            <div class="exd-step"
+                 th:classappend="${exportOrder.status.name() == 'COMPLETED'} ? ' is-active'">
+                <span class="exd-step-name">Completed</span>
+                <span class="exd-step-desc">Inventory deducted and order is read-only.</span>
+            </div>
+        </section>
+
         <h2 class="exd-section-title">Items</h2>
         <div class="exd-table-wrap">
             <table class="exd-table">
@@ -62,6 +81,13 @@
                 </tbody>
             </table>
         </div>
+
+        <h2 class="exd-section-title">Quality Inspection</h2>
+        <section class="exd-quality-box">
+            <p class="exd-quality-note">
+                Export orders do not store per-item quality checks. Quality is inspected during import flow, while export validates status and available inventory before completion.
+            </p>
+        </section>
 
         <div class="exd-actions">
             <a class="exd-btn exd-btn-secondary" th:href="@{/exports}">Back to List</a>

@@ -1,8 +1,11 @@
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\CerealManagementApplication.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\config\CacheConfig.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\config\DatabaseConfig.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\config\GlobalModelAdvice.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\config\SecurityConfig.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\AuditLogController.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\AuthController.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\DashboardController.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\ExportApiController.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\ExportController.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\controller\ExportListController.java
@@ -23,6 +26,7 @@ E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_m
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\dto\ImportDetailDTO.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\dto\ImportDTO.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\dto\Notification.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\dto\NotificationView.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\dto\OpenMeteoResponse.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\exception\ApiErrorResponse.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\exception\BadRequestException.java
@@ -39,6 +43,7 @@ E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_m
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\InventorySnapshot.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\Max.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\Notification.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\NotificationAssignment.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\NotificationType.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\Partner.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\model\Permission.java
@@ -58,6 +63,7 @@ E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_m
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\ImportDetailRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\ImportRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\InventorySnapshotRepository.java
+E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\NotificationAssignmentRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\NotificationRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\PartnerRepository.java
 E:\SWP391\fall2026-swp391.se1976-g5\cereal-management\src\main\java\com\cereal_management\repository\PermissionRepository.java
