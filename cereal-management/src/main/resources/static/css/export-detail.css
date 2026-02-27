@@ -82,6 +82,53 @@
     overflow-x: auto;
 }
 
+.exd-status-wrap {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(170px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.exd-step {
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.exd-step.is-active {
+    border-left-color: #2563eb;
+    background: #eff6ff;
+}
+
+.exd-step-name {
+    font-weight: 700;
+    font-size: 0.92rem;
+}
+
+.exd-step-desc {
+    color: #64748b;
+    font-size: 0.84rem;
+}
+
+.exd-quality-box {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #f8fafc;
+    padding: 12px;
+}
+
+.exd-quality-note {
+    margin: 0;
+    color: #475569;
+    line-height: 1.5;
+    font-size: 0.9rem;
+}
+
 .exd-table {
     width: 100%;
     border-collapse: collapse;
@@ -133,4 +180,5 @@
 @media (max-width: 768px) {
     .exd-shell { padding: 14px; }
     .exd-grid { grid-template-columns: 1fr; }
+    .exd-status-wrap { grid-template-columns: 1fr; }
 }
