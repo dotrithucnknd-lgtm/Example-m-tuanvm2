@@ -2,10 +2,14 @@ package com.cereal_management.controller;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,13 +20,19 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.cereal_management.model.Import;
+import com.cereal_management.model.Import.ImportStatus;
 import com.cereal_management.model.ImportDetail;
-import com.cereal_management.model.InventorySnapshot;
+import com.cereal_management.model.Partner;
 import com.cereal_management.model.Product;
+import com.cereal_management.model.User;
+import com.cereal_management.model.UserRole;
 import com.cereal_management.model.Warehouse;
 import com.cereal_management.repository.ImportDetailRepository;
-import com.cereal_management.repository.InventorySnapshotRepository;
+import com.cereal_management.repository.PartnerRepository;
 import com.cereal_management.repository.ProductRepository;
+import com.cereal_management.repository.RoleRepository;
+import com.cereal_management.repository.UserRepository;
+import com.cereal_management.repository.UserRoleRepository;
 import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ImportService;
@@ -31,7 +41,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
 @RequestMapping("/import")
-@PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+@PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
 public class ImportController {
 
     @Autowired
@@ -41,59 +51,59 @@ public class ImportController {
     private ProductRepository productRepository;
 
     @Autowired
+    private PartnerRepository partnerRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private RoleRepository roleRepository;
+
+    @Autowired
+    private UserRoleRepository userRoleRepository;
+
+    @Autowired
     private ImportService importService;
 
     @Autowired
     private ImportDetailRepository importDetailRepository;
 
     @Autowired
-    private InventorySnapshotRepository inventorySnapshotRepository;
-
-    @Autowired
     private AuditLogService auditLogService;
 
-    /**
-     * Show import management page
-     */
     @GetMapping
     public String importManagement() {
         return "import-management";
     }
 
-    /**
-     * Show import form page
-     */
     @GetMapping("/create")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String showImportForm(Model model) {
-        // Lấy tất cả warehouse
         List<Warehouse> warehouses = warehouseRepository.findAll();
-        model.addAttribute("warehouses", warehouses != null ? warehouses : new ArrayList<Warehouse>());
-
-        // Lấy tất cả product
         List<Product> products = productRepository.findAll();
-        model.addAttribute("products", products != null ? products : new ArrayList<Product>());
+        List<Partner> partners = getActivePartners();
+        List<User> staffUsers = getWarehouseStaffUsers();
 
+        model.addAttribute("warehouses", warehouses != null ? warehouses : new ArrayList<>());
+        model.addAttribute("products", products != null ? products : new ArrayList<>());
+        model.addAttribute("partners", partners);
+        model.addAttribute("staffUsers", staffUsers);
         return "import-form";
     }
 
-    /**
-     * Save a new import record
-     */
     @PostMapping("/save")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String saveImport(
             @RequestParam(name = "warehouseId") Long warehouseId,
             @RequestParam(name = "importDate") LocalDate importDate,
-            @RequestParam(name = "supplier") String supplierName,
+            @RequestParam(name = "partnerId") Long partnerId,
             @RequestParam(name = "invoiceNumber") String invoiceNumber,
-            @RequestParam(name = "zone") String zone,
-            @RequestParam(name = "shelf") String shelf,
-            @RequestParam(name = "position") String position,
+            @RequestParam(name = "zone", required = false) String zone,
+            @RequestParam(name = "shelf", required = false) String shelf,
+            @RequestParam(name = "position", required = false) String position,
             @RequestParam(name = "receiveDate") LocalDate receiveDate,
-            @RequestParam(name = "receivedBy", required = false) String receivedBy,
+            @RequestParam(name = "receivedByUserId", required = false) Long receivedByUserId,
             @RequestParam(name = "description", required = false) String description,
-            // IMPORT DETAIL
             @RequestParam(name = "productIds", required = false) Long[] productIds,
             @RequestParam(name = "batchCodes", required = false) String[] batchCodes,
             @RequestParam(name = "quantities", required = false) Integer[] quantities,
@@ -106,118 +116,100 @@ public class ImportController {
             RedirectAttributes redirectAttributes) {
 
         try {
-            // Validate inputs
-            if (warehouseId == null || importDate == null || supplierName == null || supplierName.trim().isEmpty()
+            if (warehouseId == null || importDate == null || partnerId == null
                     || invoiceNumber == null || invoiceNumber.trim().isEmpty()) {
-                redirectAttributes.addFlashAttribute("error", "Vui lòng điền tất cả các trường bắt buộc");
+                redirectAttributes.addFlashAttribute("error", "Vui long dien day du thong tin bat buoc.");
                 return "redirect:/import";
             }
 
-            // validate product details
             if (productIds == null || productIds.length == 0) {
-                redirectAttributes.addFlashAttribute("error",
-                        "Đơn nhập phải có ít nhất 1 sản phẩm");
+                redirectAttributes.addFlashAttribute("error", "Don nhap phai co it nhat 1 san pham.");
                 return "redirect:/import";
             }
 
-            // validate each line of detail
             for (int i = 0; i < productIds.length; i++) {
                 if (productIds[i] == null) {
-                    redirectAttributes.addFlashAttribute("error",
-                            "Sản phẩm ở dòng " + (i + 1) + " không hợp lệ");
+                    redirectAttributes.addFlashAttribute("error", "San pham o dong " + (i + 1) + " khong hop le.");
                     return "redirect:/import";
                 }
                 if (quantities == null || quantities.length <= i || quantities[i] == null || quantities[i] <= 0) {
-                    redirectAttributes.addFlashAttribute("error",
-                            "Số lượng ở dòng " + (i + 1) + " phải lớn hơn 0");
+                    redirectAttributes.addFlashAttribute("error", "So luong o dong " + (i + 1) + " phai lon hon 0.");
                     return "redirect:/import";
                 }
             }
 
-            // Get warehouse
             Warehouse warehouse = warehouseRepository.findById(warehouseId).orElse(null);
             if (warehouse == null) {
-                redirectAttributes.addFlashAttribute("error", "Kho hàng không tồn tại");
+                redirectAttributes.addFlashAttribute("error", "Kho hang khong ton tai.");
                 return "redirect:/import";
             }
 
-            // Create new import record
+            Partner partner = partnerRepository.findById(partnerId).orElse(null);
+            if (partner == null) {
+                redirectAttributes.addFlashAttribute("error", "Partner khong ton tai.");
+                return "redirect:/import";
+            }
+
+            String receiverValue = null;
+            if (receivedByUserId != null) {
+                User receiver = userRepository.findById(receivedByUserId).orElse(null);
+                if (receiver != null) {
+                    receiverValue = receiver.getUsername();
+                }
+            }
+
             Import importRecord = new Import();
             importRecord.setWarehouse(warehouse);
             importRecord.setImportDate(importDate);
-            importRecord.setSupplierName(supplierName.trim());
+            importRecord.setSupplierName(partner.getPartnerName() == null ? "" : partner.getPartnerName().trim());
             importRecord.setInvoiceNumber(invoiceNumber.trim());
-            importRecord.setZone(zone != null ? zone.trim() : null);
-            importRecord.setShelf(shelf != null ? shelf.trim() : null);
-            importRecord.setPosition(position != null ? position.trim() : null);
-
+            importRecord.setZone((zone == null || zone.isBlank()) ? "DEFAULT_ZONE" : zone.trim());
+            importRecord.setShelf((shelf == null || shelf.isBlank()) ? "DEFAULT_SHELF" : shelf.trim());
+            importRecord.setPosition((position == null || position.isBlank()) ? "DEFAULT_POSITION" : position.trim());
             importRecord.setReceiveDate(receiveDate);
-            importRecord.setReceivedBy(receivedBy != null ? receivedBy.trim() : null);
-            importRecord.setDescription(description != null ? description.trim() : null);
+            importRecord.setReceivedBy(receiverValue);
+            importRecord.setDescription(description == null ? null : description.trim());
+            importRecord.setStatus(ImportStatus.CREATED);
 
-            // Save import record
             Import savedImport = importService.saveImport(importRecord);
 
-            // Save import details (products) + cập nhật tồn kho snapshot
-            if (productIds != null && productIds.length > 0) {
-                for (int i = 0; i < productIds.length; i++) {
-                    try {
-                        Product product = productRepository.findById(productIds[i]).orElse(null);
-                        if (product == null) {
-                            continue;
-                        }
-
-                        ImportDetail detail = new ImportDetail();
-                        detail.setImportRecord(savedImport);
-                        detail.setProduct(product);
-                        detail.setBatchCode(getSafe(batchCodes, i));
-                        detail.setQuantity(quantities[i]); // quantity đã validate trước đó
-                        detail.setUnit(getSafe(units, i));
-
-                        // Parse dates
-                        if (manufacturingDates != null && i < manufacturingDates.length
-                                && !manufacturingDates[i].isEmpty()) {
-                            detail.setManufacturingDate(LocalDate.parse(manufacturingDates[i]));
-                        }
-                        if (expiryDates != null && i < expiryDates.length && !expiryDates[i].isEmpty()) {
-                            detail.setExpiryDate(LocalDate.parse(expiryDates[i]));
-                        }
-
-                        detail.setQuality(getSafe(qualities, i));
-                        detail.setNotes(getSafe(notes, i));
-
-                        importDetailRepository.save(detail);
-
-                        // Cập nhật tồn kho tổng hợp cho từng sản phẩm trong kho
-                        InventorySnapshot snapshot = inventorySnapshotRepository
-                                .findTopByProductIdAndWarehouseIdOrderBySnapshotDateDescSnapshotIdDesc(
-                                        product.getProductId(),
-                                        warehouse.getWarehouseId())
-                                .orElseGet(() -> {
-                                    InventorySnapshot s = new InventorySnapshot();
-                                    s.setProductId(product.getProductId());
-                                    s.setWarehouseId(warehouse.getWarehouseId());
-                                    s.setTotalQuantity(0);
-                                    return s;
-                                });
-
-                        int currentQty = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
-                        snapshot.setTotalQuantity(currentQty + quantities[i]);
-                        snapshot.setSnapshotDate(LocalDate.now());
-                        inventorySnapshotRepository.save(snapshot);
-                    } catch (Exception e) {
-                        // Log error but continue saving other products
-                        System.err.println("Error saving import detail " + i + ": " + e.getMessage());
+            for (int i = 0; i < productIds.length; i++) {
+                try {
+                    Product product = productRepository.findById(productIds[i]).orElse(null);
+                    if (product == null) {
+                        continue;
                     }
+                    ImportDetail detail = new ImportDetail();
+                    detail.setImportRecord(savedImport);
+                    detail.setProduct(product);
+                    detail.setBatchCode(getSafe(batchCodes, i));
+                    detail.setQuantity(quantities[i]);
+                    detail.setUnit(getSafe(units, i));
+
+                    if (manufacturingDates != null && i < manufacturingDates.length
+                            && manufacturingDates[i] != null && !manufacturingDates[i].isBlank()) {
+                        detail.setManufacturingDate(LocalDate.parse(manufacturingDates[i]));
+                    }
+                    if (expiryDates != null && i < expiryDates.length
+                            && expiryDates[i] != null && !expiryDates[i].isBlank()) {
+                        detail.setExpiryDate(LocalDate.parse(expiryDates[i]));
+                    }
+
+                    detail.setQuality(getSafe(qualities, i));
+                    detail.setNotes(getSafe(notes, i));
+                    importDetailRepository.save(detail);
+                } catch (Exception e) {
+                    System.err.println("Error saving import detail " + i + ": " + e.getMessage());
                 }
             }
 
             try {
                 String newValue = String.format(
-                        "invoice=%s; supplier=%s; warehouseId=%s; itemCount=%d",
+                        "invoice=%s; supplier=%s; warehouseId=%s; status=%s; itemCount=%d",
                         savedImport.getInvoiceNumber(),
                         savedImport.getSupplierName(),
                         warehouse.getWarehouseId(),
+                        savedImport.getStatus(),
                         productIds.length
                 );
                 auditLogService.createForCurrentUser(
@@ -229,82 +221,124 @@ public class ImportController {
                         request.getRemoteAddr()
                 );
             } catch (Exception ignored) {
-                // Do not block business flow when audit logging fails.
             }
 
-            redirectAttributes.addFlashAttribute("success",
-                    "Tạo đơn nhập hàng thành công. ID: " + savedImport.getImportId());
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Tao don nhap thanh cong (CREATED). ID: " + savedImport.getImportId()
+            );
             return "redirect:/import";
-
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Lỗi khi lưu đơn nhập hàng: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("error", "Loi khi luu don nhap: " + e.getMessage());
             return "redirect:/import";
         }
     }
 
-    /**
-     * Get list of all imports
-     */
     @GetMapping("/list")
     public String listImports(Model model) {
-        List<Import> imports = importService.getAllImports();
-        List<Warehouse> warehouses = warehouseRepository.findAll();
-
-        model.addAttribute("imports", imports);
-        model.addAttribute("warehouses", warehouses);
+        model.addAttribute("imports", importService.getAllImports());
+        model.addAttribute("warehouses", warehouseRepository.findAll());
         return "import-list";
     }
 
-    /**
-     * Get import details by ID
-     */
     @GetMapping("/{importId}")
-    public String getImportDetails(@PathVariable Long importId,
+    public String getImportDetails(
+            @PathVariable Long importId,
             @RequestParam(defaultValue = "process") String tab,
+            Authentication authentication,
             Model model,
             RedirectAttributes redirectAttributes) {
-
         try {
             Import importRecord = importService.getImportById(importId);
-
             if (importRecord == null) {
-                redirectAttributes.addFlashAttribute("error", "Đơn nhập hàng không tồn tại");
+                redirectAttributes.addFlashAttribute("error", "Don nhap khong ton tai.");
                 return "redirect:/import/list";
             }
+
             List<ImportDetail> details = importRecord.getImportDetails();
-
-            // Tổng số lượng
-            int totalQuantity = details.stream()
-                    .mapToInt(ImportDetail::getQuantity)
-                    .sum();
-
-            // Số đạt (ví dụ quality = PASS là đạt)
+            int totalQuantity = details.stream().mapToInt(ImportDetail::getQuantity).sum();
             int passedQuantity = details.stream()
                     .filter(d -> "PASS".equalsIgnoreCase(d.getQuality()))
                     .mapToInt(ImportDetail::getQuantity)
                     .sum();
 
-            // Không đạt
-            int failedQuantity = totalQuantity - passedQuantity;
-
             model.addAttribute("details", details);
             model.addAttribute("totalQuantity", totalQuantity);
             model.addAttribute("passedQuantity", passedQuantity);
-            model.addAttribute("failedQuantity", failedQuantity);
+            model.addAttribute("failedQuantity", totalQuantity - passedQuantity);
             model.addAttribute("import", importRecord);
             model.addAttribute("tab", tab);
-
+            boolean isPartner = hasRole(authentication, "ROLE_PARTNER");
+            boolean isManager = hasRole(authentication, "ROLE_WAREHOUSE_MANAGER");
+            model.addAttribute("canApprove", importRecord.getStatus() == ImportStatus.CREATED && isPartner);
+            model.addAttribute("canComplete", importRecord.getStatus() == ImportStatus.PROCESSING && isManager);
             return "import-detail";
-
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Lỗi khi lấy thông tin: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("error", "Loi khi lay thong tin: " + e.getMessage());
             return "redirect:/import/list";
         }
     }
 
-    /**
-     * Delete import by ID
-     */
+    @PostMapping("/{importId}/approve")
+    @PreAuthorize("hasRole('PARTNER')")
+    public String approveImport(
+            @PathVariable Long importId,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            Import before = importService.getImportById(importId);
+            Import updated = importService.approveImport(importId);
+            redirectAttributes.addFlashAttribute("success", "Duyet don nhap thanh cong.");
+            try {
+                auditLogService.createForCurrentUser(
+                        "APPROVE",
+                        "IMPORT_ORDER",
+                        importId,
+                        "status=" + (before == null ? null : before.getStatus()),
+                        "status=" + updated.getStatus(),
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+            }
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("error", "Loi khi duyet don nhap: " + ex.getMessage());
+        }
+        return "redirect:/import/" + importId;
+    }
+
+    @PostMapping("/{importId}/complete")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public String completeImport(
+            @PathVariable Long importId,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            Import before = importService.getImportById(importId);
+            Import updated = importService.completeImport(importId);
+            redirectAttributes.addFlashAttribute("success", "Hoan tat don nhap va cap nhat ton kho thanh cong.");
+            try {
+                auditLogService.createForCurrentUser(
+                        "COMPLETE",
+                        "IMPORT_ORDER",
+                        importId,
+                        "status=" + (before == null ? null : before.getStatus()),
+                        "status=" + updated.getStatus(),
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+            }
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("error", "Loi khi hoan tat don nhap: " + ex.getMessage());
+        }
+        return "redirect:/import/" + importId;
+    }
+
     @PostMapping("/{importId}/delete")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String deleteImport(
@@ -314,9 +348,10 @@ public class ImportController {
     ) {
         try {
             if (!importService.importExists(importId)) {
-                redirectAttributes.addFlashAttribute("error", "Đơn nhập hàng không tồn tại");
+                redirectAttributes.addFlashAttribute("error", "Don nhap khong ton tai.");
                 return "redirect:/import/list";
             }
+
             Import existingImport = importService.getImportById(importId);
             String oldValue = null;
             if (existingImport != null) {
@@ -340,76 +375,98 @@ public class ImportController {
                         request.getRemoteAddr()
                 );
             } catch (Exception ignored) {
-                // Do not block business flow when audit logging fails.
             }
 
-            redirectAttributes.addFlashAttribute("success", "Xóa đơn nhập hàng thành công");
+            redirectAttributes.addFlashAttribute("success", "Xoa don nhap thanh cong.");
             return "redirect:/import/list";
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Lỗi khi xóa: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("error", "Loi khi xoa: " + e.getMessage());
             return "redirect:/import/list";
         }
     }
 
-    /**
-     * Search imports by warehouse
-     */
     @GetMapping("/search/warehouse")
     public String searchByWarehouse(@RequestParam(name = "warehouseId") Long warehouseId, Model model) {
         try {
-            List<Import> imports = importService.getImportsByWarehouse(warehouseId);
-            List<Warehouse> warehouses = warehouseRepository.findAll();
-
-            model.addAttribute("imports", imports);
-            model.addAttribute("warehouses", warehouses);
+            model.addAttribute("imports", importService.getImportsByWarehouse(warehouseId));
+            model.addAttribute("warehouses", warehouseRepository.findAll());
             model.addAttribute("selectedWarehouseId", warehouseId);
             return "import-list";
         } catch (Exception e) {
-            model.addAttribute("error", "Lỗi khi tìm kiếm: " + e.getMessage());
+            model.addAttribute("error", "Loi khi tim kiem: " + e.getMessage());
             return "import-list";
         }
     }
 
-    /**
-     * Search imports by date range
-     */
     @GetMapping("/search/date")
     public String searchByDateRange(
             @RequestParam(name = "startDate") LocalDate startDate,
             @RequestParam(name = "endDate") LocalDate endDate,
             Model model) {
         try {
-            List<Import> imports = importService.getImportsByDateRange(startDate, endDate);
-
-            model.addAttribute("imports", imports);
+            model.addAttribute("imports", importService.getImportsByDateRange(startDate, endDate));
             model.addAttribute("startDate", startDate);
             model.addAttribute("endDate", endDate);
             return "import-list";
         } catch (Exception e) {
-            model.addAttribute("error", "Lỗi khi tìm kiếm: " + e.getMessage());
+            model.addAttribute("error", "Loi khi tim kiem: " + e.getMessage());
             return "import-list";
         }
     }
 
-    /**
-     * Search imports by supplier
-     */
     @GetMapping("/search/supplier")
     public String searchBySupplier(@RequestParam(name = "supplierName") String supplierName, Model model) {
         try {
-            List<Import> imports = importService.getImportsBySupplier(supplierName);
-
-            model.addAttribute("imports", imports);
+            model.addAttribute("imports", importService.getImportsBySupplier(supplierName));
             model.addAttribute("supplierName", supplierName);
             return "import-list";
         } catch (Exception e) {
-            model.addAttribute("error", "Lỗi khi tìm kiếm: " + e.getMessage());
+            model.addAttribute("error", "Loi khi tim kiem: " + e.getMessage());
             return "import-list";
         }
     }
 
-    // check String length safe for batch, unit and notes
     private String getSafe(String[] arr, int index) {
         return (arr != null && arr.length > index && arr[index] != null) ? arr[index].trim() : "";
+    }
+
+    private boolean hasRole(Authentication authentication, String role) {
+        if (authentication == null || authentication.getAuthorities() == null) {
+            return false;
+        }
+        return authentication.getAuthorities().stream()
+                .anyMatch(a -> role.equals(a.getAuthority()));
+    }
+
+    private List<Partner> getActivePartners() {
+        List<Partner> partners = partnerRepository.findByStatusIgnoreCaseOrderByPartnerNameAsc("ACTIVE");
+        return partners == null ? new ArrayList<>() : partners;
+    }
+
+    private List<User> getWarehouseStaffUsers() {
+        Long staffRoleId = roleRepository.findByRoleCode("WAREHOUSE_STAFF")
+                .map(r -> r.getRoleId())
+                .orElse(null);
+        if (staffRoleId == null) {
+            return new ArrayList<>();
+        }
+
+        List<UserRole> userRoles = userRoleRepository.findByRoleId(staffRoleId);
+        if (userRoles == null || userRoles.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        Set<Long> userIds = new LinkedHashSet<>();
+        for (UserRole userRole : userRoles) {
+            if (userRole.getUserId() != null) {
+                userIds.add(userRole.getUserId());
+            }
+        }
+
+        List<User> users = userRepository.findAllById(userIds);
+        users.sort(Comparator.comparing(
+                u -> u.getUsername() == null ? "" : u.getUsername().toLowerCase()
+        ));
+        return users;
     }
 }
