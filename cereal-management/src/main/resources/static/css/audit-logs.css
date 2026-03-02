@@ -29,12 +29,24 @@
     display: grid;
     gap: 10px;
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    align-items: end;
+    align-items: start;
 }
 
 .audit-filter-form .field {
     display: grid;
     gap: 6px;
+}
+
+.audit-filter-form .checkbox-field {
+    display: flex;
+    align-items: center;
+}
+
+.audit-filter-form .checkbox-field label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 2px;
 }
 
 .audit-filter-form label {
@@ -43,10 +55,20 @@
     font-weight: 600;
 }
 
-.audit-filter-form input {
+.audit-filter-form input:not([type="checkbox"]) {
     border: 1px solid #cbdae8;
     border-radius: 10px;
     padding: 10px 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 2px;
 }
 
 .btn-filter {
@@ -57,6 +79,18 @@
     color: #fff;
     font-weight: 600;
     cursor: pointer;
+    min-width: 180px;
+}
+
+@media (max-width: 768px) {
+    .filter-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-filter {
+        width: 100%;
+    }
 }
 
 .audit-table-wrap {
@@ -103,6 +137,15 @@
     padding: 4px 10px;
     font-size: 12px;
     font-weight: 700;
+}
+
+.chip-warning {
+    background: #ffe9d6;
+    color: #9e4800;
+}
+
+.row-warning {
+    background: #fff9f3;
 }
 
 .empty {
