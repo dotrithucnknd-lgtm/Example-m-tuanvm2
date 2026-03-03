@@ -37,18 +37,30 @@ public class SecurityConfig {
                         "/images/**"
                 ).permitAll()
 
-                .requestMatchers("/dashboard", "/profile", "/change-password", "/notifications")
+                .requestMatchers(
+                        "/dashboard",
+                        "/profile",
+                        "/change-password",
+                        "/notifications",
+                        "/notifications/**",
+                        "/notification",
+                        "/notification/**"
+                )
                     .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
                 .requestMatchers("/weather/**", "/api/weather/**")
                     .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
                 .requestMatchers("/inventory/**")
                     .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
                 .requestMatchers("/import/**")
-                    .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
+                    .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
                 .requestMatchers("/export/**", "/exports/**")
                     .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
                 .requestMatchers("/api/exports/**")
                     .hasRole("WAREHOUSE_MANAGER")
+                .requestMatchers("/audit-logs", "/audit-logs/**")
+                    .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER")
+                .requestMatchers("/settings/audit-logs", "/settings/audit-logs/**")
+                    .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER")
                 .requestMatchers("/settings/**")
                     .hasRole("ADMIN")
                 .requestMatchers("/register/**")

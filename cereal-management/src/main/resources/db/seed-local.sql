@@ -188,3 +188,69 @@ BEGIN
     JOIN WAREHOUSE w ON w.warehouse_name = N'Kho Ha Noi B'
     WHERE p.product_code = 'WHEAT-01';
 END;
+
+/* 6) Notification sample data */
+IF NOT EXISTS (
+    SELECT 1
+    FROM NOTIFICATION
+    WHERE title = N'Thông báo hệ thống'
+      AND content = N'Hệ thống đã sẵn sàng cho phiên làm việc hôm nay.'
+)
+BEGIN
+    INSERT INTO NOTIFICATION(title, content, type, created_at)
+    VALUES (
+        N'Thông báo hệ thống',
+        N'Hệ thống đã sẵn sàng cho phiên làm việc hôm nay.',
+        'SYSTEM',
+        SYSDATETIME()
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM NOTIFICATION
+    WHERE title = N'Phân việc kiểm kê kho'
+      AND type = 'MANAGEMENT'
+)
+BEGIN
+    INSERT INTO NOTIFICATION(title, content, type, created_at)
+    VALUES (
+        N'Phân việc kiểm kê kho',
+        N'Vui lòng kiểm kê lại tồn kho khu A và cập nhật trước 17:00 hôm nay.',
+        'MANAGEMENT',
+        SYSDATETIME()
+    );
+END;
+
+/* 7) Notification assignment sample (manager -> staff) */
+IF NOT EXISTS (
+    SELECT 1
+    FROM NOTIFICATION_ASSIGNMENT na
+    JOIN NOTIFICATION n ON n.id = na.notification_id
+    JOIN [USER] u_sender ON u_sender.user_id = na.sender_user_id
+    JOIN [USER] u_receiver ON u_receiver.user_id = na.receiver_user_id
+    WHERE n.title = N'Phân việc kiểm kê kho'
+      AND u_sender.username = 'manager'
+      AND u_receiver.username = 'staff'
+)
+BEGIN
+    INSERT INTO NOTIFICATION_ASSIGNMENT(
+        notification_id,
+        sender_user_id,
+        receiver_user_id,
+        task_status,
+        due_date,
+        created_at
+    )
+    SELECT
+        n.id,
+        u_sender.user_id,
+        u_receiver.user_id,
+        'OPEN',
+        DATEADD(DAY, 1, CAST(GETDATE() AS DATE)),
+        SYSDATETIME()
+    FROM NOTIFICATION n
+    JOIN [USER] u_sender ON u_sender.username = 'manager'
+    JOIN [USER] u_receiver ON u_receiver.username = 'staff'
+    WHERE n.title = N'Phân việc kiểm kê kho';
+END;

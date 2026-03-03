@@ -2,7 +2,9 @@ package com.cereal_management.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
 import com.cereal_management.dto.OpenMeteoResponse;
@@ -13,8 +15,10 @@ import com.cereal_management.repository.WeatherDataRepository;
 @Service
 public class WeatherService {
     private static final double HUMIDITY_ALERT_THRESHOLD = 70.0;
+    private static final int WEATHER_API_CONNECT_TIMEOUT_MS = 2000;
+    private static final int WEATHER_API_READ_TIMEOUT_MS = 3000;
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate = createRestTemplate();
 
     @Autowired
     private WeatherDataRepository weatherDataRepository;
@@ -44,14 +48,20 @@ public class WeatherService {
                 latitude, longitude
         );
 
-        System.out.println("CALL API: " + url);
-
         return restTemplate.getForObject(url, OpenMeteoResponse.class);
+    }
+
+    private RestTemplate createRestTemplate() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(WEATHER_API_CONNECT_TIMEOUT_MS);
+        factory.setReadTimeout(WEATHER_API_READ_TIMEOUT_MS);
+        return new RestTemplate(factory);
     }
 
     /**
      * Lấy theo config mặc định trong yml
      */
+    @Cacheable("weather")
     public OpenMeteoResponse getCurrentWeather() {
         return getCurrentWeather(defaultLatitude, defaultLongitude);
     }
@@ -81,7 +91,7 @@ public class WeatherService {
         return weatherDataRepository.save(weatherData);
     }
 
-    private String getWeatherCondition(Integer weatherCode) {
+    public String getWeatherCondition(Integer weatherCode) {
         if (weatherCode == null) return "Unknown";
 
         if (weatherCode <= 1) return "Clear sky";
@@ -97,6 +107,21 @@ public class WeatherService {
         if (weatherCode >= 95) return "Thunderstorm";
 
         return "Unknown";
+    }
+
+    public String getWeatherIconKey(Integer weatherCode) {
+        if (weatherCode == null) return "unknown";
+        if (weatherCode <= 1) return "clear";
+        if (weatherCode <= 3) return "partly";
+        if (weatherCode <= 48) return "fog";
+        if (weatherCode <= 55) return "drizzle";
+        if (weatherCode <= 57) return "freeze-drizzle";
+        if (weatherCode <= 65) return "rain";
+        if (weatherCode <= 67) return "freeze-rain";
+        if (weatherCode <= 77) return "snow";
+        if (weatherCode >= 95) return "thunder";
+
+        return "unknown";
     }
 
     /**

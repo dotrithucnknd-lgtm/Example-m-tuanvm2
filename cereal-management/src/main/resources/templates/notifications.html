@@ -1,81 +1,141 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <title>Notifications</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông báo</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/notifications.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
-
 <body>
+<div th:replace="fragments/header :: header"></div>
 
-    <!-- HEADER -->
-    <div th:replace="fragments/header :: header"></div>
+<main class="noti-page">
+    <div class="container">
+        <section class="noti-head">
+            <h1>Thông báo &amp; Phân việc</h1>
+            <p>Theo dõi cảnh báo hệ thống, điều kiện thời tiết và công việc được giao.</p>
+        </section>
 
-    <section class="features">
-        <div class="container">
-            <!-- WEATHER -->
-            <div class="feature-card noti-system">
-                <div class="feature-icon">
-                    <i class="fa fa-cloud"></i>
+        <div class="alert success" th:if="${success}" th:text="${success}"></div>
+        <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+        <section class="weather-mini">
+            <div class="item">
+                <span>Nhiệt độ</span>
+                <strong id="temp">--</strong>
+            </div>
+            <div class="item">
+                <span>Độ ẩm</span>
+                <strong id="humidity">--</strong>
+            </div>
+            <div class="item">
+                <span>Lượng mưa</span>
+                <strong id="rain">--</strong>
+            </div>
+            <div class="item">
+                <span>Trạng thái</span>
+                <strong id="rainStatus">--</strong>
+            </div>
+        </section>
+
+        <section class="noti-panel">
+            <form class="filter-form" method="get" th:action="@{/notifications}">
+                <input type="date" name="fromDate" th:value="${fromDate}">
+                <input type="date" name="toDate" th:value="${toDate}">
+                <select name="type">
+                    <option value="">Tất cả loại</option>
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t}"
+                            th:selected="${type != null and type.name() == t.name()}"></option>
+                </select>
+                <input type="text" name="keyword" placeholder="Tìm theo tiêu đề/nội dung/người nhận"
+                       th:value="${keyword}">
+                <label class="checkbox">
+                    <input type="checkbox" name="onlyAssignments" value="true" th:checked="${onlyAssignments}">
+                    Chỉ hiển thị phân việc
+                </label>
+                <button type="submit" class="btn-filter"><i class="fas fa-filter"></i> Lọc</button>
+            </form>
+        </section>
+
+        <section class="assign-panel" th:if="${canAssign}">
+            <h3>Giao việc cho cấp dưới</h3>
+            <form method="post" th:action="@{/notifications/assign}" class="assign-form">
+                <select name="receiverUserId" required>
+                    <option value="">Chọn người nhận</option>
+                    <option th:each="u : ${assignableUsers}" th:value="${u.userId}"
+                            th:text="${u.username + ' (' + u.email + ')'}"></option>
+                </select>
+                <input type="text" name="title" required maxlength="255" placeholder="Tiêu đề công việc">
+                <input type="date" name="dueDate">
+                <textarea name="content" rows="3" required placeholder="Mô tả công việc..."></textarea>
+                <button type="submit" class="btn-assign"><i class="fas fa-paper-plane"></i> Gửi phân việc</button>
+            </form>
+        </section>
+
+        <section class="noti-list">
+            <article class="noti-card"
+                     th:each="row : ${notifications}"
+                     th:classappend="${row.notification.type.name() == 'CRITICAL'} ? ' critical' :
+                     (${row.notification.type.name() == 'MANAGEMENT'} ? ' management' : ' system')">
+                <div class="top">
+                    <h3 th:text="${row.notification.title}">Tiêu đề</h3>
+                    <span class="chip" th:text="${row.notification.type}">SYSTEM</span>
+                </div>
+                <p class="content" th:text="${row.notification.content}">Nội dung</p>
+
+                <div class="assignment" th:if="${row.assignment != null}">
+                    <span><i class="fas fa-user-tie"></i> Giao bởi:
+                        <strong th:text="${row.senderName}">sender</strong></span>
+                    <span><i class="fas fa-user"></i> Người nhận:
+                        <strong th:text="${row.receiverName}">receiver</strong></span>
+                    <span><i class="fas fa-hourglass-half"></i> Trạng thái:
+                        <strong th:text="${row.assignment.taskStatus}">OPEN</strong></span>
+                    <span th:if="${row.assignment.dueDate != null}">
+                        <i class="fas fa-calendar-day"></i> Hạn:
+                        <strong th:text="${#temporals.format(row.assignment.dueDate, 'dd/MM/yyyy')}"></strong>
+                    </span>
                 </div>
 
-                <h3>Thời tiết hiện tại</h3>
+                <small th:text="${#temporals.format(row.notification.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</small>
+            </article>
 
-                <p>
-                    🌡 Nhiệt độ: <span id="temp">...</span> °C <br>
-                    💧 Độ ẩm: <span id="humidity">...</span> % <br>
-                    📟 Mã: <span id="code">...</span>
-                </p>
+            <div class="empty" th:if="${#lists.isEmpty(notifications)}">
+                Không có thông báo nào theo bộ lọc hiện tại.
             </div>
+        </section>
+    </div>
+</main>
 
-            <h2 class="section-title">Thông Báo & Cảnh Báo</h2>
-
-            <!-- Hiển thị danh sách thông báo theo dạng dọc (xếp chồng lên nhau) -->
-            <div class="features-grid notifications-vertical">
-                <div class="feature-card" th:each="noti : ${notifications}" th:classappend="
-        ${noti.type.name() == 'CRITICAL'} ? ' noti-critical' :
-        (${noti.type.name() == 'MANAGEMENT'} ? ' noti-management' : ' noti-system')
-     ">
-
-                    <div class="feature-icon">
-                        <i class="fa fa-bell"></i>
-                    </div>
-
-                    <h3 th:text="${noti.title}">Notification Title</h3>
-                    <p th:text="${noti.content}">
-                        Notification content goes here
-                    </p>
-
-                    <small th:text="${#temporals.format(noti.createdAt, 'dd/MM/yyyy HH:mm')}">
-                        01/01/2026
-                    </small>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- FOOTER -->
-    <div th:replace="fragments/footer :: footer"></div>
-
-</body>
+<div th:replace="fragments/footer :: footer"></div>
 
 <script>
+    function toNumber(value) {
+        const n = Number(value);
+        return Number.isFinite(n) ? n : 0;
+    }
+
     function loadWeather() {
-        fetch("/weather")
+        fetch("/api/weather/current")
             .then(res => res.json())
             .then(data => {
-                const weather = data.current;
+                const current = (data && data.current) ? data.current : {};
+                const temp = toNumber(current.temperature_2m);
+                const humidity = toNumber(current.relative_humidity_2m);
+                const rain = toNumber(current.rain);
 
-                document.getElementById("temp").innerText = weather.temperature_2m;
-                document.getElementById("humidity").innerText = weather.relative_humidity_2m;
-                document.getElementById("code").innerText = weather.weather_code;
+                document.getElementById("temp").innerText = temp.toFixed(1) + " °C";
+                document.getElementById("humidity").innerText = humidity.toFixed(1) + " %";
+                document.getElementById("rain").innerText = rain.toFixed(1) + " mm";
+                document.getElementById("rainStatus").innerText = rain > 0 ? "Đang mưa" : "Không mưa";
             })
-            .catch(err => console.error(err));
+            .catch(() => {
+                document.getElementById("rainStatus").innerText = "Không lấy được dữ liệu";
+            });
     }
 
     loadWeather();
 </script>
-
-
+</body>
 </html>

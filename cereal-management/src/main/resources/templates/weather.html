@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điều Kiện Thời Tiết</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/weather.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+
+<main class="weather-page">
+    <div class="container weather-wrap">
+        <section class="weather-hero">
+            <p class="weather-tag">Tổng quan khí hậu theo thời gian thực</p>
+            <h1>Thông tin thời tiết tại khu vực kho</h1>
+            <p>Theo dõi độ ẩm, lượng mưa và diễn biến thời tiết để đánh giá rủi ro cho hàng hóa.</p>
+        </section>
+
+        <section class="weather-controls">
+            <div class="control-group">
+                <label for="latitude">Vĩ độ</label>
+                <input id="latitude" type="number" step="0.0001" placeholder="21.03">
+            </div>
+            <div class="control-group">
+                <label for="longitude">Kinh độ</label>
+                <input id="longitude" type="number" step="0.0001" placeholder="105.85">
+            </div>
+            <button id="btnLoad" class="btn-weather"><i class="fas fa-cloud-sun-rain"></i> Lấy dữ liệu</button>
+            <button id="btnCurrentLocation" class="btn-weather btn-ghost"><i class="fas fa-location-crosshairs"></i> Lấy vị trí hiện tại</button>
+        </section>
+
+        <section class="weather-grid">
+            <article class="weather-card temperature">
+                <p class="label">Nhiệt độ</p>
+                <p class="value"><span id="temp">--</span> <span class="unit">degC</span></p>
+            </article>
+            <article class="weather-card humidity">
+                <p class="label">Độ ẩm</p>
+                <p class="value"><span id="humidity">--</span> <span class="unit">%</span></p>
+            </article>
+            <article class="weather-card rain">
+                <p class="label">Lượng mưa</p>
+                <p class="value"><span id="rain">--</span> <span class="unit">mm</span></p>
+            </article>
+            <article class="weather-card status">
+                <p class="label">Trạng thái mưa</p>
+                <p class="value" id="rainStatus">--</p>
+            </article>
+        </section>
+
+        <section class="weather-summary">
+            <h3>Đánh giá nhanh</h3>
+            <p id="summaryText">Đang tải dữ liệu thời tiết...</p>
+        </section>
+    </div>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script>
+    function toNumber(value, fallback = 0) {
+        return value === null || value === undefined || Number.isNaN(Number(value)) ? fallback : Number(value);
+    }
+
+    function evaluateRisk(humidity, rain) {
+        const isRaining = rain > 0;
+        const highHumidity = humidity >= 70;
+
+        if (isRaining && highHumidity) {
+            return "Cảnh báo cao: Trời mưa và độ ẩm cao, cần tăng cường bảo quản kho.";
+        }
+        if (isRaining) {
+            return "Cảnh báo: Đang có mưa, cần kiểm tra khu vực dễ phát sinh ẩm mốc.";
+        }
+        if (highHumidity) {
+            return "Cảnh báo: Độ ẩm cao, cần theo dõi thông gió và hút ẩm.";
+        }
+        return "Điều kiện ổn định, rủi ro thời tiết hiện tại thấp.";
+    }
+
+    function renderWeather(data) {
+        const current = (data && data.current) ? data.current : {};
+        const temperature = toNumber(current.temperature_2m);
+        const humidity = toNumber(current.relative_humidity_2m);
+        const rain = toNumber(current.rain);
+
+        document.getElementById("temp").textContent = temperature.toFixed(1);
+        document.getElementById("humidity").textContent = humidity.toFixed(1);
+        document.getElementById("rain").textContent = rain.toFixed(1);
+        document.getElementById("rainStatus").textContent = rain > 0 ? "Đang mưa" : "Không mưa";
+        document.getElementById("summaryText").textContent = evaluateRisk(humidity, rain);
+    }
+
+    async function loadWeather(latitude, longitude) {
+        try {
+            const params = new URLSearchParams();
+            if (latitude !== undefined && longitude !== undefined) {
+                params.set("latitude", latitude);
+                params.set("longitude", longitude);
+            }
+            const query = params.toString();
+            const url = query ? `/api/weather/current?${query}` : "/api/weather/current";
+            const res = await fetch(url);
+            if (!res.ok) {
+                throw new Error("Không thể lấy dữ liệu thời tiết");
+            }
+            const data = await res.json();
+            renderWeather(data);
+        } catch (err) {
+            document.getElementById("summaryText").textContent = "Không tải được dữ liệu thời tiết. Vui lòng thử lại.";
+            console.error(err);
+        }
+    }
+
+    document.getElementById("btnLoad").addEventListener("click", function () {
+        const lat = document.getElementById("latitude").value;
+        const lon = document.getElementById("longitude").value;
+        if (lat && lon) {
+            loadWeather(lat, lon);
+            return;
+        }
+        loadWeather();
+    });
+
+    document.getElementById("btnCurrentLocation").addEventListener("click", function () {
+        if (!navigator.geolocation) {
+            return;
+        }
+        navigator.geolocation.getCurrentPosition((position) => {
+            const lat = position.coords.latitude.toFixed(4);
+            const lon = position.coords.longitude.toFixed(4);
+            document.getElementById("latitude").value = lat;
+            document.getElementById("longitude").value = lon;
+            loadWeather(lat, lon);
+        });
+    });
+
+    loadWeather();
+</script>
+</body>
+</html>

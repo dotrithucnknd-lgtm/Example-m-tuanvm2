@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import com.cereal_management.service.AuditLogService;
 
 @Controller
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER')")
 public class AuditLogController {
 
     private final AuditLogService auditLogService;
@@ -20,7 +20,7 @@ public class AuditLogController {
         this.auditLogService = auditLogService;
     }
 
-    @GetMapping("/settings/audit-logs")
+    @GetMapping({"/audit-logs", "/settings/audit-logs"})
     public String listAuditLogs(
             @RequestParam(required = false) LocalDate fromDate,
             @RequestParam(required = false) LocalDate toDate,

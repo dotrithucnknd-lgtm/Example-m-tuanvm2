@@ -6,15 +6,23 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.cereal_management.model.Import;
+import com.cereal_management.model.Import.ImportStatus;
+import com.cereal_management.model.ImportDetail;
+import com.cereal_management.model.InventorySnapshot;
 import com.cereal_management.repository.ImportRepository;
+import com.cereal_management.repository.InventorySnapshotRepository;
 
 @Service
 public class ImportService {
     
     @Autowired
     private ImportRepository importRepository;
+
+    @Autowired
+    private InventorySnapshotRepository inventorySnapshotRepository;
     
     /**
      * Save a new import record
@@ -47,6 +55,74 @@ public class ImportService {
             throw new IllegalArgumentException("Import ID cannot be null");
         }
         return importRepository.findByIdWithDetails(importId).orElse(null);     
+    }
+
+    @Transactional
+    public Import approveImport(Long importId) {
+        Import importRecord = importRepository.findById(importId)
+                .orElseThrow(() -> new IllegalArgumentException("Import record not found: " + importId));
+
+        if (importRecord.getStatus() == ImportStatus.COMPLETED) {
+            throw new IllegalStateException("Completed import orders are read-only.");
+        }
+        if (importRecord.getStatus() != ImportStatus.CREATED) {
+            throw new IllegalStateException("Only CREATED import orders can be approved.");
+        }
+
+        importRecord.setStatus(ImportStatus.PROCESSING);
+        return importRepository.save(importRecord);
+    }
+
+    @Transactional
+    public Import completeImport(Long importId) {
+        Import importRecord = importRepository.findByIdWithDetails(importId)
+                .orElseThrow(() -> new IllegalArgumentException("Import record not found: " + importId));
+
+        if (importRecord.getStatus() == ImportStatus.COMPLETED) {
+            throw new IllegalStateException("Completed import orders are read-only.");
+        }
+        if (importRecord.getStatus() != ImportStatus.PROCESSING) {
+            throw new IllegalStateException("Only PROCESSING import orders can be completed.");
+        }
+
+        if (importRecord.getWarehouse() == null || importRecord.getWarehouse().getWarehouseId() == null) {
+            throw new IllegalStateException("Warehouse is required to complete import.");
+        }
+
+        List<ImportDetail> details = importRecord.getImportDetails();
+        if (details == null || details.isEmpty()) {
+            throw new IllegalStateException("Import order has no items.");
+        }
+
+        Long warehouseId = importRecord.getWarehouse().getWarehouseId();
+        for (ImportDetail detail : details) {
+            if (detail.getProduct() == null || detail.getProduct().getProductId() == null) {
+                continue;
+            }
+            int qty = detail.getQuantity() == null ? 0 : detail.getQuantity();
+            if (qty <= 0) {
+                continue;
+            }
+
+            Long productId = detail.getProduct().getProductId();
+            InventorySnapshot snapshot = inventorySnapshotRepository
+                    .findTopByProductIdAndWarehouseIdOrderBySnapshotDateDescSnapshotIdDesc(productId, warehouseId)
+                    .orElseGet(() -> {
+                        InventorySnapshot s = new InventorySnapshot();
+                        s.setProductId(productId);
+                        s.setWarehouseId(warehouseId);
+                        s.setTotalQuantity(0);
+                        return s;
+                    });
+
+            int currentQty = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
+            snapshot.setTotalQuantity(currentQty + qty);
+            snapshot.setSnapshotDate(LocalDate.now());
+            inventorySnapshotRepository.save(snapshot);
+        }
+
+        importRecord.setStatus(ImportStatus.COMPLETED);
+        return importRepository.save(importRecord);
     }
     
     /**

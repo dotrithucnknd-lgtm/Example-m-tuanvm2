@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title}">Bảng Điều Khiển</title>
+    <title th:text="${title}">Bang Dieu Khien</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -42,6 +42,11 @@
                 <h3>Settings</h3>
                 <p>System configuration &amp; master data.</p>
             </a>
+            <a href="/audit-logs" class="feature-card feature-link"
+               sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')">
+                <h3>Audit Logs</h3>
+                <p>Lịch sử thao tác hệ thống và thay đổi dữ liệu.</p>
+            </a>
             <a href="/profile" class="feature-card feature-link">
                 <h3>User Profile</h3>
                 <p>Profile, password change &amp; user details.</p>
@@ -53,4 +58,3 @@
 <div th:replace="fragments/footer :: footer"></div>
 </body>
 </html>
-

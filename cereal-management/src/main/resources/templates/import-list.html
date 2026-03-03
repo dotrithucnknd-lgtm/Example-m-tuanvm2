@@ -1,56 +1,51 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
-    <title>Danh sách đơn nhập</title>
+    <title>Danh sach don nhap</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/import-list.css}">
 </head>
-
 <body>
+<div th:replace="fragments/header :: header"></div>
 
-    <div th:replace="fragments/header :: header"></div>
+<main class="import-list-page">
+    <div class="container">
+        <h1>Danh sach don nhap</h1>
 
-    <main class="import-list-page">
-        <div class="container">
-            <h1>📦 Danh sách đơn nhập</h1>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Kho</th>
+                <th>Nha cung cap</th>
+                <th>Ngay nhap</th>
+                <th>So hoa don</th>
+                <th>Trang thai</th>
+                <th>Hanh dong</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="imp : ${imports}">
+                <td th:text="${imp.importId}"></td>
+                <td th:text="${imp.warehouse.warehouseName}"></td>
+                <td th:text="${imp.supplierName}"></td>
+                <td th:text="${imp.importDate}"></td>
+                <td th:text="${imp.invoiceNumber}"></td>
+                <td th:text="${imp.status}"></td>
+                <td>
+                    <a th:href="@{/import/{id}(id=${imp.importId})}">Xem chi tiet</a>
+                </td>
+            </tr>
 
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Kho</th>
-                        <th>Nhà cung cấp</th>
-                        <th>Ngày nhập</th>
-                        <th>Số hóa đơn</th>
-                        <th>Hành động</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="imp : ${imports}">
-                        <td th:text="${imp.importId}"></td>
-                        <td th:text="${imp.warehouse.warehouseName}"></td>
-                        <td th:text="${imp.supplierName}"></td>
-                        <td th:text="${imp.importDate}"></td>
-                        <td th:text="${imp.invoiceNumber}"></td>
-                        <td>
-                            <a th:href="@{/import/{id}(id=${imp.importId})}">
-                                Xem chi tiết
-                            </a>
-                        </td>
-                    </tr>
+            <tr th:if="${#lists.isEmpty(imports)}">
+                <td colspan="7">Chua co don nhap nao</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
 
-                    <tr th:if="${#lists.isEmpty(imports)}">
-                        <td colspan="6">Chưa có đơn nhập nào</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </main>
-
-    <div th:replace="fragments/footer :: footer"></div>
-
+<div th:replace="fragments/footer :: footer"></div>
 </body>
-
 </html>
