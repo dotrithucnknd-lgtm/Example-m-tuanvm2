@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -72,7 +73,57 @@ public class ImportController {
     private AuditLogService auditLogService;
 
     @GetMapping
-    public String importManagement() {
+    public String importManagement(Authentication authentication, Model model) {
+        List<Import> imports = importService.getAllImports();
+        List<Import> sortedImports = imports.stream()
+                .sorted(Comparator
+                        .comparing(Import::getImportDate, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(Import::getImportId, Comparator.nullsLast(Comparator.reverseOrder())))
+                .collect(Collectors.toList());
+
+        long createdCount = imports.stream().filter(i -> i.getStatus() == ImportStatus.CREATED).count();
+        long processingCount = imports.stream().filter(i -> i.getStatus() == ImportStatus.PROCESSING).count();
+        long completedCount = imports.stream().filter(i -> i.getStatus() == ImportStatus.COMPLETED).count();
+        long completedTodayCount = imports.stream()
+                .filter(i -> i.getStatus() == ImportStatus.COMPLETED)
+                .filter(i -> LocalDate.now().equals(i.getReceiveDate()))
+                .count();
+
+        int totalQtyToday = imports.stream()
+                .filter(i -> LocalDate.now().equals(i.getReceiveDate()))
+                .flatMap(i -> i.getImportDetails().stream())
+                .map(ImportDetail::getQuantity)
+                .filter(q -> q != null && q > 0)
+                .mapToInt(Integer::intValue)
+                .sum();
+
+        List<Import> createdImports = sortedImports.stream()
+                .filter(i -> i.getStatus() == ImportStatus.CREATED)
+                .limit(8)
+                .collect(Collectors.toList());
+        List<Import> processingImports = sortedImports.stream()
+                .filter(i -> i.getStatus() == ImportStatus.PROCESSING)
+                .limit(8)
+                .collect(Collectors.toList());
+        List<Import> completedImports = sortedImports.stream()
+                .filter(i -> i.getStatus() == ImportStatus.COMPLETED)
+                .limit(8)
+                .collect(Collectors.toList());
+
+        boolean isPartner = hasRole(authentication, "ROLE_PARTNER");
+        boolean isManager = hasRole(authentication, "ROLE_WAREHOUSE_MANAGER");
+
+        model.addAttribute("createdCount", createdCount);
+        model.addAttribute("processingCount", processingCount);
+        model.addAttribute("completedCount", completedCount);
+        model.addAttribute("completedTodayCount", completedTodayCount);
+        model.addAttribute("totalQtyToday", totalQtyToday);
+        model.addAttribute("createdImports", createdImports);
+        model.addAttribute("processingImports", processingImports);
+        model.addAttribute("completedImports", completedImports);
+        model.addAttribute("isPartner", isPartner);
+        model.addAttribute("isManager", isManager);
+        model.addAttribute("today", LocalDate.now());
         return "import-management";
     }
 
