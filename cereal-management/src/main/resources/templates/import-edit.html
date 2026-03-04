@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cap nhat don nhap</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/export-form.css}">
+</head>
+<body class="efc-page">
+<div th:replace="fragments/header :: header"></div>
+
+<main class="efc-main">
+    <section class="efc-card">
+        <h1 class="efc-title">Cap nhat don nhap</h1>
+        <p class="efc-subtitle" th:text="'Don #' + ${importRecord.importId} + ' - ' + ${importRecord.status}"></p>
+        <div class="efc-alert efc-alert-success" th:if="${success}" th:text="${success}"></div>
+        <div class="efc-alert efc-alert-error" th:if="${error}" th:text="${error}"></div>
+
+        <form class="efc-form" method="post" th:action="@{/import/{id}/update(id=${importRecord.importId})}">
+            <div class="efc-grid">
+                <label class="efc-field">
+                    <span>Warehouse</span>
+                    <select name="warehouseId" required>
+                        <option th:each="w : ${warehouses}"
+                                th:value="${w.warehouseId}"
+                                th:text="${w.warehouseName}"
+                                th:selected="${importRecord.warehouse != null and importRecord.warehouse.warehouseId == w.warehouseId}">
+                        </option>
+                    </select>
+                </label>
+                <label class="efc-field">
+                    <span>Partner</span>
+                    <select name="partnerId" required>
+                        <option th:each="p : ${partners}"
+                                th:value="${p.partnerId}"
+                                th:text="${p.partnerName}"
+                                th:selected="${importRecord.supplierName != null and importRecord.supplierName.equalsIgnoreCase(p.partnerName)}">
+                        </option>
+                    </select>
+                </label>
+                <label class="efc-field">
+                    <span>Invoice Number</span>
+                    <input type="text" name="invoiceNumber" th:value="${importRecord.invoiceNumber}" required>
+                </label>
+                <label class="efc-field">
+                    <span>Import Date</span>
+                    <input type="date" name="importDate" th:value="${importRecord.importDate}" required>
+                </label>
+                <label class="efc-field">
+                    <span>Receive Date</span>
+                    <input type="date" name="receiveDate" th:value="${importRecord.receiveDate}" required>
+                </label>
+                <label class="efc-field">
+                    <span>Received By</span>
+                    <select name="receivedByUserId">
+                        <option value="">Select staff</option>
+                        <option th:each="staff : ${staffUsers}"
+                                th:value="${staff.userId}"
+                                th:text="${staff.username}"
+                                th:selected="${importRecord.receivedBy != null and importRecord.receivedBy.equalsIgnoreCase(staff.username)}">
+                        </option>
+                    </select>
+                </label>
+                <label class="efc-field" style="grid-column: 1 / -1;">
+                    <span>Description</span>
+                    <input type="text" name="description" th:value="${importRecord.description}" placeholder="Optional note">
+                </label>
+            </div>
+
+            <div class="efc-actions">
+                <button type="submit" class="efc-btn efc-btn-primary">Luu cap nhat</button>
+                <a th:href="@{/import/list}" class="efc-btn efc-btn-secondary">Quay lai danh sach</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>
