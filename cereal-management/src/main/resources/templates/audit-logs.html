@@ -51,6 +51,10 @@
                         </label>
                     </div>
                     <button type="submit" class="btn-filter">Lọc dữ liệu</button>
+                    <a class="btn-filter"
+                       th:href="@{/audit-logs/export(logDate=${logDate},fromDate=${fromDate},toDate=${toDate},userId=${userId},action=${action},entityName=${entityName},warningOnly=${warningOnly})}">
+                        Xuất Excel
+                    </a>
                 </div>
             </form>
         </section>
