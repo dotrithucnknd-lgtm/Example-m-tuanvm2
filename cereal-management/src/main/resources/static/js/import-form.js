@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         var rows = rowsContainer.querySelectorAll(".import-row");
         if (rows.length <= 1) {
-            alert("Don nhap phai co it nhat 1 dong san pham.");
+            alert("Đơn nhập phải có ít nhất 1 dòng sản phẩm.");
             return;
         }
 
@@ -71,7 +71,7 @@ function updateIndexes(rowsContainer) {
 function validateRows(rowsContainer) {
     var rows = rowsContainer.querySelectorAll(".import-row");
     if (rows.length === 0) {
-        alert("Don nhap phai co it nhat 1 dong san pham.");
+        alert("Đơn nhập phải có ít nhất 1 dòng sản phẩm.");
         return false;
     }
 
@@ -79,11 +79,11 @@ function validateRows(rowsContainer) {
         var product = rows[i].querySelector('select[name="productIds"]');
         var quantity = rows[i].querySelector('input[name="quantities"]');
         if (!product || !product.value) {
-            alert("Vui long chon san pham cho dong " + (i + 1) + ".");
+            alert("Vui lòng chọn sản phẩm cho dòng " + (i + 1) + ".");
             return false;
         }
         if (!quantity || !quantity.value || Number(quantity.value) <= 0) {
-            alert("So luong dong " + (i + 1) + " phai lon hon 0.");
+            alert("Số lượng dòng " + (i + 1) + " phải lớn hơn 0.");
             return false;
         }
     }
