@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -76,7 +77,57 @@ public class ImportController {
     private TransactionAnomalyService transactionAnomalyService;
 
     @GetMapping
-    public String importManagement() {
+    public String importManagement(Authentication authentication, Model model) {
+        List<Import> imports = importService.getAllImports();
+        List<Import> sortedImports = imports.stream()
+                .sorted(Comparator
+                        .comparing(Import::getImportDate, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(Import::getImportId, Comparator.nullsLast(Comparator.reverseOrder())))
+                .collect(Collectors.toList());
+
+        long createdCount = imports.stream().filter(i -> i.getStatus() == ImportStatus.CREATED).count();
+        long processingCount = imports.stream().filter(i -> i.getStatus() == ImportStatus.PROCESSING).count();
+        long completedCount = imports.stream().filter(i -> i.getStatus() == ImportStatus.COMPLETED).count();
+        long completedTodayCount = imports.stream()
+                .filter(i -> i.getStatus() == ImportStatus.COMPLETED)
+                .filter(i -> LocalDate.now().equals(i.getReceiveDate()))
+                .count();
+
+        int totalQtyToday = imports.stream()
+                .filter(i -> LocalDate.now().equals(i.getReceiveDate()))
+                .flatMap(i -> i.getImportDetails().stream())
+                .map(ImportDetail::getQuantity)
+                .filter(q -> q != null && q > 0)
+                .mapToInt(Integer::intValue)
+                .sum();
+
+        List<Import> createdImports = sortedImports.stream()
+                .filter(i -> i.getStatus() == ImportStatus.CREATED)
+                .limit(8)
+                .collect(Collectors.toList());
+        List<Import> processingImports = sortedImports.stream()
+                .filter(i -> i.getStatus() == ImportStatus.PROCESSING)
+                .limit(8)
+                .collect(Collectors.toList());
+        List<Import> completedImports = sortedImports.stream()
+                .filter(i -> i.getStatus() == ImportStatus.COMPLETED)
+                .limit(8)
+                .collect(Collectors.toList());
+
+        boolean isPartner = hasRole(authentication, "ROLE_PARTNER");
+        boolean isManager = hasRole(authentication, "ROLE_WAREHOUSE_MANAGER");
+
+        model.addAttribute("createdCount", createdCount);
+        model.addAttribute("processingCount", processingCount);
+        model.addAttribute("completedCount", completedCount);
+        model.addAttribute("completedTodayCount", completedTodayCount);
+        model.addAttribute("totalQtyToday", totalQtyToday);
+        model.addAttribute("createdImports", createdImports);
+        model.addAttribute("processingImports", processingImports);
+        model.addAttribute("completedImports", completedImports);
+        model.addAttribute("isPartner", isPartner);
+        model.addAttribute("isManager", isManager);
+        model.addAttribute("today", LocalDate.now());
         return "import-management";
     }
 
@@ -243,10 +294,146 @@ public class ImportController {
     }
 
     @GetMapping("/list")
-    public String listImports(Model model) {
-        model.addAttribute("imports", importService.getAllImports());
+    public String listImports(
+            @RequestParam(name = "warehouseId", required = false) Long warehouseId,
+            @RequestParam(name = "supplierName", required = false) String supplierName,
+            @RequestParam(name = "invoiceNumber", required = false) String invoiceNumber,
+            @RequestParam(name = "status", required = false) String status,
+            @RequestParam(name = "startDate", required = false) LocalDate startDate,
+            @RequestParam(name = "endDate", required = false) LocalDate endDate,
+            Model model) {
+        List<Import> filteredImports = importService.getAllImports().stream()
+                .filter(i -> warehouseId == null
+                        || (i.getWarehouse() != null && warehouseId.equals(i.getWarehouse().getWarehouseId())))
+                .filter(i -> supplierName == null || supplierName.isBlank()
+                        || (i.getSupplierName() != null
+                                && i.getSupplierName().toLowerCase().contains(supplierName.trim().toLowerCase())))
+                .filter(i -> invoiceNumber == null || invoiceNumber.isBlank()
+                        || (i.getInvoiceNumber() != null
+                                && i.getInvoiceNumber().toLowerCase().contains(invoiceNumber.trim().toLowerCase())))
+                .filter(i -> status == null || status.isBlank()
+                        || (i.getStatus() != null && i.getStatus().name().equalsIgnoreCase(status.trim())))
+                .filter(i -> startDate == null || (i.getImportDate() != null && !i.getImportDate().isBefore(startDate)))
+                .filter(i -> endDate == null || (i.getImportDate() != null && !i.getImportDate().isAfter(endDate)))
+                .sorted(Comparator
+                        .comparing(Import::getImportDate, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(Import::getImportId, Comparator.nullsLast(Comparator.reverseOrder())))
+                .collect(Collectors.toList());
+
+        model.addAttribute("imports", filteredImports);
         model.addAttribute("warehouses", warehouseRepository.findAll());
+        model.addAttribute("statuses", ImportStatus.values());
+        model.addAttribute("selectedWarehouseId", warehouseId);
+        model.addAttribute("supplierName", supplierName);
+        model.addAttribute("invoiceNumber", invoiceNumber);
+        model.addAttribute("selectedStatus", status);
+        model.addAttribute("startDate", startDate);
+        model.addAttribute("endDate", endDate);
         return "import-list";
+    }
+
+    @GetMapping("/{importId}/edit")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public String showEditForm(@PathVariable Long importId, Model model, RedirectAttributes redirectAttributes) {
+        Import importRecord = importService.getImportById(importId);
+        if (importRecord == null) {
+            redirectAttributes.addFlashAttribute("error", "Don nhap khong ton tai.");
+            return "redirect:/import/list";
+        }
+        if (importRecord.getStatus() == ImportStatus.COMPLETED) {
+            redirectAttributes.addFlashAttribute("error", "Khong the sua don da COMPLETED.");
+            return "redirect:/import/list";
+        }
+
+        model.addAttribute("importRecord", importRecord);
+        model.addAttribute("warehouses", warehouseRepository.findAll());
+        model.addAttribute("partners", getActivePartners());
+        model.addAttribute("staffUsers", getWarehouseStaffUsers());
+        return "import-edit";
+    }
+
+    @PostMapping("/{importId}/update")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public String updateImport(
+            @PathVariable Long importId,
+            @RequestParam(name = "warehouseId") Long warehouseId,
+            @RequestParam(name = "importDate") LocalDate importDate,
+            @RequestParam(name = "partnerId") Long partnerId,
+            @RequestParam(name = "invoiceNumber") String invoiceNumber,
+            @RequestParam(name = "receiveDate") LocalDate receiveDate,
+            @RequestParam(name = "receivedByUserId", required = false) Long receivedByUserId,
+            @RequestParam(name = "description", required = false) String description,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
+        try {
+            Import existingImport = importService.getImportById(importId);
+            if (existingImport == null) {
+                redirectAttributes.addFlashAttribute("error", "Don nhap khong ton tai.");
+                return "redirect:/import/list";
+            }
+            if (existingImport.getStatus() == ImportStatus.COMPLETED) {
+                redirectAttributes.addFlashAttribute("error", "Khong the sua don da COMPLETED.");
+                return "redirect:/import/list";
+            }
+
+            Warehouse warehouse = warehouseRepository.findById(warehouseId).orElse(null);
+            Partner partner = partnerRepository.findById(partnerId).orElse(null);
+            if (warehouse == null || partner == null || importDate == null || receiveDate == null
+                    || invoiceNumber == null || invoiceNumber.trim().isEmpty()) {
+                redirectAttributes.addFlashAttribute("error", "Thong tin cap nhat khong hop le.");
+                return "redirect:/import/" + importId + "/edit";
+            }
+
+            String receiverValue = null;
+            if (receivedByUserId != null) {
+                User receiver = userRepository.findById(receivedByUserId).orElse(null);
+                receiverValue = receiver == null ? null : receiver.getUsername();
+            }
+
+            String oldValue = String.format(
+                    "invoice=%s; supplier=%s; warehouseId=%s; importDate=%s; receiveDate=%s",
+                    existingImport.getInvoiceNumber(),
+                    existingImport.getSupplierName(),
+                    existingImport.getWarehouse() == null ? null : existingImport.getWarehouse().getWarehouseId(),
+                    existingImport.getImportDate(),
+                    existingImport.getReceiveDate()
+            );
+
+            existingImport.setWarehouse(warehouse);
+            existingImport.setImportDate(importDate);
+            existingImport.setSupplierName(partner.getPartnerName() == null ? "" : partner.getPartnerName().trim());
+            existingImport.setInvoiceNumber(invoiceNumber.trim());
+            existingImport.setReceiveDate(receiveDate);
+            existingImport.setReceivedBy(receiverValue);
+            existingImport.setDescription(description == null ? null : description.trim());
+
+            Import updated = importService.updateImport(existingImport);
+            redirectAttributes.addFlashAttribute("success", "Cap nhat don nhap thanh cong.");
+
+            try {
+                String newValue = String.format(
+                        "invoice=%s; supplier=%s; warehouseId=%s; importDate=%s; receiveDate=%s",
+                        updated.getInvoiceNumber(),
+                        updated.getSupplierName(),
+                        updated.getWarehouse() == null ? null : updated.getWarehouse().getWarehouseId(),
+                        updated.getImportDate(),
+                        updated.getReceiveDate()
+                );
+                auditLogService.createForCurrentUser(
+                        "UPDATE",
+                        "IMPORT_ORDER",
+                        importId,
+                        oldValue,
+                        newValue,
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+            }
+            return "redirect:/import/list";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Loi khi cap nhat: " + e.getMessage());
+            return "redirect:/import/" + importId + "/edit";
+        }
     }
 
     @GetMapping("/{importId}")
@@ -395,15 +582,7 @@ public class ImportController {
 
     @GetMapping("/search/warehouse")
     public String searchByWarehouse(@RequestParam(name = "warehouseId") Long warehouseId, Model model) {
-        try {
-            model.addAttribute("imports", importService.getImportsByWarehouse(warehouseId));
-            model.addAttribute("warehouses", warehouseRepository.findAll());
-            model.addAttribute("selectedWarehouseId", warehouseId);
-            return "import-list";
-        } catch (Exception e) {
-            model.addAttribute("error", "Loi khi tim kiem: " + e.getMessage());
-            return "import-list";
-        }
+        return listImports(warehouseId, null, null, null, null, null, model);
     }
 
     @GetMapping("/search/date")
@@ -411,27 +590,12 @@ public class ImportController {
             @RequestParam(name = "startDate") LocalDate startDate,
             @RequestParam(name = "endDate") LocalDate endDate,
             Model model) {
-        try {
-            model.addAttribute("imports", importService.getImportsByDateRange(startDate, endDate));
-            model.addAttribute("startDate", startDate);
-            model.addAttribute("endDate", endDate);
-            return "import-list";
-        } catch (Exception e) {
-            model.addAttribute("error", "Loi khi tim kiem: " + e.getMessage());
-            return "import-list";
-        }
+        return listImports(null, null, null, null, startDate, endDate, model);
     }
 
     @GetMapping("/search/supplier")
     public String searchBySupplier(@RequestParam(name = "supplierName") String supplierName, Model model) {
-        try {
-            model.addAttribute("imports", importService.getImportsBySupplier(supplierName));
-            model.addAttribute("supplierName", supplierName);
-            return "import-list";
-        } catch (Exception e) {
-            model.addAttribute("error", "Loi khi tim kiem: " + e.getMessage());
-            return "import-list";
-        }
+        return listImports(null, supplierName, null, null, null, null, model);
     }
 
     private String getSafe(String[] arr, int index) {

@@ -11,7 +11,60 @@
 
 <main class="import-list-page">
     <div class="container">
-        <h1>Danh sach don nhap</h1>
+        <div class="page-top">
+            <h1 class="page-title">Danh sach don nhap</h1>
+            <a th:href="@{/import/create}" class="btn btn-primary">+ Tao don nhap</a>
+        </div>
+
+        <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+        <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+        <form class="filters" method="get" th:action="@{/import/list}">
+            <div class="filter-grid">
+                <label>
+                    <span>Kho</span>
+                    <select name="warehouseId">
+                        <option value="">Tat ca</option>
+                        <option th:each="w : ${warehouses}"
+                                th:value="${w.warehouseId}"
+                                th:text="${w.warehouseName}"
+                                th:selected="${selectedWarehouseId != null and selectedWarehouseId == w.warehouseId}">
+                        </option>
+                    </select>
+                </label>
+                <label>
+                    <span>Nha cung cap</span>
+                    <input type="text" name="supplierName" th:value="${supplierName}" placeholder="Ten nha cung cap">
+                </label>
+                <label>
+                    <span>So hoa don</span>
+                    <input type="text" name="invoiceNumber" th:value="${invoiceNumber}" placeholder="INV-001">
+                </label>
+                <label>
+                    <span>Trang thai</span>
+                    <select name="status">
+                        <option value="">Tat ca</option>
+                        <option th:each="st : ${statuses}"
+                                th:value="${st.name()}"
+                                th:text="${st.name()}"
+                                th:selected="${selectedStatus != null and selectedStatus.equalsIgnoreCase(st.name())}">
+                        </option>
+                    </select>
+                </label>
+                <label>
+                    <span>Tu ngay</span>
+                    <input type="date" name="startDate" th:value="${startDate}">
+                </label>
+                <label>
+                    <span>Den ngay</span>
+                    <input type="date" name="endDate" th:value="${endDate}">
+                </label>
+            </div>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Tim kiem</button>
+                <a th:href="@{/import/list}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
 
         <table class="table">
             <thead>
@@ -28,18 +81,31 @@
             <tbody>
             <tr th:each="imp : ${imports}">
                 <td th:text="${imp.importId}"></td>
-                <td th:text="${imp.warehouse.warehouseName}"></td>
+                <td th:text="${imp.warehouse != null ? imp.warehouse.warehouseName : ''}"></td>
                 <td th:text="${imp.supplierName}"></td>
                 <td th:text="${imp.importDate}"></td>
                 <td th:text="${imp.invoiceNumber}"></td>
-                <td th:text="${imp.status}"></td>
                 <td>
-                    <a th:href="@{/import/{id}(id=${imp.importId})}">Xem chi tiet</a>
+                    <span class="status-pill"
+                          th:classappend="${imp.status != null ? ' status-' + imp.status.name().toLowerCase() : ''}"
+                          th:text="${imp.status}">
+                    </span>
+                </td>
+                <td class="actions">
+                    <a th:href="@{/import/{id}(id=${imp.importId})}" class="action-link">Chi tiet</a>
+                    <a th:if="${imp.status != null and imp.status.name() != 'COMPLETED'}"
+                       th:href="@{/import/{id}/edit(id=${imp.importId})}" class="action-link">Sua</a>
+                    <form th:if="${imp.status != null and imp.status.name() != 'COMPLETED'}"
+                          th:action="@{/import/{id}/delete(id=${imp.importId})}"
+                          method="post"
+                          onsubmit="return confirm('Xac nhan xoa don nhap nay?');">
+                        <button type="submit" class="btn-link-danger">Xoa</button>
+                    </form>
                 </td>
             </tr>
 
             <tr th:if="${#lists.isEmpty(imports)}">
-                <td colspan="7">Chua co don nhap nao</td>
+                <td colspan="7">Khong co don nhap phu hop dieu kien tim kiem</td>
             </tr>
             </tbody>
         </table>
