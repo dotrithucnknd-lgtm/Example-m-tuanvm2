@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Import Order</title>
+    <title>Tạo đơn nhập</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/export-form.css}">
 </head>
@@ -12,8 +12,8 @@
 
 <main class="efc-main">
     <section class="efc-card">
-        <h1 class="efc-title">Import Form Creation</h1>
-        <p class="efc-subtitle">Simple form aligned with export flow</p>
+        <h1 class="efc-title">Tạo phiếu nhập</h1>
+        <p class="efc-subtitle">Biểu mẫu đơn giản, đồng bộ với luồng xuất kho</p>
 
         <div class="efc-alert efc-alert-success" th:if="${success}" th:text="${success}"></div>
         <div class="efc-alert efc-alert-error" th:if="${error}" th:text="${error}"></div>
@@ -21,39 +21,39 @@
         <form id="importForm" class="efc-form" method="post" th:action="@{/import/save}">
             <div class="efc-grid">
                 <label class="efc-field">
-                    <span>Status</span>
+                    <span>Trạng thái</span>
                     <input type="text" value="CREATED" readonly>
                 </label>
                 <label class="efc-field">
-                    <span>Warehouse</span>
+                    <span>Kho</span>
                     <select name="warehouseId" required>
-                        <option value="">Select warehouse</option>
+                        <option value="">Chọn kho</option>
                         <option th:each="w : ${warehouses}" th:value="${w.warehouseId}" th:text="${w.warehouseName}"></option>
                     </select>
                 </label>
                 <label class="efc-field">
-                    <span>Partner</span>
+                    <span>Đối tác</span>
                     <select name="partnerId" required>
-                        <option value="">Select partner</option>
+                        <option value="">Chọn đối tác</option>
                         <option th:each="p : ${partners}" th:value="${p.partnerId}" th:text="${p.partnerName}"></option>
                     </select>
                 </label>
                 <label class="efc-field">
-                    <span>Invoice Number</span>
+                    <span>Số hóa đơn</span>
                     <input type="text" name="invoiceNumber" placeholder="INV-001" required>
                 </label>
                 <label class="efc-field">
-                    <span>Import Date</span>
+                    <span>Ngày nhập</span>
                     <input type="date" id="importDate" name="importDate" required>
                 </label>
                 <label class="efc-field">
-                    <span>Receive Date</span>
+                    <span>Ngày nhận</span>
                     <input type="date" id="receiveDate" name="receiveDate" required>
                 </label>
                 <label class="efc-field">
-                    <span>Received By</span>
+                    <span>Người nhận</span>
                     <select name="receivedByUserId">
-                        <option value="">Select staff</option>
+                        <option value="">Chọn nhân viên</option>
                         <option th:each="staff : ${staffUsers}"
                                 th:value="${staff.userId}"
                                 th:text="${staff.username}">
@@ -61,8 +61,8 @@
                     </select>
                 </label>
                 <label class="efc-field">
-                    <span>Description</span>
-                    <input type="text" name="description" placeholder="Optional note">
+                    <span>Mô tả</span>
+                    <input type="text" name="description" placeholder="Ghi chú (không bắt buộc)">
                 </label>
             </div>
 
@@ -72,8 +72,8 @@
 
             <section class="efc-products">
                 <div class="efc-products-head">
-                    <h2>Products</h2>
-                    <button type="button" id="addImportRowBtn" class="efc-btn efc-btn-secondary">+ Add Row</button>
+                    <h2>Sản phẩm</h2>
+                    <button type="button" id="addImportRowBtn" class="efc-btn efc-btn-secondary">+ Thêm dòng</button>
                 </div>
 
                 <div class="efc-table-wrap">
@@ -81,10 +81,10 @@
                         <thead>
                         <tr>
                             <th>#</th>
-                            <th>Product</th>
-                            <th>Batch Code</th>
-                            <th>Unit</th>
-                            <th>Quantity</th>
+                            <th>Sản phẩm</th>
+                            <th>Mã lô</th>
+                            <th>Đơn vị</th>
+                            <th>Số lượng</th>
                             <th></th>
                         </tr>
                         </thead>
@@ -93,23 +93,23 @@
                             <td class="efc-index">1</td>
                             <td>
                                 <select name="productIds" required>
-                                    <option value="">Select product</option>
+                                    <option value="">Chọn sản phẩm</option>
                                     <option th:each="product : ${products}"
                                             th:value="${product.productId}"
                                             th:text="${product.productName}"></option>
                                 </select>
                             </td>
                             <td>
-                                <input type="text" name="batchCodes" placeholder="Optional">
+                                <input type="text" name="batchCodes" placeholder="Không bắt buộc">
                             </td>
                             <td>
-                                <input type="text" name="units" placeholder="kg / bag / box">
+                                <input type="text" name="units" placeholder="kg / bao / thùng">
                             </td>
                             <td>
                                 <input type="number" name="quantities" min="1" step="1" required>
                             </td>
                             <td>
-                                <button type="button" class="efc-btn efc-btn-danger efc-remove-import-row">Remove</button>
+                                <button type="button" class="efc-btn efc-btn-danger efc-remove-import-row">Xóa</button>
                             </td>
                         </tr>
                         </tbody>
@@ -118,8 +118,8 @@
             </section>
 
             <div class="efc-actions">
-                <button type="submit" class="efc-btn efc-btn-primary">Save Import</button>
-                <a th:href="@{/import}" class="efc-btn efc-btn-secondary">Back to Import Management</a>
+                <button type="submit" class="efc-btn efc-btn-primary">Lưu phiếu nhập</button>
+                <a th:href="@{/import}" class="efc-btn efc-btn-secondary">Quay lại quản lý nhập kho</a>
             </div>
         </form>
     </section>
