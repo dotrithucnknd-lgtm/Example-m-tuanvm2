@@ -27,4 +27,29 @@ public interface ImportDetailRepository
             nativeQuery = true
     )
     Double findAverageImportQuantitySince(@Param("fromDate") LocalDate fromDate);
+
+    @Query(
+            value = """
+                    SELECT COALESCE(SUM(CAST(d.quantity AS BIGINT)), 0)
+                    FROM IMPORT_DETAIL d
+                    INNER JOIN IMPORT_ORDER i ON i.import_id = d.import_id
+                    WHERE i.import_date = :targetDate
+                    """,
+            nativeQuery = true
+    )
+    Long findTotalImportedQuantityByDate(@Param("targetDate") LocalDate targetDate);
+
+    @Query(
+            value = """
+                    SELECT COALESCE(SUM(CAST(d.quantity AS BIGINT)), 0)
+                    FROM IMPORT_DETAIL d
+                    INNER JOIN IMPORT_ORDER i ON i.import_id = d.import_id
+                    WHERE i.import_date >= :startDate AND i.import_date < :endDateExclusive
+                    """,
+            nativeQuery = true
+    )
+    Long findTotalImportedQuantityBetween(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDateExclusive") LocalDate endDateExclusive
+    );
 }
