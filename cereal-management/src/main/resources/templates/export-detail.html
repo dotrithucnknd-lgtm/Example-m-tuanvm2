@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Export Detail</title>
+    <link rel="stylesheet" th:href="@{/css/export-taskbar.css}">
     <link rel="stylesheet" th:href="@{/css/export-detail.css}">
 </head>
 <body class="exd-page">
+<div th:replace="fragments/export-taskbar :: taskbar('/exports', 'Export Detail')"></div>
 <main class="exd-shell">
     <section class="exd-card">
         <header class="exd-header">

@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Export Management</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/export-taskbar.css}">
     <link rel="stylesheet" th:href="@{/css/export-management.css}">
 </head>
 <body class="xmg-page">
-<div th:replace="fragments/header :: header"></div>
+<div th:replace="fragments/export-taskbar :: taskbar('/home', 'Export Management')"></div>
 
 <main class="xmg-main">
     <section class="xmg-hero">
@@ -89,9 +89,6 @@
     </section>
 </main>
 
-<div th:replace="fragments/footer :: footer"></div>
-
 <script th:src="@{/js/export-management.js}"></script>
 </body>
 </html>
-

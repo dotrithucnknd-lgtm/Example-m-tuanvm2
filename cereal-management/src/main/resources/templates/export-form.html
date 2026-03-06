@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Export Order</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/export-taskbar.css}">
     <link rel="stylesheet" th:href="@{/css/export-form.css}">
 </head>
 <body class="efc-page">
-<div th:replace="fragments/header :: header"></div>
+<div th:replace="fragments/export-taskbar :: taskbar('/export', 'Export Form')"></div>
 
 <main class="efc-main">
     <section class="efc-card">
@@ -95,8 +95,6 @@
         </form>
     </section>
 </main>
-
-<div th:replace="fragments/footer :: footer"></div>
 <script th:src="@{/js/export-form.js}"></script>
 </body>
 </html>
