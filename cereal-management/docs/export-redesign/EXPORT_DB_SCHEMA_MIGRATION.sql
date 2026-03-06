@@ -235,25 +235,47 @@ BEGIN
 END
 GO
 
-/* 10) Saved list views for users */
-IF OBJECT_ID('EXPORT_SAVED_VIEW', 'U') IS NULL
+/* 10) Compliance issue table used by list + management */
+IF OBJECT_ID('EXPORT_COMPLIANCE_ISSUE', 'U') IS NULL
 BEGIN
-    CREATE TABLE EXPORT_SAVED_VIEW (
-        saved_view_id BIGINT IDENTITY PRIMARY KEY,
-        user_id BIGINT NOT NULL,
-        view_name NVARCHAR(100) NOT NULL,
-        is_default BIT NOT NULL DEFAULT 0,
-        filter_json NVARCHAR(MAX) NOT NULL,
-        sort_field VARCHAR(50) NOT NULL DEFAULT 'created_date',
-        sort_direction VARCHAR(4) NOT NULL DEFAULT 'desc',
+    CREATE TABLE EXPORT_COMPLIANCE_ISSUE (
+        id BIGINT IDENTITY PRIMARY KEY,
+        export_order_id BIGINT NOT NULL,
+        check_type VARCHAR(30) NOT NULL,
+        reason_code VARCHAR(80) NOT NULL,
+        reason_message NVARCHAR(500) NOT NULL,
+        assignee_user_id BIGINT NOT NULL,
+        sla_due_at DATETIME2 NOT NULL,
+        status VARCHAR(20) NOT NULL,
         created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-        updated_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-        CONSTRAINT FK_EXPORT_SAVED_VIEW_USER FOREIGN KEY (user_id) REFERENCES [USER](user_id)
+        CONSTRAINT FK_EXPORT_COMPLIANCE_ISSUE_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id),
+        CONSTRAINT FK_EXPORT_COMPLIANCE_ISSUE_ASSIGNEE FOREIGN KEY (assignee_user_id) REFERENCES [USER](user_id)
     );
 END
 GO
 
-/* 11) Indexes for list/detail performance */
+/* 11) Saved list views for users (role-based presets) */
+IF OBJECT_ID('EXPORT_SAVED_VIEW', 'U') IS NOT NULL
+BEGIN
+    DROP TABLE EXPORT_SAVED_VIEW;
+END
+GO
+
+CREATE TABLE EXPORT_SAVED_VIEW (
+    id BIGINT IDENTITY PRIMARY KEY,
+    username NVARCHAR(100) NOT NULL,
+    role_code VARCHAR(30) NOT NULL,
+    view_name NVARCHAR(100) NOT NULL,
+    status_filter VARCHAR(30) NULL,
+    risk_level_filter VARCHAR(20) NULL,
+    country_filter VARCHAR(2) NULL,
+    missing_doc_filter BIT NULL,
+    overdue_sla_filter BIT NULL,
+    created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+/* 12) Indexes for list/detail performance */
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_EXPORT_ORDER_STATUS_CREATED_DATE' AND object_id = OBJECT_ID('EXPORT_ORDER'))
     CREATE INDEX IX_EXPORT_ORDER_STATUS_CREATED_DATE ON EXPORT_ORDER(status, created_date DESC);
 GO
@@ -284,4 +306,3 @@ Rollout note:
 2) Update Java enum ExportStatus and state transition logic.
 3) Backfill default data for historical rows where needed.
 */
-

@@ -245,6 +245,19 @@ CREATE TABLE EXPORT_COMPLIANCE_ISSUE (
     CONSTRAINT FK_EXPORT_COMPLIANCE_ISSUE_ASSIGNEE FOREIGN KEY (assignee_user_id) REFERENCES [USER](user_id)
 );
 
+CREATE TABLE EXPORT_SAVED_VIEW (
+    id BIGINT IDENTITY PRIMARY KEY,
+    username NVARCHAR(100) NOT NULL,
+    role_code VARCHAR(30) NOT NULL,
+    view_name NVARCHAR(100) NOT NULL,
+    status_filter VARCHAR(30),
+    risk_level_filter VARCHAR(20),
+    country_filter VARCHAR(2),
+    missing_doc_filter BIT,
+    overdue_sla_filter BIT,
+    created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+
 CREATE TABLE IMPORT_ORDER (
     import_id BIGINT IDENTITY PRIMARY KEY,
     warehouse_id BIGINT NOT NULL,

@@ -11,4 +11,6 @@ public interface ExportComplianceIssueRepository extends JpaRepository<ExportCom
     List<ExportComplianceIssue> findByExportOrderIdOrderByCreatedAtDesc(Long exportOrderId);
 
     List<ExportComplianceIssue> findByStatusOrderBySlaDueAtAsc(String status);
+
+    List<ExportComplianceIssue> findByExportOrderIdInAndStatus(List<Long> exportOrderIds, String status);
 }
