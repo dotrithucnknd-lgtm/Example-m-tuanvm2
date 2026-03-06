@@ -43,7 +43,7 @@
                     <a th:if="${isManager}" th:href="@{/import/create}" class="btn primary">Tạo phiếu nhập</a>
                     <a th:href="@{/import/list}" class="btn">Tra cứu danh sách</a>
                     <a th:if="${isPartner}" th:href="@{/import/list}" class="btn warning">Duyệt phiếu chờ</a>
-                    <a th:if="${isManager}" th:href="@{/import/list}" class="btn success">Hoàn tất nhập kho</a>
+                    <a th:if="${isManager}" th:href="@{/import/list(status='PROCESSING')}" class="btn success">Hoàn tất nhập kho</a>
                     <a th:href="@{/import/search/date(startDate=${today},endDate=${today})}"
                        class="btn ghost">Phiếu hôm nay</a>
                 </div>
