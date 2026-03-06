@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
 import com.cereal_management.dto.OpenMeteoResponse;
@@ -14,8 +15,10 @@ import com.cereal_management.repository.WeatherDataRepository;
 @Service
 public class WeatherService {
     private static final double HUMIDITY_ALERT_THRESHOLD = 70.0;
+    private static final int WEATHER_API_CONNECT_TIMEOUT_MS = 2000;
+    private static final int WEATHER_API_READ_TIMEOUT_MS = 3000;
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate = createRestTemplate();
 
     @Autowired
     private WeatherDataRepository weatherDataRepository;
@@ -45,9 +48,14 @@ public class WeatherService {
                 latitude, longitude
         );
 
-        System.out.println("CALL API: " + url);
-
         return restTemplate.getForObject(url, OpenMeteoResponse.class);
+    }
+
+    private RestTemplate createRestTemplate() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(WEATHER_API_CONNECT_TIMEOUT_MS);
+        factory.setReadTimeout(WEATHER_API_READ_TIMEOUT_MS);
+        return new RestTemplate(factory);
     }
 
     /**
