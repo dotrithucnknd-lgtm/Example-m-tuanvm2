@@ -9,5 +9,6 @@ import com.cereal_management.model.ExportComplianceIssue;
 public interface ExportComplianceIssueRepository extends JpaRepository<ExportComplianceIssue, Long> {
 
     List<ExportComplianceIssue> findByExportOrderIdOrderByCreatedAtDesc(Long exportOrderId);
-}
 
+    List<ExportComplianceIssue> findByStatusOrderBySlaDueAtAsc(String status);
+}

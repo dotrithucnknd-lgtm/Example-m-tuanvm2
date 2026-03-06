@@ -2,12 +2,19 @@ package com.cereal_management.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.cereal_management.dto.ExportComplianceIssueDTO;
+import com.cereal_management.dto.ExportAssigneeWorkloadDTO;
+import com.cereal_management.dto.ExportBlockedQueueItemDTO;
+import com.cereal_management.dto.ExportManagementSummaryDTO;
 import com.cereal_management.dto.ExportWorkflowResponse;
 import com.cereal_management.model.ExportComplianceIssue;
 import com.cereal_management.model.ExportOrder;
@@ -39,6 +46,61 @@ public class ExportManagementServiceImpl implements ExportManagementService {
         this.exportComplianceIssueRepository = exportComplianceIssueRepository;
         this.exportRuleEngineService = exportRuleEngineService;
         this.userRepository = userRepository;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ExportManagementSummaryDTO getManagementSummary() {
+        ExportManagementSummaryDTO summary = new ExportManagementSummaryDTO();
+
+        Map<ExportStatus, Long> rawStatusCounts = exportOrderRepository.findAll().stream()
+                .collect(Collectors.groupingBy(ExportOrder::getStatus, () -> new EnumMap<>(ExportStatus.class), Collectors.counting()));
+        for (ExportStatus status : ExportStatus.values()) {
+            summary.getStatusCounts().put(status.name(), rawStatusCounts.getOrDefault(status, 0L));
+        }
+
+        List<ExportComplianceIssue> openIssues = exportComplianceIssueRepository.findByStatusOrderBySlaDueAtAsc("OPEN");
+        Map<Long, ExportOrder> orderById = exportOrderRepository.findAllById(
+                openIssues.stream().map(ExportComplianceIssue::getExportOrderId).distinct().toList()
+        ).stream().collect(Collectors.toMap(ExportOrder::getId, Function.identity()));
+
+        summary.setBlockedQueue(openIssues.stream()
+                .filter(issue -> {
+                    ExportOrder order = orderById.get(issue.getExportOrderId());
+                    return order != null && order.getStatus() == ExportStatus.BLOCKED;
+                })
+                .map(issue -> {
+                    ExportOrder order = orderById.get(issue.getExportOrderId());
+                    ExportBlockedQueueItemDTO dto = new ExportBlockedQueueItemDTO();
+                    dto.setExportOrderId(issue.getExportOrderId());
+                    dto.setExportCode(order == null ? "N/A" : order.getExportCode());
+                    dto.setReasonCode(issue.getReasonCode());
+                    dto.setAssigneeUserId(issue.getAssigneeUserId());
+                    dto.setAssigneeUsername(userRepository.findById(issue.getAssigneeUserId())
+                            .map(user -> user.getUsername())
+                            .orElse("unknown"));
+                    dto.setSlaDueAt(issue.getSlaDueAt());
+                    return dto;
+                })
+                .toList());
+
+        Map<Long, Long> openIssueByAssignee = openIssues.stream()
+                .collect(Collectors.groupingBy(ExportComplianceIssue::getAssigneeUserId, Collectors.counting()));
+
+        summary.setWorkloadByAssignee(openIssueByAssignee.entrySet().stream()
+                .map(entry -> {
+                    ExportAssigneeWorkloadDTO dto = new ExportAssigneeWorkloadDTO();
+                    dto.setAssigneeUserId(entry.getKey());
+                    dto.setOpenIssueCount(entry.getValue());
+                    dto.setAssigneeUsername(userRepository.findById(entry.getKey())
+                            .map(user -> user.getUsername())
+                            .orElse("unknown"));
+                    return dto;
+                })
+                .sorted((a, b) -> Long.compare(b.getOpenIssueCount(), a.getOpenIssueCount()))
+                .toList());
+
+        return summary;
     }
 
     @Override

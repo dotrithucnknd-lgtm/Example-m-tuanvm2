@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.cereal_management.dto.ExportComplianceIssueDTO;
+import com.cereal_management.dto.ExportManagementSummaryDTO;
 import com.cereal_management.dto.ExportOrderDTO;
 import com.cereal_management.dto.ExportWorkflowRequest;
 import com.cereal_management.dto.ExportWorkflowResponse;
@@ -52,6 +53,12 @@ public class ExportApiController {
                 sortField,
                 sortDirection
         );
+    }
+
+    @GetMapping("/management/summary")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public ExportManagementSummaryDTO getManagementSummary() {
+        return exportManagementService.getManagementSummary();
     }
 
     @PostMapping("/{id}/management/run")
