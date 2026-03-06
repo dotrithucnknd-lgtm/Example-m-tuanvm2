@@ -92,8 +92,8 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     public ExportOrder submitForApproval(Long id, boolean canApproveImmediately) {
         ExportOrder order = findById(id);
 
-        if (order.getStatus() == ExportStatus.COMPLETED) {
-            throw new IllegalStateException("Completed orders are read-only.");
+        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.SHIPPED) {
+            throw new IllegalStateException("Shipped/completed orders are read-only.");
         }
         if (order.getStatus() != ExportStatus.DRAFT) {
             throw new IllegalStateException("Only DRAFT orders can be submitted for approval.");
@@ -113,8 +113,8 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     public ExportOrder approveOrder(Long id) {
         ExportOrder order = findById(id);
 
-        if (order.getStatus() == ExportStatus.COMPLETED) {
-            throw new IllegalStateException("Completed orders are read-only.");
+        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.SHIPPED) {
+            throw new IllegalStateException("Shipped/completed orders are read-only.");
         }
         if (order.getStatus() != ExportStatus.DRAFT) {
             throw new IllegalStateException("Only DRAFT orders can be approved.");
@@ -129,8 +129,8 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     public ExportOrder completeOrder(Long id) {
         ExportOrder order = findById(id);
 
-        if (order.getStatus() == ExportStatus.COMPLETED) {
-            throw new IllegalStateException("Completed orders are read-only.");
+        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.SHIPPED) {
+            throw new IllegalStateException("Shipped/completed orders are read-only.");
         }
         if (order.getStatus() != ExportStatus.APPROVED) {
             throw new IllegalStateException("Only APPROVED orders can be completed.");

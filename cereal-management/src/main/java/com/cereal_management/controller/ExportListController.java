@@ -80,7 +80,10 @@ public class ExportListController {
         model.addAttribute("canApprove", exportOrder.getStatus() == ExportStatus.DRAFT);
         model.addAttribute("canComplete", exportOrder.getStatus() == ExportStatus.APPROVED);
         model.addAttribute("canEdit", exportOrder.getStatus() == ExportStatus.DRAFT);
-        model.addAttribute("isCompleted", exportOrder.getStatus() == ExportStatus.COMPLETED);
+        model.addAttribute(
+                "isCompleted",
+                exportOrder.getStatus() == ExportStatus.COMPLETED || exportOrder.getStatus() == ExportStatus.SHIPPED
+        );
         return "export-detail";
     }
 
