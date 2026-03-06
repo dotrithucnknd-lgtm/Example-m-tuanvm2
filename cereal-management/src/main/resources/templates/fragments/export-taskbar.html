@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<div th:fragment="taskbar(backUrl, title)" xmlns:th="http://www.thymeleaf.org">
+    <div class="exp-taskbar">
+        <a class="exp-back-btn" th:href="${backUrl}">
+            &larr; Back
+        </a>
+
+        <div class="exp-taskbar-center">
+            <strong class="exp-title" th:text="${title}">Export</strong>
+            <nav class="exp-nav">
+                <a th:href="@{/export}">Management</a>
+                <a th:href="@{/exports}">List</a>
+                <a th:href="@{/export/create}">Create</a>
+            </nav>
+        </div>
+    </div>
+</div>
+

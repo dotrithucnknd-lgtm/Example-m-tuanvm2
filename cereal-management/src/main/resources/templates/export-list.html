@@ -4,124 +4,230 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Export List</title>
+    <link rel="stylesheet" th:href="@{/css/export-taskbar.css}">
     <link rel="stylesheet" th:href="@{/css/export-list.css}">
 </head>
 <body class="exl-page">
+<div th:replace="fragments/export-taskbar :: taskbar('/export', 'Export List')"></div>
 <main class="exl-shell">
     <section class="exl-card">
         <header class="exl-header">
             <div>
-                <h1 class="exl-title">Export List</h1>
-                <p class="exl-subtitle">Track and manage export orders</p>
+                <h1 class="exl-title">Export Operations Board</h1>
+                <p class="exl-subtitle">Quan ly don xuat theo rui ro, exception va workflow action</p>
+            </div>
+            <div class="exl-header-actions">
+                <a class="exl-btn exl-btn-secondary" th:href="@{/export}">Back</a>
+                <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
+                   class="exl-btn exl-btn-primary" th:href="@{/export/create}">
+                    Create Export
+                </a>
             </div>
         </header>
 
         <div class="exl-alert exl-alert-ok" th:if="${successMessage}" th:text="${successMessage}"></div>
         <div class="exl-alert exl-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
-        <form id="exportFilterForm" class="exl-toolbar" th:action="@{/exports}" method="get">
-            <div class="exl-group">
-                <input class="exl-input" type="text" name="keyword" placeholder="Search export code or partner" th:value="${keyword}">
-                <select class="exl-select js-submit-on-change" name="status">
+        <form id="exportFilterForm" class="exl-search-bar" th:action="@{/exports}" method="get">
+            <input class="exl-input exl-input-search" type="text" name="keyword" placeholder="Search by export code / partner"
+                   th:value="${keyword}">
+
+            <div class="exl-inline-actions">
+                <button class="exl-btn exl-btn-primary" type="submit">Apply Filters</button>
+                <a class="exl-btn exl-btn-secondary" th:href="@{/exports}">Reset</a>
+                <a class="exl-btn exl-btn-secondary"
+                   th:href="@{/exports/export-file(format='csv',keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},missingDoc=${missingDoc},overdueSla=${overdueSla})}">
+                    CSV
+                </a>
+                <a class="exl-btn exl-btn-secondary"
+                   th:href="@{/exports/export-file(format='xls',keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},missingDoc=${missingDoc},overdueSla=${overdueSla})}">
+                    XLS
+                </a>
+            </div>
+
+            <input type="hidden" name="size" th:value="${size}">
+            <input type="hidden" name="page" value="0">
+            <input type="hidden" name="viewRole" th:value="${viewRole}">
+        </form>
+
+        <section class="exl-filter-grid">
+            <label class="exl-field">
+                <span>Status</span>
+                <select class="exl-select" name="status" form="exportFilterForm">
                     <option value="">All status</option>
                     <option th:each="st : ${statuses}"
                             th:value="${st}"
                             th:text="${st}"
                             th:selected="${status != null and status.name() == st.name()}"></option>
                 </select>
-                <select class="exl-select js-submit-on-change" name="sortField">
-                    <option value="createdDate" th:selected="${sortField == 'createdDate'}">Sort: Created Date</option>
-                    <option value="status" th:selected="${sortField == 'status'}">Sort: Status</option>
-                    <option value="exportCode" th:selected="${sortField == 'exportCode'}">Sort: Export Code</option>
+            </label>
+
+            <label class="exl-field">
+                <span>Risk</span>
+                <select class="exl-select" name="riskLevel" form="exportFilterForm">
+                    <option value="">All</option>
+                    <option value="LOW" th:selected="${riskLevel == 'LOW'}">LOW</option>
+                    <option value="MEDIUM" th:selected="${riskLevel == 'MEDIUM'}">MEDIUM</option>
+                    <option value="HIGH" th:selected="${riskLevel == 'HIGH'}">HIGH</option>
                 </select>
-                <select class="exl-select js-submit-on-change" name="sortDir">
+            </label>
+
+            <label class="exl-field">
+                <span>Country</span>
+                <input class="exl-input" type="text" maxlength="2" name="country" placeholder="US / VN"
+                       th:value="${country}" form="exportFilterForm">
+            </label>
+
+            <label class="exl-field">
+                <span>Sort</span>
+                <select class="exl-select" name="sortField" form="exportFilterForm">
+                    <option value="createdDate" th:selected="${sortField == 'createdDate'}">Created Date</option>
+                    <option value="status" th:selected="${sortField == 'status'}">Status</option>
+                    <option value="exportCode" th:selected="${sortField == 'exportCode'}">Export Code</option>
+                </select>
+            </label>
+
+            <label class="exl-field">
+                <span>Direction</span>
+                <select class="exl-select" name="sortDir" form="exportFilterForm">
                     <option value="desc" th:selected="${sortDir == 'desc'}">Desc</option>
                     <option value="asc" th:selected="${sortDir == 'asc'}">Asc</option>
                 </select>
-                <input type="hidden" name="size" th:value="${size}">
-                <input type="hidden" name="page" value="0">
+            </label>
+
+            <label class="exl-check">
+                <input type="checkbox" name="missingDoc" value="true" th:checked="${missingDoc}" form="exportFilterForm">
+                Missing doc only
+            </label>
+
+            <label class="exl-check">
+                <input type="checkbox" name="overdueSla" value="true" th:checked="${overdueSla}" form="exportFilterForm">
+                Overdue SLA only
+            </label>
+        </section>
+
+        <section class="exl-saved-view">
+            <form class="exl-view-form" method="post" th:action="@{/exports/saved-views}">
+                <input type="hidden" name="keyword" th:value="${keyword}">
+                <input type="hidden" name="status" th:value="${status}">
+                <input type="hidden" name="riskLevel" th:value="${riskLevel}">
+                <input type="hidden" name="country" th:value="${country}">
+                <input type="hidden" name="missingDoc" th:value="${missingDoc}">
+                <input type="hidden" name="overdueSla" th:value="${overdueSla}">
+
+                <label class="exl-field exl-field-inline">
+                    <span>Role View</span>
+                    <select class="exl-select" name="viewRole" required>
+                        <option value="COMPLIANCE" th:selected="${viewRole == 'COMPLIANCE'}">Compliance</option>
+                        <option value="OPS" th:selected="${viewRole == 'OPS'}">Ops</option>
+                        <option value="MANAGER" th:selected="${viewRole == 'MANAGER'}">Manager</option>
+                    </select>
+                </label>
+
+                <label class="exl-field exl-field-inline">
+                    <span>Saved View</span>
+                    <select class="exl-select js-auto-submit" name="savedViewId" form="exportFilterForm">
+                        <option value="">Select saved view</option>
+                        <option th:each="view : ${savedViews}" th:value="${view.id}" th:text="${view.viewName}"></option>
+                    </select>
+                </label>
+
+                <input class="exl-input exl-input-view" type="text" name="viewName" placeholder="Save current filter as..." required>
+                <button class="exl-btn exl-btn-secondary" type="submit">Save View</button>
+            </form>
+        </section>
+
+        <form id="bulkActionForm" th:action="@{/exports/bulk-action}" method="post">
+            <div class="exl-bulk-bar">
+                <div class="exl-bulk-left">
+                    <strong>Bulk Actions</strong>
+                    <span id="selectedCount" class="exl-selected-count">0 selected</span>
+                </div>
+                <div class="exl-bulk-right">
+                    <select class="exl-select" name="action" required>
+                        <option value="">Choose action</option>
+                        <option value="ASSIGN">Assign</option>
+                        <option value="RELEASE">Release blocked</option>
+                        <option value="REGENERATE_DOCS">Regenerate docs</option>
+                    </select>
+
+                    <select class="exl-select" name="assigneeUserId">
+                        <option value="">Assignee</option>
+                        <option th:each="u : ${assignableUsers}" th:value="${u.userId}" th:text="${u.userId + ' - ' + u.username}"></option>
+                    </select>
+
+                    <button class="exl-btn exl-btn-primary" type="submit">Run</button>
+                </div>
             </div>
 
-            <div class="exl-actions">
-                <a class="exl-btn exl-btn-secondary" th:href="@{/export}">Back</a>
-                <button class="exl-btn exl-btn-secondary" type="submit">Apply</button>
-                <a class="exl-btn exl-btn-secondary" th:href="@{/exports}">Reset</a>
-                <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                   class="exl-btn exl-btn-primary" th:href="@{/export/create}">
-                    Create Export
-                </a>
+            <div class="exl-table-wrap">
+                <table class="exl-table">
+                    <thead>
+                    <tr>
+                        <th><input id="checkAllRows" type="checkbox"></th>
+                        <th>Export</th>
+                        <th>Partner</th>
+                        <th>Warehouse</th>
+                        <th>Country</th>
+                        <th>Status</th>
+                        <th>Risk</th>
+                        <th>Exception Reason</th>
+                        <th>Next Action</th>
+                        <th>Qty</th>
+                        <th>Created</th>
+                        <th>By</th>
+                        <th>Detail</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(rows)}">
+                        <td class="exl-empty" colspan="13">No export orders found with current filters.</td>
+                    </tr>
+                    <tr th:each="item : ${rows}">
+                        <td><input class="row-check" type="checkbox" name="selectedIds" th:value="${item.id}"></td>
+                        <td th:text="${item.exportCode}">EX-001</td>
+                        <td th:text="${item.partnerName}">Partner A</td>
+                        <td th:text="${item.warehouseName}">WH-1</td>
+                        <td th:text="${item.destinationCountry}">US</td>
+                        <td>
+                            <span class="exl-badge exl-badge-draft" th:if="${item.status.name() == 'DRAFT'}">DRAFT</span>
+                            <span class="exl-badge exl-badge-approved" th:if="${item.status.name() == 'APPROVED'}">APPROVED</span>
+                            <span class="exl-badge exl-badge-completed" th:if="${item.status.name() == 'COMPLETED'}">COMPLETED</span>
+                            <span class="exl-badge exl-badge-blocked" th:if="${item.status.name() == 'BLOCKED'}">BLOCKED</span>
+                            <span class="exl-badge exl-badge-progress"
+                                  th:if="${item.status.name() == 'SCREENING' or item.status.name() == 'LICENSE_CHECK' or item.status.name() == 'CUSTOMS_FILING'}"
+                                  th:text="${item.status.name()}"></span>
+                            <span class="exl-badge exl-badge-shipped" th:if="${item.status.name() == 'SHIPPED'}">SHIPPED</span>
+                        </td>
+                        <td>
+                            <span class="exl-risk exl-risk-high" th:if="${item.riskLevel == 'HIGH'}">HIGH</span>
+                            <span class="exl-risk exl-risk-medium" th:if="${item.riskLevel == 'MEDIUM'}">MEDIUM</span>
+                            <span class="exl-risk exl-risk-low" th:if="${item.riskLevel == 'LOW'}">LOW</span>
+                        </td>
+                        <td th:text="${item.exceptionReason}" th:classappend="${item.overdueSla ? ' exl-overdue' : ''}">-</td>
+                        <td><span class="exl-next-action" th:text="${item.nextAction}">Monitor</span></td>
+                        <td th:text="${item.totalQuantity}">120</td>
+                        <td th:text="${#temporals.format(item.createdDate, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td th:text="${item.createdBy}">admin</td>
+                        <td>
+                            <a class="exl-btn exl-btn-secondary exl-btn-small" th:href="@{/exports/{id}(id=${item.id})}">View</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
         </form>
-
-        <div class="exl-table-wrap">
-            <table class="exl-table">
-                <thead>
-                <tr>
-                    <th>Export Code</th>
-                    <th>Partner</th>
-                    <th>Warehouse</th>
-                    <th>Total Qty</th>
-                    <th>Status</th>
-                    <th>Created Date</th>
-                    <th>Created By</th>
-                    <th>Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:if="${#lists.isEmpty(exports)}">
-                    <td class="exl-empty" colspan="8">No export orders found.</td>
-                </tr>
-                <tr th:each="item : ${exports}">
-                    <td th:text="${item.exportCode}">EX-001</td>
-                    <td th:text="${item.partnerName}">Partner A</td>
-                    <td th:text="${item.warehouseName}">WH-1</td>
-                    <td th:text="${item.totalQuantity}">120</td>
-                    <td>
-                        <span class="exl-badge exl-badge-draft" th:if="${item.status.name() == 'DRAFT'}">DRAFT</span>
-                        <span class="exl-badge exl-badge-approved" th:if="${item.status.name() == 'APPROVED'}">APPROVED</span>
-                        <span class="exl-badge exl-badge-completed" th:if="${item.status.name() == 'COMPLETED'}">COMPLETED</span>
-                    </td>
-                    <td th:text="${#temporals.format(item.createdDate, 'yyyy-MM-dd HH:mm')}"></td>
-                    <td th:text="${item.createdBy}">admin</td>
-                    <td>
-                        <div class="exl-row-actions">
-                            <a class="exl-btn exl-btn-secondary" th:href="@{/exports/{id}(id=${item.id})}">View Details</a>
-                            <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                               th:if="${item.status.name() == 'DRAFT'}" class="exl-btn exl-btn-secondary" th:href="@{/export/create}">Edit</a>
-                            <button th:if="${item.status.name() != 'DRAFT'}" class="exl-btn exl-btn-disabled" type="button">Edit</button>
-
-                            <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                                  th:action="@{/exports/{id}/submit-approval(id=${item.id})}" method="post">
-                                <button th:if="${item.status.name() == 'DRAFT'}" class="exl-btn exl-btn-primary" type="submit">Submit</button>
-                                <button th:if="${item.status.name() != 'DRAFT'}" class="exl-btn exl-btn-disabled" type="button">Submit</button>
-                            </form>
-                            <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                                  th:action="@{/exports/{id}/complete(id=${item.id})}" method="post">
-                                <button th:if="${item.status.name() == 'APPROVED'}" class="exl-btn exl-btn-success" type="submit">Complete</button>
-                                <button th:if="${item.status.name() != 'APPROVED'}"
-                                        class="exl-btn exl-btn-disabled"
-                                        type="button"
-                                        th:title="${item.status.name() == 'COMPLETED' ? 'Completed orders are read-only' : 'Only APPROVED orders can be completed'}">
-                                    Complete
-                                </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
 
         <div class="exl-pagination" th:if="${exportPage.totalPages > 1}">
             <a class="exl-btn exl-btn-secondary"
                th:if="${exportPage.hasPrevious()}"
-               th:href="@{/exports(page=${exportPage.number - 1},size=${size},keyword=${keyword},status=${status},sortField=${sortField},sortDir=${sortDir})}">
+               th:href="@{/exports(page=${exportPage.number - 1},size=${size},keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},missingDoc=${missingDoc},overdueSla=${overdueSla},sortField=${sortField},sortDir=${sortDir},viewRole=${viewRole})}">
                 Prev
             </a>
             <span class="exl-page-indicator" th:text="${exportPage.number + 1} + ' / ' + ${exportPage.totalPages}"></span>
             <a class="exl-btn exl-btn-secondary"
                th:if="${exportPage.hasNext()}"
-               th:href="@{/exports(page=${exportPage.number + 1},size=${size},keyword=${keyword},status=${status},sortField=${sortField},sortDir=${sortDir})}">
+               th:href="@{/exports(page=${exportPage.number + 1},size=${size},keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},missingDoc=${missingDoc},overdueSla=${overdueSla},sortField=${sortField},sortDir=${sortDir},viewRole=${viewRole})}">
                 Next
             </a>
         </div>
