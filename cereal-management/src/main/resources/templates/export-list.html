@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,10 +14,9 @@
         <header class="exl-header">
             <div>
                 <h1 class="exl-title">Export Operations Board</h1>
-                <p class="exl-subtitle">Quan ly don xuat theo rui ro, exception va workflow action</p>
+                <p class="exl-subtitle">Manage export orders by risk, exceptions, and workflow actions</p>
             </div>
             <div class="exl-header-actions">
-                <a class="exl-btn exl-btn-secondary" th:href="@{/export}">Back</a>
                 <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
                    class="exl-btn exl-btn-primary" th:href="@{/export/create}">
                     Create Export

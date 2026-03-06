@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +13,7 @@
 <main class="efc-main">
     <section class="efc-card">
         <h1 class="efc-title">Export Form Creation</h1>
-        <p class="efc-subtitle">Simple form for Warehouse Staff and Manager</p>
+        <p class="efc-subtitle">Create and submit export orders</p>
 
         <div class="efc-alert efc-alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
         <div class="efc-alert efc-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
@@ -90,7 +90,6 @@
             <div class="efc-actions">
                 <button type="submit" class="efc-btn efc-btn-primary" data-submit-mode="draft">Save Draft</button>
                 <button type="submit" class="efc-btn efc-btn-accent" data-submit-mode="submit">Submit for Approval</button>
-                <a th:href="@{/export}" class="efc-btn efc-btn-secondary">Back to Export Management</a>
             </div>
         </form>
     </section>

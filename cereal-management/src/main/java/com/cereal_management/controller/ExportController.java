@@ -99,7 +99,7 @@ public class ExportController {
             } catch (Exception ignored) {
                 // Do not block business flow when audit logging fails.
             }
-            redirectAttributes.addFlashAttribute("successMessage", "Da luu nhap: " + order.getExportCode());
+            redirectAttributes.addFlashAttribute("successMessage", "Draft saved: " + order.getExportCode());
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -151,7 +151,7 @@ public class ExportController {
             } catch (Exception ignored) {
                 // Do not block business flow when audit logging fails.
             }
-            String msg = "Da gui don cho quan ly duyet: " + order.getExportCode();
+            String msg = "Submitted for approval: " + order.getExportCode();
             redirectAttributes.addFlashAttribute("successMessage", msg);
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
