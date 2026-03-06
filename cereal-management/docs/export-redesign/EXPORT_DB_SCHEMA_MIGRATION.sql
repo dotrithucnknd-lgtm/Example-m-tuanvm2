@@ -1,0 +1,287 @@
+/*
+Export redesign migration for SQL Server.
+Goal: expand current EXPORT_ORDER/EXPORT_ORDER_ITEM model to support compliance workflow,
+exceptions, documents, customs filing, and saved list views.
+*/
+
+/* 1) Extend EXPORT_ORDER core fields */
+IF COL_LENGTH('EXPORT_ORDER', 'export_date') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD export_date DATE NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'destination_country') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD destination_country VARCHAR(2) NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'destination_port') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD destination_port NVARCHAR(100) NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'incoterm') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD incoterm VARCHAR(10) NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'transport_mode') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD transport_mode VARCHAR(20) NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'currency_code') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD currency_code VARCHAR(3) NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'risk_level') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD risk_level VARCHAR(20) NOT NULL CONSTRAINT DF_EXPORT_ORDER_RISK_LEVEL DEFAULT 'LOW';
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'risk_score') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD risk_score DECIMAL(5,2) NOT NULL CONSTRAINT DF_EXPORT_ORDER_RISK_SCORE DEFAULT 0;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'current_exception_count') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD current_exception_count INT NOT NULL CONSTRAINT DF_EXPORT_ORDER_EXCEPTION_COUNT DEFAULT 0;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'assigned_to') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD assigned_to BIGINT NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'submitted_at') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD submitted_at DATETIME2 NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'approved_at') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD approved_at DATETIME2 NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'completed_at') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD completed_at DATETIME2 NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'cancelled_at') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD cancelled_at DATETIME2 NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'updated_at') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD updated_at DATETIME2 NOT NULL CONSTRAINT DF_EXPORT_ORDER_UPDATED_AT DEFAULT SYSDATETIME();
+GO
+
+IF COL_LENGTH('EXPORT_ORDER', 'version') IS NULL
+    ALTER TABLE EXPORT_ORDER ADD version BIGINT NOT NULL CONSTRAINT DF_EXPORT_ORDER_VERSION DEFAULT 0;
+GO
+
+IF OBJECT_ID('FK_EXPORT_ORDER_ASSIGNED_USER', 'F') IS NULL
+    ALTER TABLE EXPORT_ORDER
+        ADD CONSTRAINT FK_EXPORT_ORDER_ASSIGNED_USER FOREIGN KEY (assigned_to) REFERENCES [USER](user_id);
+GO
+
+/* 2) Allow new status values in application enum and DB check */
+IF OBJECT_ID('CK_EXPORT_ORDER_STATUS_V2', 'C') IS NULL
+    ALTER TABLE EXPORT_ORDER
+        ADD CONSTRAINT CK_EXPORT_ORDER_STATUS_V2 CHECK (
+            status IN (
+                'DRAFT',
+                'SCREENING',
+                'BLOCKED',
+                'PENDING_APPROVAL',
+                'APPROVED',
+                'CUSTOMS_FILING',
+                'READY_TO_SHIP',
+                'SHIPPED',
+                'COMPLETED',
+                'CANCELLED'
+            )
+        );
+GO
+
+/* 3) Extend EXPORT_ORDER_ITEM for classification and value */
+IF COL_LENGTH('EXPORT_ORDER_ITEM', 'hs_code') IS NULL
+    ALTER TABLE EXPORT_ORDER_ITEM ADD hs_code VARCHAR(12) NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER_ITEM', 'eccn_code') IS NULL
+    ALTER TABLE EXPORT_ORDER_ITEM ADD eccn_code VARCHAR(20) NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER_ITEM', 'unit_price') IS NULL
+    ALTER TABLE EXPORT_ORDER_ITEM ADD unit_price DECIMAL(18,2) NULL;
+GO
+
+IF COL_LENGTH('EXPORT_ORDER_ITEM', 'line_total') IS NULL
+    ALTER TABLE EXPORT_ORDER_ITEM ADD line_total DECIMAL(18,2) NULL;
+GO
+
+/* 4) Workflow event timeline */
+IF OBJECT_ID('EXPORT_WORKFLOW_EVENT', 'U') IS NULL
+BEGIN
+    CREATE TABLE EXPORT_WORKFLOW_EVENT (
+        event_id BIGINT IDENTITY PRIMARY KEY,
+        export_order_id BIGINT NOT NULL,
+        from_status VARCHAR(20) NULL,
+        to_status VARCHAR(20) NOT NULL,
+        action_code VARCHAR(50) NOT NULL,
+        actor_user_id BIGINT NOT NULL,
+        comment NVARCHAR(500) NULL,
+        created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+        CONSTRAINT FK_EXPORT_WORKFLOW_EVENT_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id),
+        CONSTRAINT FK_EXPORT_WORKFLOW_EVENT_USER FOREIGN KEY (actor_user_id) REFERENCES [USER](user_id)
+    );
+END
+GO
+
+/* 5) Compliance check results */
+IF OBJECT_ID('EXPORT_COMPLIANCE_CHECK', 'U') IS NULL
+BEGIN
+    CREATE TABLE EXPORT_COMPLIANCE_CHECK (
+        check_id BIGINT IDENTITY PRIMARY KEY,
+        export_order_id BIGINT NOT NULL,
+        check_type VARCHAR(30) NOT NULL, -- SANCTIONS / LICENSE / DOCUMENT / CUSTOMS / CREDIT
+        check_status VARCHAR(20) NOT NULL, -- PASS / FAIL / WARN / PENDING
+        severity VARCHAR(20) NOT NULL DEFAULT 'LOW',
+        rule_code VARCHAR(100) NULL,
+        reason_code VARCHAR(100) NULL,
+        reason_message NVARCHAR(1000) NULL,
+        source_system VARCHAR(50) NULL,
+        checked_by BIGINT NULL,
+        checked_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+        raw_payload NVARCHAR(MAX) NULL,
+        CONSTRAINT FK_EXPORT_COMPLIANCE_CHECK_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id),
+        CONSTRAINT FK_EXPORT_COMPLIANCE_CHECK_USER FOREIGN KEY (checked_by) REFERENCES [USER](user_id)
+    );
+END
+GO
+
+/* 6) Screening hit details */
+IF OBJECT_ID('EXPORT_SCREENING_HIT', 'U') IS NULL
+BEGIN
+    CREATE TABLE EXPORT_SCREENING_HIT (
+        hit_id BIGINT IDENTITY PRIMARY KEY,
+        check_id BIGINT NOT NULL,
+        matched_name NVARCHAR(200) NOT NULL,
+        list_name NVARCHAR(100) NOT NULL,
+        match_score DECIMAL(5,2) NULL,
+        hit_status VARCHAR(20) NOT NULL DEFAULT 'OPEN', -- OPEN / FALSE_POSITIVE / CONFIRMED / RESOLVED
+        analyst_comment NVARCHAR(1000) NULL,
+        reviewed_by BIGINT NULL,
+        reviewed_at DATETIME2 NULL,
+        CONSTRAINT FK_EXPORT_SCREENING_HIT_CHECK FOREIGN KEY (check_id) REFERENCES EXPORT_COMPLIANCE_CHECK(check_id),
+        CONSTRAINT FK_EXPORT_SCREENING_HIT_USER FOREIGN KEY (reviewed_by) REFERENCES [USER](user_id)
+    );
+END
+GO
+
+/* 7) Exception queue */
+IF OBJECT_ID('EXPORT_EXCEPTION', 'U') IS NULL
+BEGIN
+    CREATE TABLE EXPORT_EXCEPTION (
+        exception_id BIGINT IDENTITY PRIMARY KEY,
+        export_order_id BIGINT NOT NULL,
+        exception_code VARCHAR(100) NOT NULL,
+        severity VARCHAR(20) NOT NULL,
+        exception_status VARCHAR(20) NOT NULL DEFAULT 'OPEN', -- OPEN / IN_PROGRESS / RESOLVED / CLOSED
+        owner_user_id BIGINT NULL,
+        due_at DATETIME2 NULL,
+        resolved_at DATETIME2 NULL,
+        resolution_note NVARCHAR(1000) NULL,
+        created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+        created_by BIGINT NULL,
+        CONSTRAINT FK_EXPORT_EXCEPTION_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id),
+        CONSTRAINT FK_EXPORT_EXCEPTION_OWNER FOREIGN KEY (owner_user_id) REFERENCES [USER](user_id),
+        CONSTRAINT FK_EXPORT_EXCEPTION_CREATOR FOREIGN KEY (created_by) REFERENCES [USER](user_id)
+    );
+END
+GO
+
+/* 8) Document repository */
+IF OBJECT_ID('EXPORT_DOCUMENT', 'U') IS NULL
+BEGIN
+    CREATE TABLE EXPORT_DOCUMENT (
+        document_id BIGINT IDENTITY PRIMARY KEY,
+        export_order_id BIGINT NOT NULL,
+        doc_type VARCHAR(50) NOT NULL, -- COMMERCIAL_INVOICE / PACKING_LIST / COO / SLI / EEI / OTHER
+        file_name NVARCHAR(255) NOT NULL,
+        file_storage_key NVARCHAR(500) NOT NULL,
+        mime_type VARCHAR(100) NULL,
+        file_size BIGINT NULL,
+        version_no INT NOT NULL DEFAULT 1,
+        is_required BIT NOT NULL DEFAULT 0,
+        doc_status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE', -- ACTIVE / REPLACED / DELETED
+        checksum_sha256 VARCHAR(64) NULL,
+        uploaded_by BIGINT NOT NULL,
+        uploaded_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+        CONSTRAINT FK_EXPORT_DOCUMENT_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id),
+        CONSTRAINT FK_EXPORT_DOCUMENT_USER FOREIGN KEY (uploaded_by) REFERENCES [USER](user_id)
+    );
+END
+GO
+
+/* 9) Customs filing state */
+IF OBJECT_ID('EXPORT_CUSTOMS_FILING', 'U') IS NULL
+BEGIN
+    CREATE TABLE EXPORT_CUSTOMS_FILING (
+        filing_id BIGINT IDENTITY PRIMARY KEY,
+        export_order_id BIGINT NOT NULL,
+        filing_reference VARCHAR(100) NULL, -- ITN/MRN/... from external system
+        filing_status VARCHAR(20) NOT NULL DEFAULT 'PENDING', -- PENDING / SUBMITTED / ACCEPTED / REJECTED / CANCELLED
+        submitted_at DATETIME2 NULL,
+        accepted_at DATETIME2 NULL,
+        rejected_at DATETIME2 NULL,
+        rejection_reason NVARCHAR(1000) NULL,
+        external_payload NVARCHAR(MAX) NULL,
+        created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+        created_by BIGINT NULL,
+        CONSTRAINT FK_EXPORT_CUSTOMS_FILING_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id),
+        CONSTRAINT FK_EXPORT_CUSTOMS_FILING_USER FOREIGN KEY (created_by) REFERENCES [USER](user_id)
+    );
+END
+GO
+
+/* 10) Saved list views for users */
+IF OBJECT_ID('EXPORT_SAVED_VIEW', 'U') IS NULL
+BEGIN
+    CREATE TABLE EXPORT_SAVED_VIEW (
+        saved_view_id BIGINT IDENTITY PRIMARY KEY,
+        user_id BIGINT NOT NULL,
+        view_name NVARCHAR(100) NOT NULL,
+        is_default BIT NOT NULL DEFAULT 0,
+        filter_json NVARCHAR(MAX) NOT NULL,
+        sort_field VARCHAR(50) NOT NULL DEFAULT 'created_date',
+        sort_direction VARCHAR(4) NOT NULL DEFAULT 'desc',
+        created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+        updated_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+        CONSTRAINT FK_EXPORT_SAVED_VIEW_USER FOREIGN KEY (user_id) REFERENCES [USER](user_id)
+    );
+END
+GO
+
+/* 11) Indexes for list/detail performance */
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_EXPORT_ORDER_STATUS_CREATED_DATE' AND object_id = OBJECT_ID('EXPORT_ORDER'))
+    CREATE INDEX IX_EXPORT_ORDER_STATUS_CREATED_DATE ON EXPORT_ORDER(status, created_date DESC);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_EXPORT_ORDER_ASSIGNED_TO_STATUS' AND object_id = OBJECT_ID('EXPORT_ORDER'))
+    CREATE INDEX IX_EXPORT_ORDER_ASSIGNED_TO_STATUS ON EXPORT_ORDER(assigned_to, status);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_EXPORT_EXCEPTION_ORDER_STATUS_DUE' AND object_id = OBJECT_ID('EXPORT_EXCEPTION'))
+    CREATE INDEX IX_EXPORT_EXCEPTION_ORDER_STATUS_DUE ON EXPORT_EXCEPTION(export_order_id, exception_status, due_at);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_EXPORT_COMPLIANCE_CHECK_ORDER_TYPE' AND object_id = OBJECT_ID('EXPORT_COMPLIANCE_CHECK'))
+    CREATE INDEX IX_EXPORT_COMPLIANCE_CHECK_ORDER_TYPE ON EXPORT_COMPLIANCE_CHECK(export_order_id, check_type, checked_at DESC);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_EXPORT_DOCUMENT_ORDER_TYPE_VERSION' AND object_id = OBJECT_ID('EXPORT_DOCUMENT'))
+    CREATE INDEX IX_EXPORT_DOCUMENT_ORDER_TYPE_VERSION ON EXPORT_DOCUMENT(export_order_id, doc_type, version_no DESC);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_EXPORT_WORKFLOW_EVENT_ORDER_CREATED' AND object_id = OBJECT_ID('EXPORT_WORKFLOW_EVENT'))
+    CREATE INDEX IX_EXPORT_WORKFLOW_EVENT_ORDER_CREATED ON EXPORT_WORKFLOW_EVENT(export_order_id, created_at DESC);
+GO
+
+/*
+Rollout note:
+1) Deploy schema first.
+2) Update Java enum ExportStatus and state transition logic.
+3) Backfill default data for historical rows where needed.
+*/
+
