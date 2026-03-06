@@ -1,68 +1,207 @@
 body {
-    font-family: Arial, sans-serif;
-    background: #f5f6fa;
     margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    color: #1f2937;
 }
 
 .main-content {
-    padding: 60px 0;
+    padding: 24px 16px 40px;
+}
+
+.dashboard-layout {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
 }
 
 .import-management-container {
-    width: 1100px;
-    margin: auto;
-    text-align: center;
+    flex: 1;
+    max-width: 1200px;
+}
+
+.page-header {
+    margin-bottom: 16px;
 }
 
 .title {
+    margin: 0 0 8px;
     font-size: 28px;
-    color: #2f3640;
+    font-weight: 700;
 }
 
 .subtitle {
-    margin-bottom: 40px;
-    color: #555;
+    margin: 0;
+    color: #4b5563;
 }
 
-.card-wrapper {
-    display: flex;
-    justify-content: center;
-    gap: 50px;
+.kpi-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(4, minmax(160px, 1fr));
+    margin: 16px 0 20px;
 }
 
-.card {
-    background: #fff;
-    width: 300px;
-    padding: 30px;
+.kpi-card {
+    background: #ffffff;
     border-radius: 10px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    transition: 0.3s;
+    padding: 14px 16px;
+    border-left: 5px solid #9ca3af;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
 }
 
-.card:hover {
-    transform: translateY(-5px);
+.kpi-card.warning { border-left-color: #f59e0b; }
+.kpi-card.processing { border-left-color: #2563eb; }
+.kpi-card.success { border-left-color: #059669; }
+.kpi-card.neutral { border-left-color: #6b7280; }
+
+.kpi-label {
+    margin: 0 0 6px;
+    color: #4b5563;
+    font-size: 13px;
 }
 
-.card-icon {
-    font-size: 40px;
-    margin-bottom: 15px;
+.kpi-value {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.action-panel,
+.queue-column {
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+}
+
+.action-panel {
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+.action-panel h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+
+.action-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 .btn {
     display: inline-block;
-    margin-top: 15px;
-    padding: 10px 25px;
-    background: #f39c12;
-    color: white;
+    padding: 10px 14px;
+    border-radius: 8px;
     text-decoration: none;
-    border-radius: 5px;
+    background: #334155;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
 }
 
-.btn:hover {
-    background: #e67e22;
+.btn.primary { background: #1d4ed8; }
+.btn.warning { background: #b45309; }
+.btn.success { background: #047857; }
+.btn.ghost {
+    background: #e5e7eb;
+    color: #111827;
 }
 
-html, body {
-    height: 100%;
+.queue-panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
 }
 
+.queue-column {
+    padding: 12px;
+}
+
+.queue-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+}
+
+.queue-header h3 {
+    margin: 0;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+}
+
+.queue-header span {
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.queue-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.queue-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.queue-list li a {
+    color: #1d4ed8;
+    text-decoration: none;
+}
+
+.queue-list li p {
+    margin: 3px 0 0;
+    color: #4b5563;
+    font-size: 13px;
+}
+
+.queue-list li small {
+    color: #6b7280;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.queue-list .empty {
+    justify-content: center;
+    color: #6b7280;
+    border-style: dashed;
+}
+
+.footer-link {
+    margin-top: 16px;
+}
+
+@media (max-width: 1024px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .queue-panel {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        padding: 16px 10px 30px;
+    }
+    .title {
+        font-size: 23px;
+    }
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}

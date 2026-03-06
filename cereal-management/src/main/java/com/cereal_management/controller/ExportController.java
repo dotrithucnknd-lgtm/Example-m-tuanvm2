@@ -17,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.cereal_management.model.ExportOrder;
 import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ExportFormService;
+import com.cereal_management.service.TransactionAnomalyService;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -29,10 +30,16 @@ public class ExportController {
 
     private final ExportFormService exportFormService;
     private final AuditLogService auditLogService;
+    private final TransactionAnomalyService transactionAnomalyService;
 
-    public ExportController(ExportFormService exportFormService, AuditLogService auditLogService) {
+    public ExportController(
+            ExportFormService exportFormService,
+            AuditLogService auditLogService,
+            TransactionAnomalyService transactionAnomalyService
+    ) {
         this.exportFormService = exportFormService;
         this.auditLogService = auditLogService;
+        this.transactionAnomalyService = transactionAnomalyService;
     }
 
     /**
@@ -80,13 +87,20 @@ public class ExportController {
                     authentication.getName()
             );
             try {
+                int totalQuantity = quantities.stream()
+                        .filter(q -> q != null && q > 0)
+                        .mapToInt(Integer::intValue)
+                        .sum();
+                String warning = transactionAnomalyService.buildExportWarning(totalQuantity);
                 String newValue = String.format(
-                        "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d",
+                        "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d; totalQuantity=%d%s",
                         order.getExportCode(),
                         order.getStatus(),
                         partnerId,
                         warehouseId,
-                        productIds.size()
+                        productIds.size(),
+                        totalQuantity,
+                        warning == null ? "" : "; warning=" + warning
                 );
                 auditLogService.createForCurrentUser(
                         "CREATE",
@@ -132,13 +146,20 @@ public class ExportController {
                     authentication.getName()
             );
             try {
+                int totalQuantity = quantities.stream()
+                        .filter(q -> q != null && q > 0)
+                        .mapToInt(Integer::intValue)
+                        .sum();
+                String warning = transactionAnomalyService.buildExportWarning(totalQuantity);
                 String newValue = String.format(
-                        "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d",
+                        "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d; totalQuantity=%d%s",
                         order.getExportCode(),
                         order.getStatus(),
                         partnerId,
                         warehouseId,
-                        productIds.size()
+                        productIds.size(),
+                        totalQuantity,
+                        warning == null ? "" : "; warning=" + warning
                 );
                 auditLogService.createForCurrentUser(
                         "SUBMIT_APPROVAL",

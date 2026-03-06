@@ -1,0 +1,135 @@
+﻿.dashboard-page {
+    padding: 24px 20px 40px;
+    display: grid;
+    gap: 22px;
+}
+
+.dashboard-head {
+    background: linear-gradient(120deg, #12395c, #1f5f8e);
+    border-radius: 14px;
+    color: #ffffff;
+    padding: 22px;
+}
+
+.dashboard-head h1 {
+    margin-bottom: 6px;
+    font-size: 1.8rem;
+}
+
+.dashboard-menu,
+.weather-panel,
+.analytics-panel,
+.staff-note {
+    background: #ffffff;
+    border: 1px solid #e4e8ef;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+}
+
+.dashboard-menu h2,
+.weather-panel h2,
+.analytics-panel h2 {
+    margin-bottom: 14px;
+    font-size: 1.2rem;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+}
+
+.menu-item {
+    border: 1px solid #dbe5f2;
+    border-radius: 10px;
+    padding: 12px;
+    display: grid;
+    gap: 4px;
+    color: #12395c;
+    background: #f7faff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.menu-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(17, 57, 92, 0.14);
+}
+
+.menu-item strong {
+    font-size: 1rem;
+}
+
+.menu-item span {
+    font-size: 0.9rem;
+    color: #4d6278;
+}
+
+.weather-grid,
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.info-box,
+.stat-card {
+    background: #f9fbff;
+    border: 1px solid #dce6f3;
+    border-radius: 10px;
+    padding: 12px;
+    display: grid;
+    gap: 4px;
+}
+
+.info-box span,
+.stat-card span {
+    color: #4d6278;
+    font-size: 0.9rem;
+}
+
+.info-box strong,
+.stat-card strong {
+    color: #12395c;
+    font-size: 1.3rem;
+}
+
+.rain-alert {
+    margin-top: 12px;
+    background: #fff4df;
+    border: 1px solid #ffd48a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #8a5800;
+}
+
+.storage-tip {
+    margin-top: 10px;
+    background: #edf8ee;
+    border: 1px solid #bfe2c4;
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #1f5d2b;
+}
+
+.weather-missing {
+    color: #8c3a3a;
+    background: #fff0f0;
+    border: 1px solid #efc2c2;
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.staff-note p {
+    color: #4d6278;
+}
+
+@media (max-width: 768px) {
+    .dashboard-page {
+        padding: 18px 14px 30px;
+    }
+
+    .dashboard-head h1 {
+        font-size: 1.5rem;
+    }
+}

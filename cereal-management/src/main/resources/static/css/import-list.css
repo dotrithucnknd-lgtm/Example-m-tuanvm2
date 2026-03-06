@@ -1,80 +1,195 @@
-/* =====================================================
-   IMPORT LIST PAGE – ONLY
-===================================================== */
-
 .import-list-page {
-    background-color: #f5f5f5;
+    background: #f5f7fb;
     min-height: calc(100vh - 160px);
-    padding: 2.5rem 0;
+    padding: 2rem 0;
 }
 
-/* ================= PAGE TITLE ================= */
-.import-list-page .page-title {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: var(--primary-color);
-    margin-bottom: 1.5rem;
+.page-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1rem;
 }
 
-/* ================= TABLE – TINH CHỈNH NHẸ ================= */
+.page-title {
+    margin: 0;
+    font-size: 1.7rem;
+    color: #1f2937;
+}
 
-.import-list-page .table {
+.alert {
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.alert-success {
+    background: #ecfdf3;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.alert-error {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+.filters {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.filter-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.filter-grid select,
+.filter-grid input {
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 14px;
+}
+
+.filter-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+}
+
+.btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.btn-secondary {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+.table {
     width: 100%;
     border-collapse: collapse;
-    background-color: #ffffff;
-    font-size: 0.95rem;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
 }
 
-/* Header */
-.import-list-page .table thead {
-    background-color: var(--primary-color);
+.table thead {
+    background: #1f2937;
 }
 
-.import-list-page .table th {
-    padding: 0.75rem 0.9rem;
-    text-align: left;
-    font-weight: 600;
+.table th {
     color: #ffffff;
-    border-bottom: none;
-    white-space: nowrap;
-}
-
-/* Body */
-.import-list-page .table td {
-    padding: 0.7rem 0.9rem;
-    border-bottom: 1px solid var(--border-color);
-    color: var(--dark-text);
-    vertical-align: middle;
-}
-
-/* Hover row */
-.import-list-page .table tbody tr:hover {
-    background-color: #f5f7fa;
-}
-
-/* Action link */
-.import-list-page .table a {
-    color: var(--secondary-color);
     font-weight: 600;
-    font-size: 0.85rem;
+    text-align: left;
+    padding: 10px;
+    font-size: 14px;
 }
 
-/* Empty state */
-.import-list-page .table td[colspan] {
-    text-align: center;
-    padding: 1.5rem;
-    color: var(--light-text);
-    font-style: italic;
+.table td {
+    padding: 10px;
+    border-top: 1px solid #e5e7eb;
+    vertical-align: middle;
+    font-size: 14px;
 }
 
-/* Responsive – mobile gọn hơn */
+.actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.action-link {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.btn-link-danger {
+    border: none;
+    background: transparent;
+    color: #b91c1c;
+    cursor: pointer;
+    font-weight: 600;
+    padding: 0;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-created {
+    background: #fff7ed;
+    color: #9a3412;
+}
+
+.status-processing {
+    background: #eff6ff;
+    color: #1e40af;
+}
+
+.status-completed {
+    background: #ecfdf3;
+    color: #166534;
+}
+
+@media (max-width: 992px) {
+    .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 768px) {
-    .import-list-page .table {
-        font-size: 0.85rem;
+    .page-top {
+        flex-direction: column;
+        align-items: flex-start;
     }
 
-    .import-list-page .table th,
-    .import-list-page .table td {
-        padding: 0.55rem;
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .table {
+        font-size: 13px;
+    }
+
+    .table th,
+    .table td {
+        padding: 8px;
+    }
+
+    .actions {
+        flex-wrap: wrap;
+        gap: 6px;
     }
 }
