@@ -25,6 +25,12 @@ public class ExportOrderItem {
     @Column(name = "quantity", nullable = false)
     private Integer quantity;
 
+    @Column(name = "hs_code", length = 12)
+    private String hsCode;
+
+    @Column(name = "eccn_code", length = 20)
+    private String eccnCode;
+
     public Long getId() {
         return id;
     }
@@ -55,5 +61,21 @@ public class ExportOrderItem {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
+    }
+
+    public String getHsCode() {
+        return hsCode;
+    }
+
+    public void setHsCode(String hsCode) {
+        this.hsCode = hsCode;
+    }
+
+    public String getEccnCode() {
+        return eccnCode;
+    }
+
+    public void setEccnCode(String eccnCode) {
+        this.eccnCode = eccnCode;
     }
 }

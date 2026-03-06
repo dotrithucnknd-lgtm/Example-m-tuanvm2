@@ -29,6 +29,18 @@ public class ExportOrder {
     @Column(name = "warehouse_name", length = 100)
     private String warehouseName;
 
+    @Column(name = "destination_country", length = 2)
+    private String destinationCountry;
+
+    @Column(name = "transport_mode", length = 20)
+    private String transportMode;
+
+    @Column(name = "incoterm", length = 10)
+    private String incoterm;
+
+    @Column(name = "assigned_to")
+    private Long assignedTo;
+
     @Column(name = "total_quantity")
     private Integer totalQuantity;
 
@@ -83,6 +95,38 @@ public class ExportOrder {
 
     public void setTotalQuantity(Integer totalQuantity) {
         this.totalQuantity = totalQuantity;
+    }
+
+    public String getDestinationCountry() {
+        return destinationCountry;
+    }
+
+    public void setDestinationCountry(String destinationCountry) {
+        this.destinationCountry = destinationCountry;
+    }
+
+    public String getTransportMode() {
+        return transportMode;
+    }
+
+    public void setTransportMode(String transportMode) {
+        this.transportMode = transportMode;
+    }
+
+    public String getIncoterm() {
+        return incoterm;
+    }
+
+    public void setIncoterm(String incoterm) {
+        this.incoterm = incoterm;
+    }
+
+    public Long getAssignedTo() {
+        return assignedTo;
+    }
+
+    public void setAssignedTo(Long assignedTo) {
+        this.assignedTo = assignedTo;
     }
 
     public ExportStatus getStatus() {
