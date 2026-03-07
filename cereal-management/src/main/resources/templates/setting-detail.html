@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setting Detail</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/setting-detail.css}">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+
+<main class="setting-detail-page">
+    <div class="container">
+        <div class="breadcrumb"><a th:href="@{/settings}">Settings</a> / <span th:text="${isCreate} ? 'Create Setting' : 'Edit Setting'"></span></div>
+        <h1 class="page-title" th:text="${isCreate} ? 'Create Setting' : 'Setting Detail'"></h1>
+
+        <div class="card">
+            <form th:action="${isCreate} ? @{/settings/create} : @{/settings/{id}(id=${setting.id})}" method="post" class="setting-form">
+                <label>
+                    Group
+                    <select name="groupName" required>
+                        <option value="Inventory" th:selected="${setting.groupName == 'Inventory'}">Inventory</option>
+                        <option value="Weather" th:selected="${setting.groupName == 'Weather'}">Weather</option>
+                        <option value="Notification" th:selected="${setting.groupName == 'Notification'}">Notification</option>
+                    </select>
+                </label>
+
+                <label>
+                    Key
+                    <input type="text" name="keyName" required placeholder="inventory.low.threshold" th:value="${setting.keyName}">
+                </label>
+
+                <label>
+                    Value
+                    <input type="text" name="value" required placeholder="200" th:value="${setting.value}">
+                </label>
+
+                <label>
+                    Data type
+                    <select name="dataType" required>
+                        <option value="TEXT" th:selected="${setting.dataType == 'TEXT'}">TEXT</option>
+                        <option value="NUMBER" th:selected="${setting.dataType == 'NUMBER'}">NUMBER</option>
+                        <option value="BOOLEAN" th:selected="${setting.dataType == 'BOOLEAN'}">BOOLEAN</option>
+                    </select>
+                </label>
+
+                <label>
+                    Description
+                    <textarea name="description" rows="4" placeholder="Optional note" th:text="${setting.description}"></textarea>
+                </label>
+
+                <fieldset>
+                    <legend>Status</legend>
+                    <label class="inline"><input type="radio" name="status" value="ACTIVE" th:checked="${setting.status == 'ACTIVE'}"> Active</label>
+                    <label class="inline"><input type="radio" name="status" value="INACTIVE" th:checked="${setting.status == 'INACTIVE'}"> Inactive</label>
+                </fieldset>
+
+                <div class="form-actions">
+                    <a th:href="@{/settings}" class="btn-secondary">Cancel</a>
+                    <button type="submit" class="btn-primary" th:text="${isCreate} ? 'Create Setting' : 'Save Changes'"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>
