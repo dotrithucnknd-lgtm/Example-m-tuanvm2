@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Detail</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/user-detail.css}">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+
+<main class="user-detail-page">
+    <div class="container">
+        <div class="breadcrumb"><a th:href="@{/users}">Users</a> / <span th:text="${isCreate} ? 'Create User' : 'Edit User'"></span></div>
+        <h1 class="page-title" th:text="${isCreate} ? 'Create User' : 'User Detail'"></h1>
+
+        <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <div class="card">
+            <form th:action="${isCreate} ? @{/users/create} : @{/users/{id}(id=${userForm.id})}" method="post" class="user-form">
+                <label>
+                    Username
+                    <input type="text" name="username" required th:value="${userForm.username}" placeholder="username">
+                </label>
+
+                <label>
+                    Email
+                    <input type="email" name="email" required th:value="${userForm.email}" placeholder="user@gmail.com">
+                </label>
+
+                <label>
+                    Full name
+                    <input type="text" name="fullName" th:value="${userForm.fullName}" placeholder="Optional">
+                </label>
+
+                <label>
+                    Role
+                    <select name="role" required>
+                        <option value="ADMIN" th:selected="${userForm.role == 'ADMIN'}">ADMIN</option>
+                        <option value="WAREHOUSE_MANAGER" th:selected="${userForm.role == 'WAREHOUSE_MANAGER'}">WAREHOUSE_MANAGER</option>
+                        <option value="WAREHOUSE_STAFF" th:selected="${userForm.role == 'WAREHOUSE_STAFF'}">WAREHOUSE_STAFF</option>
+                        <option value="PARTNER" th:selected="${userForm.role == 'PARTNER'}">PARTNER</option>
+                    </select>
+                </label>
+
+                <fieldset>
+                    <legend>Status</legend>
+                    <label class="inline"><input type="radio" name="status" value="ACTIVE" th:checked="${userForm.status == 'ACTIVE'}"> Active</label>
+                    <label class="inline"><input type="radio" name="status" value="INACTIVE" th:checked="${userForm.status == 'INACTIVE'}"> Inactive</label>
+                </fieldset>
+
+                <label th:if="${isCreate}">
+                    Password
+                    <input type="password" name="password" required minlength="8" placeholder="Minimum 8 characters">
+                </label>
+
+                <div class="form-actions">
+                    <a th:href="@{/users}" class="btn-secondary">Cancel</a>
+                    <button type="submit" class="btn-primary" th:text="${isCreate} ? 'Create User' : 'Save Changes'"></button>
+                </div>
+            </form>
+
+            <section class="password-panel" th:if="${!isCreate}">
+                <h2>Reset Password</h2>
+                <p>Use this action when the user forgets their password.</p>
+                <button type="button" id="openPasswordModal" class="btn-warning">Reset Password</button>
+            </section>
+        </div>
+    </div>
+</main>
+
+<div id="passwordModal" class="modal" th:if="${!isCreate}">
+    <div class="modal-dialog">
+        <h3>Reset Password</h3>
+        <form th:action="@{/users/{id}/password(id=${userForm.id})}" method="post" id="passwordForm">
+            <label>
+                New password
+                <input type="password" id="newPassword" name="newPassword" required minlength="8">
+            </label>
+            <label>
+                Confirm password
+                <input type="password" id="confirmPassword" name="confirmPassword" required minlength="8">
+            </label>
+            <p id="passwordError" class="error-text"></p>
+            <div class="modal-actions">
+                <button type="button" id="closePasswordModal" class="btn-secondary">Close</button>
+                <button type="submit" class="btn-primary">Confirm Reset</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+<script th:if="${!isCreate}" th:src="@{/js/user-detail.js}"></script>
+</body>
+</html>
