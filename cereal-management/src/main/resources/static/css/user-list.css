@@ -1,0 +1,122 @@
+.user-list-page {
+    padding: 28px 0 40px;
+    background: #f5f7fb;
+    min-height: 70vh;
+}
+
+.breadcrumb {
+    font-size: 14px;
+    color: #5f6b7a;
+    margin-bottom: 8px;
+}
+
+.page-title {
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+.alert {
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.alert.success {
+    background: #e8f8ee;
+    color: #1f7a3f;
+    border: 1px solid #bfe8cb;
+}
+
+.users-toolbar {
+    display: grid;
+    grid-template-columns: 1fr 200px 180px auto;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.toolbar-input,
+.toolbar-select {
+    width: 100%;
+    border: 1px solid #d6dce5;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+.btn-add,
+.btn-edit {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.btn-add {
+    background: #ff6600;
+    align-self: center;
+}
+
+.btn-edit {
+    background: #2f80ed;
+}
+
+.users-table-wrapper {
+    border: 1px solid #dfe5ee;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.users-table thead {
+    background: #eef2f8;
+}
+
+.users-table th,
+.users-table td {
+    padding: 12px;
+    border-bottom: 1px solid #edf1f6;
+    text-align: left;
+    font-size: 14px;
+}
+
+.status-pill {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-pill.is-active {
+    background: #dff5e8;
+    color: #207245;
+}
+
+.status-pill.is-inactive {
+    background: #fbe4e4;
+    color: #9c2f2f;
+}
+
+.text-center {
+    text-align: center;
+}
+
+@media (max-width: 1000px) {
+    .users-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-add {
+        text-align: center;
+    }
+}
