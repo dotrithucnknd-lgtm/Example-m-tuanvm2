@@ -1,17 +1,25 @@
 document.addEventListener("DOMContentLoaded", function () {
-
     const searchInput = document.getElementById("searchInput");
-    const rows = document.querySelectorAll("#settingsTable tr");
+    const groupFilter = document.getElementById("groupFilter");
+    const rows = document.querySelectorAll("#settingsTable tbody tr[data-group]");
 
-    if (!searchInput) return;
+    if (!searchInput || !groupFilter || rows.length === 0) {
+        return;
+    }
 
-    searchInput.addEventListener("keyup", function () {
-        const keyword = this.value.toLowerCase();
+    const applyFilters = () => {
+        const keyword = searchInput.value.trim().toLowerCase();
+        const group = groupFilter.value;
 
-        rows.forEach(row => {
-            const text = row.innerText.toLowerCase();
-            row.style.display = text.includes(keyword) ? "" : "none";
+        rows.forEach((row) => {
+            const rowText = row.innerText.toLowerCase();
+            const rowGroup = row.getAttribute("data-group");
+            const matchKeyword = rowText.includes(keyword);
+            const matchGroup = !group || rowGroup === group;
+            row.style.display = matchKeyword && matchGroup ? "" : "none";
         });
-    });
+    };
 
+    searchInput.addEventListener("input", applyFilters);
+    groupFilter.addEventListener("change", applyFilters);
 });
