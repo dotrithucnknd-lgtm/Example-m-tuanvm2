@@ -76,6 +76,12 @@
     background: #fff8f2;
 }
 
+.exp-nav a.is-active {
+    color: #ffffff;
+    border-color: #0f5499;
+    background: #1a5ca3;
+}
+
 @media (max-width: 760px) {
     .xmg-page,
     .exl-page,

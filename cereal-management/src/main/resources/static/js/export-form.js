@@ -62,7 +62,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         var rows = rowsContainer.querySelectorAll(".efc-row");
         if (rows.length <= 1) {
-            alert("Export order must contain at least one product row.");
+            alert("Đơn xuất phải có ít nhất một dòng sản phẩm.");
             return;
         }
         var row = target.closest(".efc-row");
@@ -144,7 +144,7 @@ document.addEventListener("DOMContentLoaded", function () {
             for (var i = 0; i < requiredIds.length; i++) {
                 var field = document.getElementById(requiredIds[i]);
                 if (!field || !field.value) {
-                    alert("Please complete all required fields in Basic step.");
+                    alert("Vui lòng nhập đầy đủ các trường bắt buộc ở bước Thông tin chung.");
                     return false;
                 }
             }
@@ -158,7 +158,7 @@ document.addEventListener("DOMContentLoaded", function () {
             for (var j = 0; j < requiredDocs.length; j++) {
                 var checkbox = docGrid.querySelector('input[data-doc="' + requiredDocs[j] + '"]');
                 if (!checkbox || !checkbox.checked) {
-                    alert("Please complete required document: " + requiredDocs[j].replaceAll("_", " "));
+                    alert("Vui lòng hoàn thiện chứng từ bắt buộc: " + toDocLabel(requiredDocs[j]));
                     return false;
                 }
             }
@@ -211,8 +211,8 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         var hint = document.getElementById("requiredDocsHint");
         if (hint) {
-            hint.textContent = "Required: " + required.map(function (doc) {
-                return doc.replaceAll("_", " ");
+            hint.textContent = "Chứng từ bắt buộc: " + required.map(function (doc) {
+                return toDocLabel(doc);
             }).join(", ");
         }
     }
@@ -244,19 +244,19 @@ document.addEventListener("DOMContentLoaded", function () {
             .map(function (checkbox) { return checkbox.getAttribute("data-doc"); });
 
         reviewSummary.innerHTML =
-            "<p><strong>Partner:</strong> " + safe(partnerSelect.value) + "</p>" +
-            "<p><strong>Warehouse:</strong> " + safe(warehouseSelect.value) + "</p>" +
-            "<p><strong>Destination:</strong> " + safe(destinationCountrySelect.value) + "</p>" +
-            "<p><strong>Transport:</strong> " + safe(transportModeSelect.value) + "</p>" +
-            "<p><strong>Cargo Type:</strong> " + safe(cargoTypeSelect.value) + "</p>" +
-            "<p><strong>Rows:</strong> " + rowCount + " | <strong>Total Quantity:</strong> " + totalQty + "</p>" +
-            "<p><strong>Checked Documents:</strong> " + (checkedDocs.length ? checkedDocs.join(", ") : "None") + "</p>";
+            "<p><strong>Đối tác:</strong> " + safe(partnerSelect.value) + "</p>" +
+            "<p><strong>Kho xuất:</strong> " + safe(warehouseSelect.value) + "</p>" +
+            "<p><strong>Quốc gia đích:</strong> " + safe(destinationCountrySelect.value) + "</p>" +
+            "<p><strong>Phương thức vận chuyển:</strong> " + safe(transportModeSelect.value) + "</p>" +
+            "<p><strong>Loại hàng:</strong> " + safe(cargoTypeSelect.value) + "</p>" +
+            "<p><strong>Số dòng:</strong> " + rowCount + " | <strong>Tổng số lượng:</strong> " + totalQty + "</p>" +
+            "<p><strong>Chứng từ đã chọn:</strong> " + (checkedDocs.length ? checkedDocs.map(toDocLabel).join(", ") : "Chưa chọn") + "</p>";
     }
 
     function handleFileParse() {
         var file = importFileInput.files && importFileInput.files[0];
         if (!file) {
-            alert("Please choose a CSV or XML file.");
+            alert("Vui lòng chọn file CSV hoặc XML.");
             return;
         }
         var format = (importFormatSelect.value || "csv").toLowerCase();
@@ -276,7 +276,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function parseCsv(content) {
         var lines = content.split(/\r?\n/).filter(function (line) { return line.trim(); });
         if (lines.length < 2) {
-            throw new Error("CSV file has no data rows.");
+            throw new Error("File CSV không có dữ liệu dòng hàng.");
         }
         parsedHeaders = lines[0].split(",").map(function (header) { return header.trim(); });
         parsedRecords = lines.slice(1).map(function (line) {
@@ -293,7 +293,7 @@ document.addEventListener("DOMContentLoaded", function () {
         var xml = new DOMParser().parseFromString(content, "application/xml");
         var items = Array.from(xml.querySelectorAll("item"));
         if (!items.length) {
-            throw new Error("XML file has no <item> nodes.");
+            throw new Error("File XML không có thẻ <item>.");
         }
         var first = items[0];
         parsedHeaders = Array.from(first.children).map(function (node) { return node.tagName; });
@@ -313,9 +313,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         mappingBox.innerHTML =
-            createMapRow("Product ID column", "mapProductId") +
-            createMapRow("Quantity column", "mapQuantity") +
-            "<button type='button' id='applyMappingBtn' class='efc-btn efc-btn-primary'>Import Rows</button>";
+            createMapRow("Cột mã sản phẩm", "mapProductId") +
+            createMapRow("Cột số lượng", "mapQuantity") +
+            "<button type='button' id='applyMappingBtn' class='efc-btn efc-btn-primary'>Import dòng hàng</button>";
 
         autoSelectMapping();
 
@@ -324,7 +324,7 @@ document.addEventListener("DOMContentLoaded", function () {
             var productCol = document.getElementById("mapProductId").value;
             var qtyCol = document.getElementById("mapQuantity").value;
             if (!productCol || !qtyCol) {
-                alert("Please map Product ID and Quantity columns.");
+                alert("Vui lòng map đủ cột mã sản phẩm và số lượng.");
                 return;
             }
             importMappedRows(productCol, qtyCol);
@@ -332,7 +332,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function createMapRow(label, id) {
-        var options = ["<option value=''>Select column</option>"]
+        var options = ["<option value=''>Chọn cột</option>"]
             .concat(parsedHeaders.map(function (header) {
                 return "<option value='" + safeAttr(header) + "'>" + safe(header) + "</option>";
             }));
@@ -378,7 +378,7 @@ document.addEventListener("DOMContentLoaded", function () {
             bindRowMetadata(row);
         });
         updateIndexes(rowsContainer);
-        alert("Imported " + parsedRecords.length + " rows from file.");
+        alert("Đã import " + parsedRecords.length + " dòng từ file.");
     }
 
     function updateIndexes(container) {
@@ -394,22 +394,33 @@ document.addEventListener("DOMContentLoaded", function () {
     function validateRows(container) {
         var rows = container.querySelectorAll(".efc-row");
         if (!rows.length) {
-            alert("Export order must contain at least one product row.");
+            alert("Đơn xuất phải có ít nhất một dòng sản phẩm.");
             return false;
         }
         for (var i = 0; i < rows.length; i++) {
             var product = rows[i].querySelector('select[name="productIds"]');
             var quantity = rows[i].querySelector('input[name="quantities"]');
             if (!product || !product.value) {
-                alert("Please choose a product for row " + (i + 1) + ".");
+                alert("Vui lòng chọn sản phẩm cho dòng " + (i + 1) + ".");
                 return false;
             }
             if (!quantity || !quantity.value || Number(quantity.value) <= 0) {
-                alert("Quantity in row " + (i + 1) + " must be greater than 0.");
+                alert("Số lượng ở dòng " + (i + 1) + " phải lớn hơn 0.");
                 return false;
             }
         }
         return true;
+    }
+
+    function toDocLabel(code) {
+        var labels = {
+            COMMERCIAL_INVOICE: "Hóa đơn thương mại",
+            PACKING_LIST: "Phiếu đóng gói",
+            COO: "Giấy chứng nhận xuất xứ (COO)",
+            SLI: "Chỉ dẫn giao hàng của chủ hàng (SLI)",
+            EEI_AES: "EEI / AES"
+        };
+        return labels[code] || code;
     }
 
     function setText(id, value) {
@@ -439,4 +450,3 @@ document.addEventListener("DOMContentLoaded", function () {
             .replaceAll("'", "&#39;");
     }
 });
-

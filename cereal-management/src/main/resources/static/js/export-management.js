@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", function () {
             "/api/exports/" + orderIdInput.value + "/management/run",
             "POST",
             payload,
-            "Run workflow success"
+            "Chạy workflow thành công"
         ).then(loadSummary);
     });
 
@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
             "/api/exports/" + orderIdInput.value + "/management/ship",
             "POST",
             null,
-            "Mark shipped success"
+            "Đánh dấu đã giao thành công"
         ).then(loadSummary);
     });
 
@@ -57,7 +57,7 @@ document.addEventListener("DOMContentLoaded", function () {
             "/api/exports/" + orderIdInput.value + "/management/issues",
             "GET",
             null,
-            "Issues loaded"
+            "Đã tải ngoại lệ"
         );
     });
 
@@ -70,10 +70,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 renderStatusCards(data.statusCounts || {});
                 renderBlockedQueue(data.blockedQueue || []);
                 renderWorkload(data.workloadByAssignee || []);
-                writeConsole("Summary refreshed.");
+                writeConsole("Đã làm mới dữ liệu tổng quan.");
             })
             .catch(function (error) {
-                writeConsole("Load summary error: " + error.message);
+                writeConsole("Lỗi tải tổng quan: " + error.message);
             });
     }
 
@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return data;
             })
             .catch(function (error) {
-                writeConsole("API error: " + error.message);
+                writeConsole("Lỗi API: " + error.message);
                 throw error;
             });
     }
@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", function () {
         statusOrder.forEach(function (status) {
             var count = statusCounts[status] || 0;
             html += "<button type='button' class='xmg-status-card' data-status='" + status + "'>" +
-                "<div class='xmg-status-name'>" + status.replaceAll("_", " ") + "</div>" +
+                "<div class='xmg-status-name'>" + statusLabel(status) + "</div>" +
                 "<div class='xmg-status-count'>" + count + "</div>" +
                 "</button>";
         });
@@ -129,7 +129,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function renderBlockedQueue(items) {
         if (!items.length) {
-            blockedBodyEl.innerHTML = "<tr><td class='xmg-empty' colspan='4'>No blocked orders.</td></tr>";
+            blockedBodyEl.innerHTML = "<tr><td class='xmg-empty' colspan='4'>Không có đơn bị chặn.</td></tr>";
             return;
         }
         blockedBodyEl.innerHTML = items.map(function (item) {
@@ -147,14 +147,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function renderWorkload(items) {
         if (!items.length) {
-            workloadListEl.innerHTML = "<li class='xmg-empty'>No open issue workload.</li>";
+            workloadListEl.innerHTML = "<li class='xmg-empty'>Không có tồn đọng ngoại lệ.</li>";
             return;
         }
         workloadListEl.innerHTML = items.map(function (item) {
             return "<li class='xmg-workload-item'>" +
                 "<div>" +
                 "<div class='xmg-workload-name'>" + safe(item.assigneeUsername || ("User#" + item.assigneeUserId)) + "</div>" +
-                "<div class='xmg-note'>ID: " + safe(String(item.assigneeUserId)) + "</div>" +
+                "<div class='xmg-note'>Mã: " + safe(String(item.assigneeUserId)) + "</div>" +
                 "</div>" +
                 "<div class='xmg-workload-count'>" + safe(String(item.openIssueCount)) + "</div>" +
                 "</li>";
@@ -178,6 +178,20 @@ document.addEventListener("DOMContentLoaded", function () {
     function toNumber(value) {
         var numberValue = Number(value);
         return Number.isFinite(numberValue) ? numberValue : null;
+    }
+
+    function statusLabel(status) {
+        var labels = {
+            DRAFT: "Bản nháp",
+            SCREENING: "Sàng lọc",
+            LICENSE_CHECK: "Kiểm tra giấy phép",
+            CUSTOMS_FILING: "Khai báo hải quan",
+            APPROVED: "Đã duyệt",
+            BLOCKED: "Bị chặn",
+            SHIPPED: "Đã giao",
+            COMPLETED: "Hoàn tất"
+        };
+        return labels[status] || status;
     }
 });
 

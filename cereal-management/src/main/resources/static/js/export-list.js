@@ -45,6 +45,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 selected++;
             }
         });
-        selectedCount.textContent = selected + " selected";
+        selectedCount.textContent = selected + " dòng đã chọn";
     }
 });
