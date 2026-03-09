@@ -129,7 +129,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function renderBlockedQueue(items) {
         if (!items.length) {
-            blockedBodyEl.innerHTML = "<tr><td class='xmg-empty' colspan='4'>No blocked order.</td></tr>";
+            blockedBodyEl.innerHTML = "<tr><td class='xmg-empty' colspan='4'>No blocked orders.</td></tr>";
             return;
         }
         blockedBodyEl.innerHTML = items.map(function (item) {
