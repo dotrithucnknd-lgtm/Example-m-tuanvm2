@@ -3,27 +3,27 @@
 }
 
 .efc-main {
-    max-width: 1100px;
+    max-width: 1240px;
     margin: 0 auto;
     padding: 24px 16px;
 }
 
 .efc-card {
     background: #ffffff;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #e3e8ef;
     border-radius: 12px;
     padding: 20px;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
 }
 
 .efc-title {
     margin: 0;
-    color: #0f172a;
+    color: #10233c;
 }
 
 .efc-subtitle {
-    margin: 6px 0 14px;
-    color: #64748b;
+    margin: 6px 0 16px;
+    color: #5e7085;
 }
 
 .efc-alert {
@@ -42,9 +42,43 @@
     color: #991b1b;
 }
 
+.efc-steps {
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.efc-steps li {
+    border: 1px solid #d6deea;
+    border-radius: 8px;
+    background: #f8fafd;
+    color: #66788e;
+    text-align: center;
+    padding: 8px;
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+.efc-steps li.is-active {
+    background: #eff6ff;
+    border-color: #87b7ff;
+    color: #1e40af;
+}
+
+.efc-step-panel {
+    display: none;
+}
+
+.efc-step-panel.is-active {
+    display: block;
+}
+
 .efc-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    grid-template-columns: repeat(3, minmax(220px, 1fr));
     gap: 12px;
 }
 
@@ -53,6 +87,7 @@
     flex-direction: column;
     gap: 6px;
     font-size: 0.92rem;
+    color: #334155;
 }
 
 .efc-field input,
@@ -60,7 +95,7 @@
 .efc-table input,
 .efc-table select {
     min-height: 38px;
-    border: 1px solid #d1d5db;
+    border: 1px solid #d3dbe6;
     border-radius: 8px;
     padding: 8px 10px;
     font-size: 0.92rem;
@@ -68,8 +103,31 @@
     box-sizing: border-box;
 }
 
+.efc-master-panels {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.efc-master-card {
+    border: 1px solid #dfe6ef;
+    border-radius: 10px;
+    background: #f8fbff;
+    padding: 12px;
+}
+
+.efc-master-card h3 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+}
+
+.efc-master-card p {
+    margin: 4px 0;
+}
+
 .efc-products {
-    margin-top: 18px;
+    margin-top: 4px;
 }
 
 .efc-products-head {
@@ -86,19 +144,19 @@
 
 .efc-table-wrap {
     overflow-x: auto;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #e2e8f0;
     border-radius: 10px;
 }
 
 .efc-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 620px;
+    min-width: 900px;
 }
 
 .efc-table th,
 .efc-table td {
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e2e8f0;
     text-align: left;
     padding: 10px;
     font-size: 0.9rem;
@@ -107,6 +165,87 @@
 .efc-table th {
     background: #f8fafc;
     color: #334155;
+}
+
+.efc-import-box {
+    margin-top: 14px;
+    border: 1px dashed #bfccdc;
+    border-radius: 10px;
+    padding: 12px;
+    background: #fafcff;
+}
+
+.efc-import-box h3 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+}
+
+.efc-import-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.efc-import-controls select,
+.efc-import-controls input[type="file"] {
+    min-height: 36px;
+}
+
+.efc-mapping-box {
+    margin-top: 10px;
+    display: grid;
+    gap: 8px;
+}
+
+.efc-map-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.efc-map-row label {
+    min-width: 140px;
+    font-size: 0.9rem;
+    color: #475569;
+}
+
+.efc-docs-head h2 {
+    margin: 0;
+}
+
+.efc-docs-head p {
+    margin: 6px 0 10px;
+    color: #475569;
+}
+
+.efc-doc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    gap: 10px;
+}
+
+.efc-doc-item {
+    border: 1px solid #d7deea;
+    border-radius: 10px;
+    padding: 10px;
+    background: #f8fafd;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.efc-doc-item.is-required {
+    border-color: #fb923c;
+    background: #fff7ed;
+}
+
+.efc-review-box {
+    border: 1px solid #d7deea;
+    border-radius: 10px;
+    background: #f8fafd;
+    padding: 12px;
+    line-height: 1.6;
 }
 
 .efc-actions {
@@ -149,8 +288,20 @@
     color: #ffffff;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 980px) {
     .efc-grid {
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+    }
+
+    .efc-master-panels {
         grid-template-columns: 1fr;
     }
 }
+
+@media (max-width: 768px) {
+    .efc-grid,
+    .efc-doc-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
