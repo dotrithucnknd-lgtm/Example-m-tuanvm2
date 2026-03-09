@@ -119,7 +119,7 @@ public class ExportController {
             } catch (Exception ignored) {
                 // Do not block business flow when audit logging fails.
             }
-            redirectAttributes.addFlashAttribute("successMessage", "Draft saved: " + order.getExportCode());
+            redirectAttributes.addFlashAttribute("successMessage", "Đã lưu bản nháp: " + order.getExportCode());
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -184,7 +184,7 @@ public class ExportController {
             } catch (Exception ignored) {
                 // Do not block business flow when audit logging fails.
             }
-            String msg = "Submitted for approval: " + order.getExportCode();
+            String msg = "Đã gửi duyệt: " + order.getExportCode();
             redirectAttributes.addFlashAttribute("successMessage", msg);
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -197,7 +197,7 @@ public class ExportController {
         model.addAttribute("warehouses", exportFormService.getWarehouses());
         model.addAttribute("partners", exportFormService.getPartners());
         model.addAttribute("products", exportFormService.getProducts());
-        model.addAttribute("defaultStatus", "DRAFT");
+        model.addAttribute("defaultStatus", "Bản nháp (DRAFT)");
         model.addAttribute("destinationCountries", List.of("VN", "US", "JP", "KR", "DE", "GB", "AU"));
         model.addAttribute("transportModes", List.of("ROAD", "SEA", "AIR", "RAIL"));
         model.addAttribute("incoterms", List.of("EXW", "FCA", "FOB", "CIF", "CIP", "DAP", "DDP"));

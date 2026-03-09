@@ -60,7 +60,7 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     @Transactional(readOnly = true)
     public ExportOrder findById(Long id) {
         return exportOrderRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Export order not found: " + id));
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn xuất: " + id));
     }
 
     @Override
@@ -79,7 +79,7 @@ public class ExportOrderServiceImpl implements ExportOrderService {
                 .map(item -> new ExportOrderItemView(
                         productMap.containsKey(item.getProductId())
                                 ? productMap.get(item.getProductId()).getProductName()
-                                : "Product #" + item.getProductId(),
+                                : "Sản phẩm #" + item.getProductId(),
                         item.getQuantity(),
                         productMap.containsKey(item.getProductId())
                                 ? productMap.get(item.getProductId()).getUnit()
@@ -93,10 +93,10 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         ExportOrder order = findById(id);
 
         if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.SHIPPED) {
-            throw new IllegalStateException("Shipped/completed orders are read-only.");
+            throw new IllegalStateException("Đơn đã giao/hoàn tất chỉ được xem.");
         }
         if (order.getStatus() != ExportStatus.DRAFT) {
-            throw new IllegalStateException("Only DRAFT orders can be submitted for approval.");
+            throw new IllegalStateException("Chỉ đơn Bản nháp mới được gửi duyệt.");
         }
 
         if (canApproveImmediately) {
@@ -114,10 +114,10 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         ExportOrder order = findById(id);
 
         if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.SHIPPED) {
-            throw new IllegalStateException("Shipped/completed orders are read-only.");
+            throw new IllegalStateException("Đơn đã giao/hoàn tất chỉ được xem.");
         }
         if (order.getStatus() != ExportStatus.DRAFT) {
-            throw new IllegalStateException("Only DRAFT orders can be approved.");
+            throw new IllegalStateException("Chỉ đơn Bản nháp mới được duyệt.");
         }
 
         order.setStatus(ExportStatus.APPROVED);
@@ -130,19 +130,19 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         ExportOrder order = findById(id);
 
         if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.SHIPPED) {
-            throw new IllegalStateException("Shipped/completed orders are read-only.");
+            throw new IllegalStateException("Đơn đã giao/hoàn tất chỉ được xem.");
         }
         if (order.getStatus() != ExportStatus.APPROVED) {
-            throw new IllegalStateException("Only APPROVED orders can be completed.");
+            throw new IllegalStateException("Chỉ đơn Đã duyệt mới được hoàn tất.");
         }
 
         Long warehouseId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
-                .orElseThrow(() -> new IllegalStateException("Warehouse not found for order."))
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy kho tương ứng với đơn xuất."))
                 .getWarehouseId();
 
         List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(order.getId());
         if (items.isEmpty()) {
-            throw new IllegalStateException("Export order has no items.");
+            throw new IllegalStateException("Đơn xuất chưa có dòng hàng.");
         }
 
         // Kiem tra ton kho truoc khi tru ton.
@@ -152,11 +152,11 @@ public class ExportOrderServiceImpl implements ExportOrderService {
                             item.getProductId(),
                             warehouseId
                     )
-                    .orElseThrow(() -> new IllegalStateException("Inventory snapshot not found for product."));
+                    .orElseThrow(() -> new IllegalStateException("Không tìm thấy snapshot tồn kho cho sản phẩm."));
 
             int available = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
             if (available < item.getQuantity()) {
-                throw new IllegalStateException("Insufficient inventory for product id: " + item.getProductId());
+                throw new IllegalStateException("Tồn kho không đủ cho sản phẩm ID: " + item.getProductId());
             }
         }
 
@@ -167,7 +167,7 @@ public class ExportOrderServiceImpl implements ExportOrderService {
                             item.getProductId(),
                             warehouseId
                     )
-                    .orElseThrow(() -> new IllegalStateException("Inventory snapshot not found for product."));
+                    .orElseThrow(() -> new IllegalStateException("Không tìm thấy snapshot tồn kho cho sản phẩm."));
 
             int currentQty = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
             snapshot.setTotalQuantity(currentQty - item.getQuantity());

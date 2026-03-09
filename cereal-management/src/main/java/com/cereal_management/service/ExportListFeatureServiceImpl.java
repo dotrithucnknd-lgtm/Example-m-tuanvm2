@@ -91,7 +91,7 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
             Boolean overdueSla
     ) {
         if (viewName == null || viewName.isBlank()) {
-            throw new IllegalArgumentException("View name is required.");
+            throw new IllegalArgumentException("Vui lòng nhập tên bộ lọc.");
         }
         ExportSavedView view = new ExportSavedView();
         view.setUsername(username);
@@ -110,10 +110,10 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
     @Transactional
     public int bulkAssign(List<Long> exportIds, Long assigneeUserId) {
         if (assigneeUserId == null) {
-            throw new IllegalArgumentException("Assignee user id is required.");
+            throw new IllegalArgumentException("Vui lòng chọn người xử lý.");
         }
         userRepository.findById(assigneeUserId)
-                .orElseThrow(() -> new IllegalArgumentException("Assignee not found: " + assigneeUserId));
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người xử lý: " + assigneeUserId));
         List<ExportOrder> orders = findOrdersByIds(exportIds);
         orders.forEach(order -> order.setAssignedTo(assigneeUserId));
         exportOrderRepository.saveAll(orders);
@@ -163,7 +163,7 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
     ) {
         List<ExportListRowView> rows = buildRows(keyword, status, riskLevel, country, missingDoc, overdueSla, Sort.by(Sort.Direction.DESC, "createdDate"));
         StringBuilder builder = new StringBuilder();
-        builder.append("Export Code,Partner,Warehouse,Country,Risk Level,Exception Reason,Next Action,Status,Created Date,Created By\n");
+        builder.append("Ma Don Xuat,Doi Tac,Kho,Quoc Gia,Rui Ro,Ly Do Ngoai Le,Hanh Dong Tiep Theo,Trang Thai,Ngay Tao,Nguoi Tao\n");
         for (ExportListRowView row : rows) {
             builder.append(csv(row.getExportCode())).append(',')
                     .append(csv(row.getPartnerName())).append(',')
@@ -269,18 +269,18 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
 
     private String nextAction(ExportStatus status, boolean hasMissingDoc) {
         if (status == ExportStatus.BLOCKED) {
-            return hasMissingDoc ? "Upload missing docs" : "Release blocked issue";
+            return hasMissingDoc ? "Bổ sung chứng từ thiếu" : "Mở khóa ngoại lệ bị chặn";
         }
         if (status == ExportStatus.DRAFT) {
-            return "Run screening";
+            return "Chạy bước sàng lọc";
         }
         if (status == ExportStatus.APPROVED) {
-            return "Mark shipped";
+            return "Đánh dấu đã giao";
         }
         if (status == ExportStatus.SHIPPED || status == ExportStatus.COMPLETED) {
-            return "Read only";
+            return "Chỉ xem";
         }
-        return "Monitor";
+        return "Theo dõi";
     }
 
     private boolean containsAny(String value, String... needles) {
@@ -298,11 +298,11 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
 
     private List<ExportOrder> findOrdersByIds(List<Long> exportIds) {
         if (exportIds == null || exportIds.isEmpty()) {
-            throw new IllegalArgumentException("Please select at least one export order.");
+            throw new IllegalArgumentException("Vui lòng chọn ít nhất một đơn xuất.");
         }
         List<ExportOrder> orders = exportOrderRepository.findAllById(exportIds);
         if (orders.isEmpty()) {
-            throw new IllegalArgumentException("No export order found for selected ids.");
+            throw new IllegalArgumentException("Không tìm thấy đơn xuất theo danh sách đã chọn.");
         }
         return orders;
     }

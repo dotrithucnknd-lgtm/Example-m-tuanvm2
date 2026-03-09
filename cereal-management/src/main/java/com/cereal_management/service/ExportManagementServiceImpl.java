@@ -78,7 +78,7 @@ public class ExportManagementServiceImpl implements ExportManagementService {
                     dto.setAssigneeUserId(issue.getAssigneeUserId());
                     dto.setAssigneeUsername(userRepository.findById(issue.getAssigneeUserId())
                             .map(user -> user.getUsername())
-                            .orElse("unknown"));
+                            .orElse("không rõ"));
                     dto.setSlaDueAt(issue.getSlaDueAt());
                     return dto;
                 })
@@ -94,7 +94,7 @@ public class ExportManagementServiceImpl implements ExportManagementService {
                     dto.setOpenIssueCount(entry.getValue());
                     dto.setAssigneeUsername(userRepository.findById(entry.getKey())
                             .map(user -> user.getUsername())
-                            .orElse("unknown"));
+                            .orElse("không rõ"));
                     return dto;
                 })
                 .sorted((a, b) -> Long.compare(b.getOpenIssueCount(), a.getOpenIssueCount()))
@@ -108,13 +108,13 @@ public class ExportManagementServiceImpl implements ExportManagementService {
     public ExportWorkflowResponse runManagementWorkflow(Long exportOrderId, Long assigneeUserId, Integer slaHours) {
         ExportOrder order = findOrder(exportOrderId);
         if (order.getStatus() != ExportStatus.DRAFT) {
-            throw new IllegalStateException("Management workflow can start only from DRAFT.");
+            throw new IllegalStateException("Workflow quản lý chỉ có thể bắt đầu từ trạng thái Bản nháp.");
         }
 
         validateAutoBlockInputs(assigneeUserId, slaHours);
         List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(order.getId());
         if (items.isEmpty()) {
-            throw new IllegalStateException("Export order has no items.");
+            throw new IllegalStateException("Đơn xuất chưa có dòng hàng.");
         }
 
         ExportWorkflowResponse response = new ExportWorkflowResponse();
@@ -132,7 +132,7 @@ public class ExportManagementServiceImpl implements ExportManagementService {
                         order,
                         "SANCTIONS",
                         "SANCTIONS_FAILED",
-                        "Sanctions screening failed for partner/country.",
+                        "Không đạt sàng lọc cấm vận theo đối tác/quốc gia.",
                         assigneeUserId,
                         slaHours
                 ));
@@ -153,7 +153,7 @@ public class ExportManagementServiceImpl implements ExportManagementService {
                         order,
                         "LICENSE",
                         "LICENSE_FAILED",
-                        "License check failed because HS/ECCN data is incomplete.",
+                        "Không đạt kiểm tra giấy phép do thiếu dữ liệu HS/ECCN.",
                         assigneeUserId,
                         slaHours
                 ));
@@ -186,7 +186,7 @@ public class ExportManagementServiceImpl implements ExportManagementService {
     public ExportWorkflowResponse markShipped(Long exportOrderId) {
         ExportOrder order = findOrder(exportOrderId);
         if (order.getStatus() != ExportStatus.APPROVED) {
-            throw new IllegalStateException("Only APPROVED orders can move to SHIPPED.");
+            throw new IllegalStateException("Chỉ đơn Đã duyệt mới có thể chuyển sang Đã giao.");
         }
         transition(order, ExportStatus.SHIPPED);
 
@@ -209,18 +209,18 @@ public class ExportManagementServiceImpl implements ExportManagementService {
 
     private ExportOrder findOrder(Long exportOrderId) {
         return exportOrderRepository.findById(exportOrderId)
-                .orElseThrow(() -> new IllegalArgumentException("Export order not found: " + exportOrderId));
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn xuất: " + exportOrderId));
     }
 
     private void validateAutoBlockInputs(Long assigneeUserId, Integer slaHours) {
         if (assigneeUserId == null) {
-            throw new IllegalArgumentException("assigneeUserId is required for auto block.");
+            throw new IllegalArgumentException("Thiếu assigneeUserId khi tự động chặn đơn.");
         }
         if (slaHours == null || slaHours <= 0) {
-            throw new IllegalArgumentException("slaHours must be greater than 0.");
+            throw new IllegalArgumentException("slaHours phải lớn hơn 0.");
         }
         userRepository.findById(assigneeUserId)
-                .orElseThrow(() -> new IllegalArgumentException("Assignee user not found: " + assigneeUserId));
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người xử lý: " + assigneeUserId));
     }
 
     private void transition(ExportOrder order, ExportStatus toStatus) {
@@ -237,7 +237,7 @@ public class ExportManagementServiceImpl implements ExportManagementService {
             Integer slaHours
     ) {
         if (reasonCode == null || reasonCode.isBlank() || reasonMessage == null || reasonMessage.isBlank()) {
-            throw new IllegalArgumentException("Auto block must include reason code and reason message.");
+            throw new IllegalArgumentException("Tự động chặn đơn bắt buộc phải có mã lý do và mô tả lý do.");
         }
 
         order.setStatus(ExportStatus.BLOCKED);

@@ -83,9 +83,9 @@ public class ExportFormServiceImpl implements ExportFormService {
         validateInput(exportCode, partnerId, warehouseId, exportDate, productIds, quantities);
 
         Partner partner = partnerRepository.findById(partnerId)
-                .orElseThrow(() -> new IllegalArgumentException("Partner does not exist."));
+                .orElseThrow(() -> new IllegalArgumentException("Đối tác không tồn tại."));
         Warehouse warehouse = warehouseRepository.findById(warehouseId)
-                .orElseThrow(() -> new IllegalArgumentException("Warehouse does not exist."));
+                .orElseThrow(() -> new IllegalArgumentException("Kho không tồn tại."));
 
         int totalQuantity = quantities.stream().mapToInt(Integer::intValue).sum();
 
@@ -123,26 +123,26 @@ public class ExportFormServiceImpl implements ExportFormService {
             List<Integer> quantities
     ) {
         if (exportCode == null || exportCode.isBlank()) {
-            throw new IllegalArgumentException("Invalid export code.");
+            throw new IllegalArgumentException("Mã đơn xuất không hợp lệ.");
         }
         if (partnerId == null) {
-            throw new IllegalArgumentException("Partner is required.");
+            throw new IllegalArgumentException("Vui lòng chọn đối tác.");
         }
         if (warehouseId == null) {
-            throw new IllegalArgumentException("Warehouse is required.");
+            throw new IllegalArgumentException("Vui lòng chọn kho.");
         }
         if (exportDate == null) {
-            throw new IllegalArgumentException("Export date is required.");
+            throw new IllegalArgumentException("Vui lòng chọn ngày xuất.");
         }
 
         List<Long> safeProductIds = productIds == null ? Collections.emptyList() : productIds;
         List<Integer> safeQuantities = quantities == null ? Collections.emptyList() : quantities;
 
         if (safeProductIds.isEmpty()) {
-            throw new IllegalArgumentException("Export order must contain at least one product.");
+            throw new IllegalArgumentException("Đơn xuất phải có ít nhất một sản phẩm.");
         }
         if (safeProductIds.size() != safeQuantities.size()) {
-            throw new IllegalArgumentException("Product data is invalid.");
+            throw new IllegalArgumentException("Dữ liệu sản phẩm không hợp lệ.");
         }
 
         Set<Long> existingProductIds = productRepository.findAllById(safeProductIds).stream()
@@ -152,10 +152,10 @@ public class ExportFormServiceImpl implements ExportFormService {
         for (int i = 0; i < safeQuantities.size(); i++) {
             Integer qty = safeQuantities.get(i);
             if (qty == null || qty <= 0) {
-                throw new IllegalArgumentException("Product quantity must be greater than 0.");
+                throw new IllegalArgumentException("Số lượng sản phẩm phải lớn hơn 0.");
             }
             if (!existingProductIds.contains(safeProductIds.get(i))) {
-                throw new IllegalArgumentException("Product does not exist.");
+                throw new IllegalArgumentException("Sản phẩm không tồn tại.");
             }
         }
     }
