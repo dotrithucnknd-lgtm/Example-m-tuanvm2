@@ -45,6 +45,19 @@ public class AuditLogService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public List<AuditLog> getEntityLogs(String entityName, Long entityId, int limit) {
+        if (entityName == null || entityName.isBlank() || entityId == null) {
+            return List.of();
+        }
+        int safeLimit = Math.max(1, Math.min(limit, 100));
+        return auditLogRepository
+                .findTop100ByEntityNameAndEntityIdOrderByCreatedAtDesc(entityName.trim(), entityId)
+                .stream()
+                .limit(safeLimit)
+                .toList();
+    }
+
     @Transactional
     public AuditLog create(
             Long userId,
