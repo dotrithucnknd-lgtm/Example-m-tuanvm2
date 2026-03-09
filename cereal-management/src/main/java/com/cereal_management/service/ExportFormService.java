@@ -38,6 +38,9 @@ public interface ExportFormService {
             Long partnerId,
             Long warehouseId,
             LocalDate exportDate,
+            String destinationCountry,
+            String transportMode,
+            String incoterm,
             List<Long> productIds,
             List<Integer> quantities,
             String createdBy

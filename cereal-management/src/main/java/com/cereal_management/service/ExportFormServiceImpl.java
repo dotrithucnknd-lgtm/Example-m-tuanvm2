@@ -73,6 +73,9 @@ public class ExportFormServiceImpl implements ExportFormService {
             Long partnerId,
             Long warehouseId,
             LocalDate exportDate,
+            String destinationCountry,
+            String transportMode,
+            String incoterm,
             List<Long> productIds,
             List<Integer> quantities,
             String createdBy
@@ -90,6 +93,9 @@ public class ExportFormServiceImpl implements ExportFormService {
         order.setExportCode(exportCode);
         order.setPartnerName(partner.getPartnerName());
         order.setWarehouseName(warehouse.getWarehouseName());
+        order.setDestinationCountry(normalizeCountry(destinationCountry));
+        order.setTransportMode(normalizeValue(transportMode));
+        order.setIncoterm(normalizeValue(incoterm));
         order.setTotalQuantity(totalQuantity);
         order.setStatus(ExportStatus.DRAFT);
         order.setCreatedDate(LocalDateTime.now());
@@ -152,5 +158,19 @@ public class ExportFormServiceImpl implements ExportFormService {
                 throw new IllegalArgumentException("Product does not exist.");
             }
         }
+    }
+
+    private String normalizeCountry(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim().toUpperCase();
+    }
+
+    private String normalizeValue(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim().toUpperCase();
     }
 }
