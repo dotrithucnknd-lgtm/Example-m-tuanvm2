@@ -6,6 +6,85 @@
     <title th:text="${title}">Bảng Điều Khiển</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .chart-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .filter-group button {
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .filter-group button:hover {
+            background-color: #0056b3;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chart-container h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+            margin-bottom: 20px;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
@@ -92,25 +171,49 @@
         </p>
     </section>
 
+    <!-- Analytics Charts Section -->
     <section class="analytics-panel" sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')">
-        <h2>Thống kê nhập xuất</h2>
-        <div class="stats-grid">
-            <article class="stat-card">
-                <span>Tổng lượng nhập trong ngày</span>
-                <strong th:text="${importTotalToday}">0</strong>
-            </article>
-            <article class="stat-card">
-                <span>Tổng lượng nhập trong tháng</span>
-                <strong th:text="${importTotalMonth}">0</strong>
-            </article>
-            <article class="stat-card">
-                <span>Tổng lượng xuất trong ngày</span>
-                <strong th:text="${exportTotalToday}">0</strong>
-            </article>
-            <article class="stat-card">
-                <span>Tổng lượng xuất trong tháng</span>
-                <strong th:text="${exportTotalMonth}">0</strong>
-            </article>
+        <h2>Thống kê và phân tích nhập xuất</h2>
+
+        <!-- Filter Section -->
+        <div class="chart-filter">
+            <div class="filter-group">
+                <label for="filterType">Loại thống kê:</label>
+                <select id="filterType">
+                    <option value="MONTH">Theo tháng</option>
+                    <option value="YEAR">Theo năm</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <button id="refreshBtn" onclick="loadChartData()">Cập nhật</button>
+            </div>
+        </div>
+
+        <!-- Import and Export Charts Row -->
+        <div class="charts-row">
+            <!-- Import Chart -->
+            <div class="chart-container">
+                <h3>📊 Biểu đồ nhập kho</h3>
+                <div class="chart-wrapper">
+                    <canvas id="importChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Export Chart -->
+            <div class="chart-container">
+                <h3>📤 Biểu đồ xuất kho</h3>
+                <div class="chart-wrapper">
+                    <canvas id="exportChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trend Chart -->
+        <div class="chart-container">
+            <h3>📈 Xu hướng tổng hợp nhập xuất</h3>
+            <div class="chart-wrapper" style="height: 300px;">
+                <canvas id="trendChart"></canvas>
+            </div>
         </div>
     </section>
 
@@ -120,5 +223,16 @@
 </main>
 
 <div th:replace="fragments/footer :: footer"></div>
+
+<script th:src="@{/js/dashboard-chart.js}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        loadChartData();
+    });
+
+    document.getElementById('filterType').addEventListener('change', function() {
+        loadChartData();
+    });
+</script>
 </body>
 </html>
