@@ -154,6 +154,17 @@ CREATE TABLE INVENTORY_SNAPSHOT (
     CONSTRAINT FK_SNAPSHOT_WAREHOUSE FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSE(warehouse_id)
 );
 
+CREATE TABLE INVENTORY_DAMAGE (
+    damage_id BIGINT IDENTITY PRIMARY KEY,
+    product_id BIGINT NOT NULL,
+    warehouse_id BIGINT NOT NULL,
+    damaged_quantity BIGINT NOT NULL DEFAULT 0,
+    updated_at DATETIME DEFAULT GETDATE(),
+    CONSTRAINT FK_DAMAGE_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id),
+    CONSTRAINT FK_DAMAGE_WAREHOUSE FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSE(warehouse_id),
+    CONSTRAINT UQ_DAMAGE_PRODUCT_WAREHOUSE UNIQUE (product_id, warehouse_id)
+);
+
 /* =========================
    5. QUALITY CHECK
 ========================= */
