@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User List</title>
+    <title>Quản lý người dùng</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/user-list.css}">
 </head>
@@ -12,44 +12,44 @@
 
 <main class="user-list-page">
     <div class="container">
-        <div class="breadcrumb">Home / <span>User Management</span></div>
-        <h1 class="page-title">Users</h1>
+        <div class="breadcrumb">Trang chủ / <span>Quản lý người dùng</span></div>
+        <h1 class="page-title">Người dùng</h1>
 
         <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
 
         <div class="users-toolbar">
-            <input id="userSearchInput" class="toolbar-input" type="text" placeholder="Search username or email...">
+            <input id="userSearchInput" class="toolbar-input" type="text" placeholder="Tìm theo username hoặc email...">
             <select id="roleFilter" class="toolbar-select">
-                <option value="">All roles</option>
+                <option value="">Tất cả vai trò</option>
                 <option value="ADMIN">ADMIN</option>
                 <option value="WAREHOUSE_MANAGER">WAREHOUSE_MANAGER</option>
                 <option value="WAREHOUSE_STAFF">WAREHOUSE_STAFF</option>
                 <option value="PARTNER">PARTNER</option>
             </select>
             <select id="statusFilter" class="toolbar-select">
-                <option value="">All status</option>
-                <option value="ACTIVE">ACTIVE</option>
-                <option value="INACTIVE">INACTIVE</option>
+                <option value="">Tất cả trạng thái</option>
+                <option value="ACTIVE">Đang dùng</option>
+                <option value="INACTIVE">Tạm ngưng</option>
             </select>
-            <a th:href="@{/users/create}" class="btn-add">+ Add User</a>
+            <a th:href="@{/users/create}" class="btn-add">+ Thêm người dùng</a>
         </div>
 
         <div class="users-table-wrapper">
             <table id="usersTable" class="users-table">
                 <thead>
                 <tr>
-                    <th>Username</th>
+                    <th>Tên đăng nhập</th>
                     <th>Email</th>
-                    <th>Full name</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                    <th>Created</th>
-                    <th>Actions</th>
+                    <th>Họ tên</th>
+                    <th>Vai trò</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th>Thao tác</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:if="${#lists.isEmpty(users)}">
-                    <td colspan="7" class="text-center">No users found</td>
+                    <td colspan="7" class="text-center">Chưa có người dùng nào</td>
                 </tr>
                 <tr th:each="u : ${users}" th:attr="data-role=${u.role},data-status=${u.status}">
                     <td th:text="${u.username}">admin</td>
@@ -62,7 +62,10 @@
                               th:text="${u.status}">ACTIVE</span>
                     </td>
                     <td th:text="${u.createdAt}">2026-01-15</td>
-                    <td><a th:href="@{/users/{id}(id=${u.id})}" class="btn-edit">Edit</a></td>
+                    <td>
+                        <a th:if="${u.status == 'ACTIVE'}" th:href="@{/users/{id}(id=${u.id})}" class="btn-edit">Sửa</a>
+                        <span th:if="${u.status != 'ACTIVE'}" class="btn-disabled">Khóa</span>
+                    </td>
                 </tr>
                 </tbody>
             </table>
