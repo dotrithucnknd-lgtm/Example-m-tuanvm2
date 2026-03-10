@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings</title>
+    <title>Cài đặt</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/setting-list.css}">
 </head>
@@ -12,37 +12,37 @@
 
 <main class="settings-page">
     <div class="container">
-        <div class="breadcrumb">Home / <span>Settings</span></div>
-        <h1 class="page-title">Settings</h1>
+        <div class="breadcrumb">Trang chủ / <span>Cài đặt</span></div>
+        <h1 class="page-title">Cài đặt</h1>
 
         <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
 
         <div class="settings-toolbar">
-            <input id="searchInput" class="toolbar-input" type="text" placeholder="Search key, value, group...">
+            <input id="searchInput" class="toolbar-input" type="text" placeholder="Tìm theo nhóm, key, giá trị...">
             <select id="groupFilter" class="toolbar-select">
-                <option value="">All groups</option>
-                <option value="Inventory">Inventory</option>
-                <option value="Weather">Weather</option>
-                <option value="Notification">Notification</option>
+                <option value="">Tất cả nhóm</option>
+                <option value="Inventory">Tồn kho</option>
+                <option value="Weather">Thời tiết</option>
+                <option value="Notification">Thông báo</option>
             </select>
-            <a th:href="@{/settings/create}" class="btn-add">+ Add Setting</a>
+            <a th:href="@{/settings/create}" class="btn-add">+ Thêm cài đặt</a>
         </div>
 
         <div class="settings-table-wrapper">
             <table id="settingsTable" class="settings-table">
                 <thead>
                 <tr>
-                    <th>Group</th>
-                    <th>Key</th>
-                    <th>Value</th>
-                    <th>Type</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>Nhóm</th>
+                    <th>Khóa</th>
+                    <th>Giá trị</th>
+                    <th>Kiểu</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:if="${#lists.isEmpty(settings)}">
-                    <td colspan="6" class="text-center">No settings found</td>
+                    <td colspan="6" class="text-center">Chưa có cài đặt nào</td>
                 </tr>
                 <tr th:each="s : ${settings}" th:attr="data-group=${s.groupName}">
                     <td th:text="${s.groupName}">Inventory</td>
@@ -55,8 +55,8 @@
                               th:text="${s.status}">ACTIVE</span>
                     </td>
                     <td class="actions">
-                        <a th:href="@{/settings/{id}(id=${s.id})}" class="btn-edit">Edit</a>
-                        <button type="button" class="btn-delete">Delete</button>
+                        <a th:href="@{/settings/{id}(id=${s.id})}" class="btn-edit">Sửa</a>
+                        <button type="button" class="btn-delete">Xóa</button>
                     </td>
                 </tr>
                 </tbody>
