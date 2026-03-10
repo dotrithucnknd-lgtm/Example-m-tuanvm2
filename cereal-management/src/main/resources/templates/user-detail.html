@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Detail</title>
+    <title>Chi tiết người dùng</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/user-detail.css}">
 </head>
@@ -12,8 +12,8 @@
 
 <main class="user-detail-page">
     <div class="container">
-        <div class="breadcrumb"><a th:href="@{/users}">Users</a> / <span th:text="${isCreate} ? 'Create User' : 'Edit User'"></span></div>
-        <h1 class="page-title" th:text="${isCreate} ? 'Create User' : 'User Detail'"></h1>
+        <div class="breadcrumb"><a th:href="@{/users}">Người dùng</a> / <span th:text="${isCreate} ? 'Tạo người dùng' : 'Chỉnh sửa'"></span></div>
+        <h1 class="page-title" th:text="${isCreate} ? 'Tạo người dùng' : 'Chi tiết người dùng'"></h1>
 
         <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
         <div class="alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
@@ -21,7 +21,7 @@
         <div class="card">
             <form th:action="${isCreate} ? @{/users/create} : @{/users/{id}(id=${userForm.id})}" method="post" class="user-form">
                 <label>
-                    Username
+                    Tên đăng nhập
                     <input type="text" name="username" required th:value="${userForm.username}" placeholder="username">
                 </label>
 
@@ -31,12 +31,17 @@
                 </label>
 
                 <label>
-                    Full name
-                    <input type="text" name="fullName" th:value="${userForm.fullName}" placeholder="Optional">
+                    Họ tên
+                    <input type="text" name="fullName" th:value="${userForm.fullName}" placeholder="Không bắt buộc">
                 </label>
 
                 <label>
-                    Role
+                    Ngày tạo
+                    <input type="date" name="createdAt" th:value="${userForm.createdAt}">
+                </label>
+
+                <label>
+                    Vai trò
                     <select name="role" required>
                         <option value="ADMIN" th:selected="${userForm.role == 'ADMIN'}">ADMIN</option>
                         <option value="WAREHOUSE_MANAGER" th:selected="${userForm.role == 'WAREHOUSE_MANAGER'}">WAREHOUSE_MANAGER</option>
@@ -46,26 +51,26 @@
                 </label>
 
                 <fieldset>
-                    <legend>Status</legend>
-                    <label class="inline"><input type="radio" name="status" value="ACTIVE" th:checked="${userForm.status == 'ACTIVE'}"> Active</label>
-                    <label class="inline"><input type="radio" name="status" value="INACTIVE" th:checked="${userForm.status == 'INACTIVE'}"> Inactive</label>
+                    <legend>Trạng thái</legend>
+                    <label class="inline"><input type="radio" name="status" value="ACTIVE" th:checked="${userForm.status == 'ACTIVE'}"> Đang dùng</label>
+                    <label class="inline"><input type="radio" name="status" value="INACTIVE" th:checked="${userForm.status == 'INACTIVE'}"> Tạm ngưng</label>
                 </fieldset>
 
                 <label th:if="${isCreate}">
-                    Password
-                    <input type="password" name="password" required minlength="8" placeholder="Minimum 8 characters">
+                    Mật khẩu
+                    <input type="password" name="password" required minlength="8" placeholder="Tối thiểu 8 ký tự">
                 </label>
 
                 <div class="form-actions">
-                    <a th:href="@{/users}" class="btn-secondary">Cancel</a>
-                    <button type="submit" class="btn-primary" th:text="${isCreate} ? 'Create User' : 'Save Changes'"></button>
+                    <a th:href="@{/users}" class="btn-secondary">Hủy</a>
+                    <button type="submit" class="btn-primary" th:text="${isCreate} ? 'Tạo người dùng' : 'Lưu thay đổi'"></button>
                 </div>
             </form>
 
             <section class="password-panel" th:if="${!isCreate}">
-                <h2>Reset Password</h2>
-                <p>Use this action when the user forgets their password.</p>
-                <button type="button" id="openPasswordModal" class="btn-warning">Reset Password</button>
+                <h2>Đặt lại mật khẩu</h2>
+                <p>Dùng khi người dùng quên mật khẩu.</p>
+                <button type="button" id="openPasswordModal" class="btn-warning">Đặt lại mật khẩu</button>
             </section>
         </div>
     </div>
@@ -73,20 +78,20 @@
 
 <div id="passwordModal" class="modal" th:if="${!isCreate}">
     <div class="modal-dialog">
-        <h3>Reset Password</h3>
+        <h3>Đặt lại mật khẩu</h3>
         <form th:action="@{/users/{id}/password(id=${userForm.id})}" method="post" id="passwordForm">
             <label>
-                New password
+                Mật khẩu mới
                 <input type="password" id="newPassword" name="newPassword" required minlength="8">
             </label>
             <label>
-                Confirm password
+                Xác nhận mật khẩu
                 <input type="password" id="confirmPassword" name="confirmPassword" required minlength="8">
             </label>
             <p id="passwordError" class="error-text"></p>
             <div class="modal-actions">
-                <button type="button" id="closePasswordModal" class="btn-secondary">Close</button>
-                <button type="submit" class="btn-primary">Confirm Reset</button>
+                <button type="button" id="closePasswordModal" class="btn-secondary">Đóng</button>
+                <button type="submit" class="btn-primary">Xác nhận</button>
             </div>
         </form>
     </div>
