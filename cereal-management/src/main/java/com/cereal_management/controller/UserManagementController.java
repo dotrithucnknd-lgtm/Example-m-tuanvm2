@@ -1,8 +1,16 @@
 package com.cereal_management.controller;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,37 +19,87 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.cereal_management.model.Role;
+import com.cereal_management.model.User;
+import com.cereal_management.model.UserRole;
+import com.cereal_management.repository.RoleRepository;
+import com.cereal_management.repository.UserRepository;
+import com.cereal_management.repository.UserRoleRepository;
+
 @Controller
 @PreAuthorize("hasRole('ADMIN')")
 public class UserManagementController {
 
-    private static final List<UserView> DEMO_USERS = List.of(
-            new UserView(1L, "admin", "admin@gmail.com", "System Admin", "ADMIN", "ACTIVE", "2026-01-15"),
-            new UserView(2L, "linh", "linh@gmail.com", "Linh Tran", "WAREHOUSE_MANAGER", "ACTIVE", "2026-02-01"),
-            new UserView(3L, "an", "an@gmail.com", "An Nguyen", "WAREHOUSE_STAFF", "INACTIVE", "2026-02-20")
-    );
+    private final UserRepository userRepository;
+    private final UserRoleRepository userRoleRepository;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+    public UserManagementController(
+            UserRepository userRepository,
+            UserRoleRepository userRoleRepository,
+            RoleRepository roleRepository,
+            PasswordEncoder passwordEncoder
+    ) {
+        this.userRepository = userRepository;
+        this.userRoleRepository = userRoleRepository;
+        this.roleRepository = roleRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     @GetMapping("/users")
     public String userList(Model model) {
-        model.addAttribute("users", DEMO_USERS);
+        List<User> users = userRepository.findAll();
+        List<UserRole> userRoles = userRoleRepository.findAll();
+        List<Role> roles = roleRepository.findAll();
+
+        Map<Long, Role> roleById = roles.stream()
+                .collect(Collectors.toMap(Role::getRoleId, Function.identity(), (a, b) -> a));
+
+        Map<Long, List<UserRole>> rolesByUserId = userRoles.stream()
+                .collect(Collectors.groupingBy(UserRole::getUserId));
+
+        List<UserView> views = users.stream()
+                .map(user -> toView(user, rolesByUserId.get(user.getUserId()), roleById))
+                .collect(Collectors.toList());
+
+        model.addAttribute("users", views);
         return "user-list";
     }
 
     @GetMapping("/users/create")
     public String createUserPage(Model model) {
         model.addAttribute("isCreate", true);
-        model.addAttribute("userForm", new UserView(null, "", "", "", "WAREHOUSE_STAFF", "ACTIVE", ""));
+        String today = LocalDateTime.now().format(DATE_FORMAT);
+        model.addAttribute("userForm", new UserView(null, "", "", "", "WAREHOUSE_STAFF", "ACTIVE", today));
         return "user-detail";
     }
 
     @GetMapping("/users/{id}")
     public String editUserPage(@PathVariable Long id, Model model) {
-        UserView user = DEMO_USERS.stream()
-                .filter(item -> item.getId().equals(id))
-                .findFirst()
-                .orElse(new UserView(id, "", "", "", "WAREHOUSE_STAFF", "ACTIVE", ""));
+        Optional<User> user = userRepository.findByUserId(id);
+        if (user.isEmpty()) {
+            model.addAttribute("errorMessage", "User not found.");
+            model.addAttribute("isCreate", false);
+            model.addAttribute("userForm", new UserView(id, "", "", "", "WAREHOUSE_STAFF", "ACTIVE", ""));
+            return "user-detail";
+        }
+
+        if ("INACTIVE".equalsIgnoreCase(user.get().getStatus())) {
+            model.addAttribute("errorMessage", "Inactive users cannot be edited.");
+            return "redirect:/users";
+        }
+
+        List<UserRole> userRoles = userRoleRepository.findByUserId(id);
+        List<Role> roles = roleRepository.findAll();
+        Map<Long, Role> roleById = roles.stream()
+                .collect(Collectors.toMap(Role::getRoleId, Function.identity(), (a, b) -> a));
+
+        UserView view = toView(user.get(), userRoles, roleById);
         model.addAttribute("isCreate", false);
-        model.addAttribute("userForm", user);
+        model.addAttribute("userForm", view);
         return "user-detail";
     }
 
@@ -52,10 +110,28 @@ public class UserManagementController {
             @RequestParam(required = false) String fullName,
             @RequestParam String role,
             @RequestParam String status,
+            @RequestParam(required = false) String createdAt,
             @RequestParam String password,
             RedirectAttributes redirectAttributes
     ) {
-        redirectAttributes.addFlashAttribute("successMessage", "User created (demo mode): " + username);
+        if (userRepository.findByUsername(username).isPresent()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Username already exists.");
+            return "redirect:/users/create";
+        }
+        if (userRepository.findByEmailIgnoreCase(email).isPresent()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Email already exists.");
+            return "redirect:/users/create";
+        }
+
+        User user = new User(username, passwordEncoder.encode(password), email);
+        user.setFullName(fullName);
+        user.setStatus(status);
+        user.setCreatedAt(parseCreatedAt(createdAt));
+        userRepository.save(user);
+
+        assignRole(user.getUserId(), role);
+
+        redirectAttributes.addFlashAttribute("successMessage", "User created: " + username);
         return "redirect:/users";
     }
 
@@ -67,9 +143,30 @@ public class UserManagementController {
             @RequestParam(required = false) String fullName,
             @RequestParam String role,
             @RequestParam String status,
+            @RequestParam(required = false) String createdAt,
             RedirectAttributes redirectAttributes
     ) {
-        redirectAttributes.addFlashAttribute("successMessage", "User updated (demo mode): #" + id);
+        Optional<User> userOpt = userRepository.findByUserId(id);
+        if (userOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "User not found.");
+            return "redirect:/users";
+        }
+
+        User user = userOpt.get();
+        if ("INACTIVE".equalsIgnoreCase(user.getStatus())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Inactive users cannot be edited.");
+            return "redirect:/users";
+        }
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setFullName(fullName);
+        user.setStatus(status);
+        user.setCreatedAt(parseCreatedAt(createdAt));
+        userRepository.save(user);
+
+        assignRole(id, role);
+
+        redirectAttributes.addFlashAttribute("successMessage", "User updated: #" + id);
         return "redirect:/users";
     }
 
@@ -84,8 +181,66 @@ public class UserManagementController {
             redirectAttributes.addFlashAttribute("errorMessage", "Password confirmation does not match.");
             return "redirect:/users/" + id;
         }
-        redirectAttributes.addFlashAttribute("successMessage", "Password reset (demo mode) for user #" + id);
+        Optional<User> userOpt = userRepository.findByUserId(id);
+        if (userOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "User not found.");
+            return "redirect:/users";
+        }
+        User user = userOpt.get();
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        redirectAttributes.addFlashAttribute("successMessage", "Password reset for user #" + id);
         return "redirect:/users/" + id;
+    }
+
+    private void assignRole(Long userId, String roleCode) {
+        if (userId == null || roleCode == null || roleCode.isBlank()) {
+            return;
+        }
+
+        List<UserRole> existing = userRoleRepository.findByUserId(userId);
+        if (!existing.isEmpty()) {
+            userRoleRepository.deleteAll(existing);
+        }
+
+        Optional<Role> role = roleRepository.findByRoleCode(roleCode);
+        if (role.isEmpty()) {
+            return;
+        }
+        UserRole userRole = new UserRole(userId, role.get().getRoleId());
+        userRoleRepository.save(userRole);
+    }
+
+    private UserView toView(User user, List<UserRole> userRoles, Map<Long, Role> roleById) {
+        String roleCode = "WAREHOUSE_STAFF";
+        if (userRoles != null && !userRoles.isEmpty()) {
+            UserRole firstRole = userRoles.get(0);
+            Role role = roleById.get(firstRole.getRoleId());
+            if (role != null && role.getRoleCode() != null) {
+                roleCode = role.getRoleCode().replace("ROLE_", "");
+            }
+        }
+
+        String createdAt = user.getCreatedAt() == null ? "" : user.getCreatedAt().format(DATE_FORMAT);
+        String status = user.getStatus() == null ? "ACTIVE" : user.getStatus();
+        String fullName = user.getFullName() == null ? "" : user.getFullName();
+
+        return new UserView(
+                user.getUserId(),
+                user.getUsername(),
+                user.getEmail(),
+                fullName,
+                roleCode,
+                status,
+                createdAt
+        );
+    }
+
+    private LocalDateTime parseCreatedAt(String createdAt) {
+        if (createdAt == null || createdAt.isBlank()) {
+            return LocalDateTime.now();
+        }
+        return LocalDate.parse(createdAt, DATE_FORMAT).atStartOfDay();
     }
 
     public static class UserView {
