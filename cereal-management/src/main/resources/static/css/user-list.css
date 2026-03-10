@@ -56,6 +56,17 @@
     font-weight: 600;
 }
 
+.btn-disabled {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #d6dce5;
+    color: #7a8699;
+    background: #f2f4f7;
+    font-size: 13px;
+    font-weight: 600;
+}
+
 .btn-add {
     background: #ff6600;
     align-self: center;
