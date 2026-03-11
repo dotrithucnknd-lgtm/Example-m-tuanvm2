@@ -75,12 +75,15 @@ public class InventoryController {
             @RequestParam(defaultValue = "10") int size,
             Model model) {
 
-        List<String> allowedSortFields = List.of("productCode", "productName");
-        if (!allowedSortFields.contains(sortField)) {
-            sortField = "productCode";
-        }
+        String sortKey = sortField;
+        Map<String, String> sortFieldMap = Map.of(
+                "productCode", "product.productCode",
+                "productName", "product.productName",
+                "importDate", "importRecord.importDate"
+        );
+        String sortProperty = sortFieldMap.getOrDefault(sortField, "product.productCode");
 
-        Sort sort = Sort.by(sortField);
+        Sort sort = Sort.by(sortProperty);
         if ("desc".equalsIgnoreCase(sortDir)) {
             sort = sort.descending();
         } else {
@@ -156,7 +159,7 @@ public class InventoryController {
         model.addAttribute("warehouseId", warehouseId);
         model.addAttribute("dateFrom", dateFrom);
         model.addAttribute("dateTo", dateTo);
-        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortField", sortKey);
         model.addAttribute("sortDir", sortDir);
 
         return "inventory";
