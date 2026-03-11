@@ -324,3 +324,289 @@ BEGIN
     FROM [USER] u
     WHERE u.username = 'staff';
 END;
+
+/* ========================================
+   SAMPLE DATA FOR IMPORT/EXPORT TESTING
+   ======================================== */
+
+/* 9) Storage zones and locations */
+IF NOT EXISTS (SELECT 1 FROM STORAGE_ZONE WHERE zone_name = N'Zone A-Normal')
+BEGIN
+    INSERT INTO STORAGE_ZONE(warehouse_id, zone_name, zone_type, temperature_range, humidity_range, status)
+    SELECT w.warehouse_id, N'Zone A-Normal', 'Normal', N'15-25°C', N'50-70%', 'ACTIVE'
+    FROM WAREHOUSE w
+    WHERE w.warehouse_name = N'Kho Ha Noi A';
+END;
+
+IF NOT EXISTS (SELECT 1 FROM STORAGE_ZONE WHERE zone_name = N'Zone B-Dry')
+BEGIN
+    INSERT INTO STORAGE_ZONE(warehouse_id, zone_name, zone_type, temperature_range, humidity_range, status)
+    SELECT w.warehouse_id, N'Zone B-Dry', 'Special Dry', N'10-20°C', N'30-50%', 'ACTIVE'
+    FROM WAREHOUSE w
+    WHERE w.warehouse_name = N'Kho Ha Noi B';
+END;
+
+IF NOT EXISTS (SELECT 1 FROM STORAGE_ZONE WHERE zone_name = N'Zone A-Special')
+BEGIN
+    INSERT INTO STORAGE_ZONE(warehouse_id, zone_name, zone_type, temperature_range, humidity_range, status)
+    SELECT w.warehouse_id, N'Zone A-Special', 'Special Dry', N'10-20°C', N'35-55%', 'ACTIVE'
+    FROM WAREHOUSE w
+    WHERE w.warehouse_name = N'Kho Ha Noi A';
+END;
+
+/* Storage locations - Zone A-Normal */
+IF NOT EXISTS (SELECT 1 FROM STORAGE_LOCATION WHERE location_code = 'ZONE-A-SHELF-01')
+BEGIN
+    INSERT INTO STORAGE_LOCATION(warehouse_id, zone_id, location_code, status)
+    SELECT w.warehouse_id, z.zone_id, 'ZONE-A-SHELF-01', 'ACTIVE'
+    FROM WAREHOUSE w, STORAGE_ZONE z
+    WHERE w.warehouse_name = N'Kho Ha Noi A' AND z.zone_name = N'Zone A-Normal';
+END;
+
+IF NOT EXISTS (SELECT 1 FROM STORAGE_LOCATION WHERE location_code = 'ZONE-A-SHELF-02')
+BEGIN
+    INSERT INTO STORAGE_LOCATION(warehouse_id, zone_id, location_code, status)
+    SELECT w.warehouse_id, z.zone_id, 'ZONE-A-SHELF-02', 'ACTIVE'
+    FROM WAREHOUSE w, STORAGE_ZONE z
+    WHERE w.warehouse_name = N'Kho Ha Noi A' AND z.zone_name = N'Zone A-Normal';
+END;
+
+IF NOT EXISTS (SELECT 1 FROM STORAGE_LOCATION WHERE location_code = 'ZONE-A-SHELF-03')
+BEGIN
+    INSERT INTO STORAGE_LOCATION(warehouse_id, zone_id, location_code, status)
+    SELECT w.warehouse_id, z.zone_id, 'ZONE-A-SHELF-03', 'ACTIVE'
+    FROM WAREHOUSE w, STORAGE_ZONE z
+    WHERE w.warehouse_name = N'Kho Ha Noi A' AND z.zone_name = N'Zone A-Normal';
+END;
+
+/* Storage locations - Zone A-Special */
+IF NOT EXISTS (SELECT 1 FROM STORAGE_LOCATION WHERE location_code = 'ZONE-A-DRY-01')
+BEGIN
+    INSERT INTO STORAGE_LOCATION(warehouse_id, zone_id, location_code, status)
+    SELECT w.warehouse_id, z.zone_id, 'ZONE-A-DRY-01', 'ACTIVE'
+    FROM WAREHOUSE w, STORAGE_ZONE z
+    WHERE w.warehouse_name = N'Kho Ha Noi A' AND z.zone_name = N'Zone A-Special';
+END;
+
+/* Storage locations - Zone B-Dry */
+IF NOT EXISTS (SELECT 1 FROM STORAGE_LOCATION WHERE location_code = 'ZONE-B-DRY-01')
+BEGIN
+    INSERT INTO STORAGE_LOCATION(warehouse_id, zone_id, location_code, status)
+    SELECT w.warehouse_id, z.zone_id, 'ZONE-B-DRY-01', 'ACTIVE'
+    FROM WAREHOUSE w, STORAGE_ZONE z
+    WHERE w.warehouse_name = N'Kho Ha Noi B' AND z.zone_name = N'Zone B-Dry';
+END;
+
+/* 10) Sample IMPORT ORDERS - Multiple statuses for testing */
+
+/* Import Order 1 - CREATED Status */
+IF NOT EXISTS (SELECT 1 FROM IMPORT_ORDER WHERE invoice_number = 'INV-IMPORT-001')
+BEGIN
+    INSERT INTO IMPORT_ORDER(warehouse_id, import_date, supplier_name, invoice_number, zone, shelf, position, receive_date, received_by, description, status)
+    SELECT w.warehouse_id, CAST(GETDATE() AS DATE), N'Cong ty AAA Vietnam', 'INV-IMPORT-001', 'Zone A-Normal', 'SHELF-01', 'POS-01', DATEADD(DAY, -5, CAST(GETDATE() AS DATE)), N'Nguyen Van A', N'Nhap gao ST25 - chung loai A', 'CREATED'
+    FROM WAREHOUSE w
+    WHERE w.warehouse_name = N'Kho Ha Noi A';
+END;
+
+/* Import Order 2 - APPROVED Status */
+IF NOT EXISTS (SELECT 1 FROM IMPORT_ORDER WHERE invoice_number = 'INV-IMPORT-002')
+BEGIN
+    INSERT INTO IMPORT_ORDER(warehouse_id, import_date, supplier_name, invoice_number, zone, shelf, position, receive_date, received_by, description, status)
+    SELECT w.warehouse_id, CAST(DATEADD(DAY, -3, GETDATE()) AS DATE), N'Cong ty BBB Vietnam', 'INV-IMPORT-002', 'Zone A-Normal', 'SHELF-02', 'POS-02', DATEADD(DAY, -3, CAST(GETDATE() AS DATE)), N'Tran Thi B', N'Nhap bap hat kho - chat luong cao', 'APPROVED'
+    FROM WAREHOUSE w
+    WHERE w.warehouse_name = N'Kho Ha Noi A';
+END;
+
+/* Import Order 3 - RECEIVED Status */
+IF NOT EXISTS (SELECT 1 FROM IMPORT_ORDER WHERE invoice_number = 'INV-IMPORT-003')
+BEGIN
+    INSERT INTO IMPORT_ORDER(warehouse_id, import_date, supplier_name, invoice_number, zone, shelf, position, receive_date, received_by, description, status)
+    SELECT w.warehouse_id, CAST(DATEADD(DAY, -7, GETDATE()) AS DATE), N'Cong ty CCC Import', 'INV-IMPORT-003', 'Zone B-Dry', 'SHELF-B1', 'POS-B1', DATEADD(DAY, -6, CAST(GETDATE() AS DATE)), N'Le Van C', N'Nhap lua mi tu Uc - dang lau', 'RECEIVED'
+    FROM WAREHOUSE w
+    WHERE w.warehouse_name = N'Kho Ha Noi B';
+END;
+
+/* Import Order 4 - COMPLETED Status */
+IF NOT EXISTS (SELECT 1 FROM IMPORT_ORDER WHERE invoice_number = 'INV-IMPORT-004')
+BEGIN
+    INSERT INTO IMPORT_ORDER(warehouse_id, import_date, supplier_name, invoice_number, zone, shelf, position, receive_date, received_by, description, status)
+    SELECT w.warehouse_id, CAST(DATEADD(DAY, -14, GETDATE()) AS DATE), N'Cong ty DDD Vietnam', 'INV-IMPORT-004', 'Zone A-Normal', 'SHELF-03', 'POS-03', DATEADD(DAY, -13, CAST(GETDATE()) AS DATE), N'Pham Thanh D', N'Nhap gao - tang hang hoan thanh', 'COMPLETED'
+    FROM WAREHOUSE w
+    WHERE w.warehouse_name = N'Kho Ha Noi A';
+END;
+
+/* 11) Sample IMPORT DETAILS - For each import order */
+
+/* Details for Import Order 1 (INV-IMPORT-001) - 2 products */
+IF NOT EXISTS (SELECT 1 FROM IMPORT_DETAIL WHERE import_id = (SELECT import_id FROM IMPORT_ORDER WHERE invoice_number = 'INV-IMPORT-001') AND batch_code = 'BATCH-RICE-001')
+BEGIN
+    INSERT INTO IMPORT_DETAIL(import_id, product_id, batch_code, quantity, unit, manufacturing_date, expiry_date, quality, notes)
+    SELECT io.import_id, p.product_id, 'BATCH-RICE-001', 500, N'KG', DATEADD(DAY, -365, CAST(GETDATE() AS DATE)), DATEADD(DAY, 365, CAST(GETDATE() AS DATE)), N'Grade A', N'Hop che luong tot'
+    FROM IMPORT_ORDER io, PRODUCT p
+    WHERE io.invoice_number = 'INV-IMPORT-001' AND p.product_code = 'RICE-01';
+END;
+
+IF NOT EXISTS (SELECT 1 FROM IMPORT_DETAIL WHERE import_id = (SELECT import_id FROM IMPORT_ORDER WHERE invoice_number = 'INV-IMPORT-001') AND batch_code = 'BATCH-RICE-002')
+BEGIN
+    INSERT INTO IMPORT_DETAIL(import_id, product_id, batch_code, quantity, unit, manufacturing_date, expiry_date, quality, notes)
+    SELECT io.import_id, p.product_id, 'BATCH-RICE-002', 300, N'KG', DATEADD(DAY, -350, CAST(GETDATE()) AS DATE), DATEADD(DAY, 370, CAST(GETDATE()) AS DATE), N'Grade A', N'Hop che luong tot'
+    FROM IMPORT_ORDER io, PRODUCT p
+    WHERE io.invoice_number = 'INV-IMPORT-001' AND p.product_code = 'RICE-01';
+END;
+
+/* Details for Import Order 2 (INV-IMPORT-002) - 1 product */
+IF NOT EXISTS (SELECT 1 FROM IMPORT_DETAIL WHERE import_id = (SELECT import_id FROM IMPORT_ORDER WHERE invoice_number = 'INV-IMPORT-002') AND batch_code = 'BATCH-CORN-001')
+BEGIN
+    INSERT INTO IMPORT_DETAIL(import_id, product_id, batch_code, quantity, unit, manufacturing_date, expiry_date, quality, notes)
+    SELECT io.import_id, p.product_id, 'BATCH-CORN-001', 400, N'KG', DATEADD(DAY, -300, CAST(GETDATE()) AS DATE), DATEADD(DAY, 400, CAST(GETDATE()) AS DATE), N'Grade A', N'Bap hat kho, rat tot'
+    FROM IMPORT_ORDER io, PRODUCT p
+    WHERE io.invoice_number = 'INV-IMPORT-002' AND p.product_code = 'CORN-01';
+END;
+
+/* Details for Import Order 3 (INV-IMPORT-003) - 1 product */
+IF NOT EXISTS (SELECT 1 FROM IMPORT_DETAIL WHERE import_id = (SELECT import_id FROM IMPORT_ORDER WHERE invoice_number = 'INV-IMPORT-003') AND batch_code = 'BATCH-WHEAT-001')
+BEGIN
+    INSERT INTO IMPORT_DETAIL(import_id, product_id, batch_code, quantity, unit, manufacturing_date, expiry_date, quality, notes)
+    SELECT io.import_id, p.product_id, 'BATCH-WHEAT-001', 600, N'KG', DATEADD(DAY, -400, CAST(GETDATE()) AS DATE), DATEADD(DAY, 500, CAST(GETDATE()) AS DATE), N'Premium', N'Lua mi Uc chat long lanh'
+    FROM IMPORT_ORDER io, PRODUCT p
+    WHERE io.invoice_number = 'INV-IMPORT-003' AND p.product_code = 'WHEAT-01';
+END;
+
+/* Details for Import Order 4 (INV-IMPORT-004) - 2 products */
+IF NOT EXISTS (SELECT 1 FROM IMPORT_DETAIL WHERE import_id = (SELECT import_id FROM IMPORT_ORDER WHERE invoice_number = 'INV-IMPORT-004') AND batch_code = 'BATCH-RICE-003')
+BEGIN
+    INSERT INTO IMPORT_DETAIL(import_id, product_id, batch_code, quantity, unit, manufacturing_date, expiry_date, quality, notes)
+    SELECT io.import_id, p.product_id, 'BATCH-RICE-003', 700, N'KG', DATEADD(DAY, -380, CAST(GETDATE()) AS DATE), DATEADD(DAY, 350, CAST(GETDATE()) AS DATE), N'Grade A', N'Gao ST25 chat luong tot'
+    FROM IMPORT_ORDER io, PRODUCT p
+    WHERE io.invoice_number = 'INV-IMPORT-004' AND p.product_code = 'RICE-01';
+END;
+
+IF NOT EXISTS (SELECT 1 FROM IMPORT_DETAIL WHERE import_id = (SELECT import_id FROM IMPORT_ORDER WHERE invoice_number = 'INV-IMPORT-004') AND batch_code = 'BATCH-CORN-002')
+BEGIN
+    INSERT INTO IMPORT_DETAIL(import_id, product_id, batch_code, quantity, unit, manufacturing_date, expiry_date, quality, notes)
+    SELECT io.import_id, p.product_id, 'BATCH-CORN-002', 250, N'KG', DATEADD(DAY, -280, CAST(GETDATE()) AS DATE), DATEADD(DAY, 420, CAST(GETDATE()) AS DATE), N'Grade B', N'Bap hat kho, bao quan tot'
+    FROM IMPORT_ORDER io, PRODUCT p
+    WHERE io.invoice_number = 'INV-IMPORT-004' AND p.product_code = 'CORN-01';
+END;
+
+/* 12) Sample INVENTORY BATCHES - For export testing */
+
+/* Batch 1 - RICE in Location A-SHELF-01 */
+IF NOT EXISTS (SELECT 1 FROM INVENTORY_BATCH WHERE batch_code = 'BATCH-RICE-001')
+BEGIN
+    INSERT INTO INVENTORY_BATCH(product_id, location_id, batch_code, quantity, import_date, expiry_date, status)
+    SELECT p.product_id, l.location_id, 'BATCH-RICE-001', 500, DATEADD(DAY, -60, CAST(GETDATE()) AS DATE), DATEADD(DAY, 300, CAST(GETDATE()) AS DATE), 'AVAILABLE'
+    FROM PRODUCT p, STORAGE_LOCATION l
+    WHERE p.product_code = 'RICE-01' AND l.location_code = 'ZONE-A-SHELF-01';
+END;
+
+/* Batch 2 - CORN in Location A-SHELF-02 */
+IF NOT EXISTS (SELECT 1 FROM INVENTORY_BATCH WHERE batch_code = 'BATCH-CORN-001')
+BEGIN
+    INSERT INTO INVENTORY_BATCH(product_id, location_id, batch_code, quantity, import_date, expiry_date, status)
+    SELECT p.product_id, l.location_id, 'BATCH-CORN-001', 400, DATEADD(DAY, -45, CAST(GETDATE()) AS DATE), DATEADD(DAY, 350, CAST(GETDATE()) AS DATE), 'AVAILABLE'
+    FROM PRODUCT p, STORAGE_LOCATION l
+    WHERE p.product_code = 'CORN-01' AND l.location_code = 'ZONE-A-SHELF-02';
+END;
+
+/* Batch 3 - WHEAT in Location B-DRY-01 */
+IF NOT EXISTS (SELECT 1 FROM INVENTORY_BATCH WHERE batch_code = 'BATCH-WHEAT-001')
+BEGIN
+    INSERT INTO INVENTORY_BATCH(product_id, location_id, batch_code, quantity, import_date, expiry_date, status)
+    SELECT p.product_id, l.location_id, 'BATCH-WHEAT-001', 600, DATEADD(DAY, -90, CAST(GETDATE()) AS DATE), DATEADD(DAY, 400, CAST(GETDATE()) AS DATE), 'AVAILABLE'
+    FROM PRODUCT p, STORAGE_LOCATION l
+    WHERE p.product_code = 'WHEAT-01' AND l.location_code = 'ZONE-B-DRY-01';
+END;
+
+/* Batch 4 - Additional RICE batch */
+IF NOT EXISTS (SELECT 1 FROM INVENTORY_BATCH WHERE batch_code = 'BATCH-RICE-002')
+BEGIN
+    INSERT INTO INVENTORY_BATCH(product_id, location_id, batch_code, quantity, import_date, expiry_date, status)
+    SELECT p.product_id, l.location_id, 'BATCH-RICE-002', 300, DATEADD(DAY, -30, CAST(GETDATE()) AS DATE), DATEADD(DAY, 330, CAST(GETDATE()) AS DATE), 'AVAILABLE'
+    FROM PRODUCT p, STORAGE_LOCATION l
+    WHERE p.product_code = 'RICE-01' AND l.location_code = 'ZONE-A-SHELF-03';
+END;
+
+/* 13) Sample EXPORT ORDERS - Multiple statuses for testing */
+
+/* Export Order 1 - DRAFT Status */
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-DRAFT-001')
+BEGIN
+    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, created_by)
+    VALUES ('EXP-DRAFT-001', N'Cong ty An Phat', N'Kho Ha Noi A', 200, 'DRAFT', DATEADD(HOUR, -12, SYSDATETIME()), N'staff');
+END;
+
+/* Export Order 2 - APPROVED Status */
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-APPROVED-001')
+BEGIN
+    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, created_by)
+    VALUES ('EXP-APPROVED-001', N'Cong ty Minh Chau', N'Kho Ha Noi A', 450, 'APPROVED', DATEADD(HOUR, -24, SYSDATETIME()), N'manager');
+END;
+
+/* Export Order 3 - IN_PROGRESS Status */
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-PROGRESS-001')
+BEGIN
+    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, created_by)
+    VALUES ('EXP-PROGRESS-001', N'Cong ty An Phat', N'Kho Ha Noi B', 600, 'IN_PROGRESS', DATEADD(HOUR, -48, SYSDATETIME()), N'staff');
+END;
+
+/* Export Order 4 - COMPLETED Status */
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-COMPLETED-001')
+BEGIN
+    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, created_by)
+    VALUES ('EXP-COMPLETED-001', N'Cong ty Minh Chau', N'Kho Ha Noi A', 350, 'COMPLETED', DATEADD(DAY, -5, SYSDATETIME()), N'manager');
+END;
+
+/* 14) Sample EXPORT ORDER ITEMS - For each export order */
+
+/* Items for Export Order 1 (EXP-DRAFT-001) */
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER_ITEM WHERE export_order_id = (SELECT id FROM EXPORT_ORDER WHERE export_code = 'EXP-DRAFT-001') AND product_id = (SELECT product_id FROM PRODUCT WHERE product_code = 'RICE-01'))
+BEGIN
+    INSERT INTO EXPORT_ORDER_ITEM(export_order_id, product_id, quantity)
+    SELECT e.id, p.product_id, 200
+    FROM EXPORT_ORDER e, PRODUCT p
+    WHERE e.export_code = 'EXP-DRAFT-001' AND p.product_code = 'RICE-01';
+END;
+
+/* Items for Export Order 2 (EXP-APPROVED-001) */
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER_ITEM WHERE export_order_id = (SELECT id FROM EXPORT_ORDER WHERE export_code = 'EXP-APPROVED-001') AND product_id = (SELECT product_id FROM PRODUCT WHERE product_code = 'RICE-01'))
+BEGIN
+    INSERT INTO EXPORT_ORDER_ITEM(export_order_id, product_id, quantity)
+    SELECT e.id, p.product_id, 250
+    FROM EXPORT_ORDER e, PRODUCT p
+    WHERE e.export_code = 'EXP-APPROVED-001' AND p.product_code = 'RICE-01';
+END;
+
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER_ITEM WHERE export_order_id = (SELECT id FROM EXPORT_ORDER WHERE export_code = 'EXP-APPROVED-001') AND product_id = (SELECT product_id FROM PRODUCT WHERE product_code = 'CORN-01'))
+BEGIN
+    INSERT INTO EXPORT_ORDER_ITEM(export_order_id, product_id, quantity)
+    SELECT e.id, p.product_id, 200
+    FROM EXPORT_ORDER e, PRODUCT p
+    WHERE e.export_code = 'EXP-APPROVED-001' AND p.product_code = 'CORN-01';
+END;
+
+/* Items for Export Order 3 (EXP-PROGRESS-001) */
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER_ITEM WHERE export_order_id = (SELECT id FROM EXPORT_ORDER WHERE export_code = 'EXP-PROGRESS-001') AND product_id = (SELECT product_id FROM PRODUCT WHERE product_code = 'WHEAT-01'))
+BEGIN
+    INSERT INTO EXPORT_ORDER_ITEM(export_order_id, product_id, quantity)
+    SELECT e.id, p.product_id, 600
+    FROM EXPORT_ORDER e, PRODUCT p
+    WHERE e.export_code = 'EXP-PROGRESS-001' AND p.product_code = 'WHEAT-01';
+END;
+
+/* Items for Export Order 4 (EXP-COMPLETED-001) */
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER_ITEM WHERE export_order_id = (SELECT id FROM EXPORT_ORDER WHERE export_code = 'EXP-COMPLETED-001') AND product_id = (SELECT product_id FROM PRODUCT WHERE product_code = 'RICE-01'))
+BEGIN
+    INSERT INTO EXPORT_ORDER_ITEM(export_order_id, product_id, quantity)
+    SELECT e.id, p.product_id, 250
+    FROM EXPORT_ORDER e, PRODUCT p
+    WHERE e.export_code = 'EXP-COMPLETED-001' AND p.product_code = 'RICE-01';
+END;
+
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER_ITEM WHERE export_order_id = (SELECT id FROM EXPORT_ORDER WHERE export_code = 'EXP-COMPLETED-001') AND product_id = (SELECT product_id FROM PRODUCT WHERE product_code = 'CORN-01'))
+BEGIN
+    INSERT INTO EXPORT_ORDER_ITEM(export_order_id, product_id, quantity)
+    SELECT e.id, p.product_id, 100
+    FROM EXPORT_ORDER e, PRODUCT p
+    WHERE e.export_code = 'EXP-COMPLETED-001' AND p.product_code = 'CORN-01';
+END;
