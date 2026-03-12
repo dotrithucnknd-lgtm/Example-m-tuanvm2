@@ -1,4 +1,4 @@
-package com.cereal_management.controller;
+﻿package com.cereal_management.controller;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -264,3 +264,4 @@ public class DashboardController {
         return value != null ? value : 0L;
     }
 }
+

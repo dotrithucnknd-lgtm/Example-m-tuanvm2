@@ -87,7 +87,7 @@
     </style>
 </head>
 <body>
-<div th:replace="fragments/header :: header"></div>
+<div th:replace="~{fragments/header :: header}"></div>
 
 <main class="container dashboard-page">
     <section class="dashboard-head">
@@ -132,9 +132,10 @@
                 <strong>Nhật ký hệ thống</strong>
                 <span>Lịch sử thao tác và thay đổi dữ liệu</span>
             </a>
-            <a href="/users" class="feature-card feature-link">
-                <h3>User Management</h3>
-                <p>Create, edit, and manage user accounts.</p>
+            <a href="/users" class="menu-item" sec:authorize="hasRole('ADMIN')">
+                <strong>Quản lý người dùng</strong>
+                <span>Tạo, chỉnh sửa và phân quyền tài khoản</span>
+            </a>
             <a href="/settings" class="menu-item" sec:authorize="hasRole('ADMIN')">
                 <strong>Cấu hình</strong>
                 <span>Thiết lập hệ thống và dữ liệu chuẩn</span>
@@ -225,16 +226,19 @@
     </section>
 </main>
 
-<div th:replace="fragments/footer :: footer"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
 
 <script th:src="@{/js/dashboard-chart.js}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const filterType = document.getElementById('filterType');
+        if (!filterType) {
+            return;
+        }
         loadChartData();
-    });
-
-    document.getElementById('filterType').addEventListener('change', function() {
-        loadChartData();
+        filterType.addEventListener('change', function() {
+            loadChartData();
+        });
     });
 </script>
 </body>
