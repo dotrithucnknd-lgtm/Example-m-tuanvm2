@@ -43,6 +43,7 @@
             </div>
 
             <div class="exl-actions">
+                <a class="exl-btn exl-btn-secondary" th:href="@{/export}">Back</a>
                 <button class="exl-btn exl-btn-secondary" type="submit">Apply</button>
                 <a class="exl-btn exl-btn-secondary" th:href="@{/exports}">Reset</a>
                 <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"

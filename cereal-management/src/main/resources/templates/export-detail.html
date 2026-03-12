@@ -91,6 +91,7 @@
 
         <div class="exd-actions">
             <a class="exd-btn exd-btn-secondary" th:href="@{/exports}">Back to List</a>
+            <a class="exd-btn exd-btn-secondary" th:href="@{/export}">Back to Export Management</a>
 
             <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
                th:if="${canEdit}" class="exd-btn exd-btn-secondary" th:href="@{/export/create}">Edit</a>
