@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var checkAll = document.getElementById("checkAllRows");
     var selectedCount = document.getElementById("selectedCount");
     var rowChecks = document.querySelectorAll(".row-check");
+    var bulkBar = document.getElementById("bulkBar");
 
     if (checkAll) {
         checkAll.addEventListener("change", function () {
@@ -46,5 +47,8 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
         selectedCount.textContent = selected + " dòng đã chọn";
+        if (bulkBar) {
+            bulkBar.classList.toggle("is-active", selected > 0);
+        }
     }
 });

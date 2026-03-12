@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
@@ -12,8 +12,12 @@
 
 <main class="efc-main">
     <section class="efc-card">
-        <h1 class="efc-title">Biểu mẫu tạo đơn xuất</h1>
-        <p class="efc-subtitle">Tạo đơn xuất theo từng bước, có kiểm tra dữ liệu và hỗ trợ import hàng loạt.</p>
+        <div class="efc-header">
+            <div>
+                <h1 class="efc-title">Biểu mẫu tạo đơn xuất</h1>
+                <p class="efc-subtitle">Nhập dữ liệu theo từng bước, có kiểm tra dữ liệu và hỗ trợ thao tác nhanh.</p>
+            </div>
+        </div>
 
         <div class="efc-alert efc-alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
         <div class="efc-alert efc-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
@@ -21,99 +25,101 @@
         <ol class="efc-steps" id="efcSteps">
             <li class="is-active">Thông tin chung</li>
             <li>Dòng hàng</li>
-            <li>Chứng từ</li>
             <li>Rà soát</li>
         </ol>
 
         <form id="exportForm" class="efc-form" method="post" th:action="@{/export/draft}">
             <section class="efc-step-panel is-active" data-step="0">
-                <div class="efc-grid">
-                    <label class="efc-field">
-                        <span>Mã đơn xuất</span>
-                        <input type="text" name="exportCode" th:value="${exportCode}" readonly>
-                    </label>
-                    <label class="efc-field">
-                        <span>Trạng thái</span>
-                        <input type="text" name="statusLabel" th:value="${defaultStatus}" readonly>
-                    </label>
-                    <label class="efc-field">
-                        <span>Đối tác</span>
-                        <select id="partnerId" name="partnerId" required>
-                            <option value="">Chọn đối tác</option>
-                            <option th:each="p : ${partners}"
-                                    th:value="${p.partnerId}"
-                                    th:text="${p.partnerName}"
-                                    th:data-name="${p.partnerName}"
-                                    th:data-status="${p.status}">
-                            </option>
-                        </select>
-                    </label>
-                    <label class="efc-field">
-                        <span>Kho xuất</span>
-                        <select id="warehouseId" name="warehouseId" required>
-                            <option value="">Chọn kho</option>
-                            <option th:each="w : ${warehouses}"
-                                    th:value="${w.warehouseId}"
-                                    th:text="${w.warehouseName}"
-                                    th:data-name="${w.warehouseName}"
-                                    th:data-address="${w.address}"
-                                    th:data-condition="${w.conditionType}">
-                            </option>
-                        </select>
-                    </label>
-                    <label class="efc-field">
-                        <span>Ngày xuất</span>
-                        <input type="date" id="exportDate" name="exportDate" required>
-                    </label>
-                    <label class="efc-field">
-                        <span>Quốc gia đích</span>
-                        <select id="destinationCountry" name="destinationCountry" required>
-                            <option value="">Chọn quốc gia</option>
-                            <option th:each="country : ${destinationCountries}" th:value="${country}" th:text="${country}"></option>
-                        </select>
-                    </label>
-                    <label class="efc-field">
-                        <span>Phương thức vận chuyển</span>
-                        <select id="transportMode" name="transportMode" required>
-                            <option value="">Chọn phương thức</option>
-                            <option th:each="mode : ${transportModes}" th:value="${mode}" th:text="${mode}"></option>
-                        </select>
-                    </label>
-                    <label class="efc-field">
-                        <span>Incoterm</span>
-                        <select id="incoterm" name="incoterm" required>
-                            <option value="">Chọn incoterm</option>
-                            <option th:each="term : ${incoterms}" th:value="${term}" th:text="${term}"></option>
-                        </select>
-                    </label>
-                    <label class="efc-field">
-                        <span>Loại hàng</span>
-                        <select id="cargoType" name="cargoType" required>
-                            <option value="">Chọn loại hàng</option>
-                            <option th:each="cargoType : ${cargoTypes}" th:value="${cargoType}" th:text="${cargoType}"></option>
-                        </select>
-                    </label>
-                </div>
+                <div class="efc-step-grid">
+                    <div class="efc-grid">
+                        <label class="efc-field">
+                            <span>Mã đơn xuất</span>
+                            <input type="text" name="exportCode" th:value="${exportCode}" readonly>
+                        </label>
+                        <label class="efc-field">
+                            <span>Trạng thái</span>
+                            <input type="text" name="statusLabel" th:value="${defaultStatus}" readonly>
+                        </label>
+                        <label class="efc-field">
+                            <span>Đối tác</span>
+                            <select id="partnerId" name="partnerId" required>
+                                <option value="">Chọn đối tác</option>
+                                <option th:each="p : ${partners}"
+                                        th:value="${p.partnerId}"
+                                        th:text="${p.partnerName}"
+                                        th:data-name="${p.partnerName}"
+                                        th:data-status="${p.status}">
+                                </option>
+                            </select>
+                        </label>
+                        <label class="efc-field">
+                            <span>Kho xuất</span>
+                            <select id="warehouseId" name="warehouseId" required>
+                                <option value="">Chọn kho</option>
+                                <option th:each="w : ${warehouses}"
+                                        th:value="${w.warehouseId}"
+                                        th:text="${w.warehouseName}"
+                                        th:data-name="${w.warehouseName}"
+                                        th:data-address="${w.address}"
+                                        th:data-condition="${w.conditionType}">
+                                </option>
+                            </select>
+                        </label>
+                        <label class="efc-field">
+                            <span>Ngày xuất</span>
+                            <input type="date" id="exportDate" name="exportDate" required>
+                        </label>
+                        <label class="efc-field">
+                            <span>Quốc gia đích</span>
+                            <select id="destinationCountry" name="destinationCountry" required>
+                                <option value="">Chọn quốc gia</option>
+                                <option th:each="country : ${destinationCountries}"
+                                        th:value="${country}"
+                                        th:text="${country}"
+                                        th:selected="${country == 'VN'}"></option>
+                            </select>
+                        </label>
+                        <label class="efc-field">
+                            <span>Phương thức vận chuyển</span>
+                            <select id="transportMode" name="transportMode" required>
+                                <option value="">Chọn phương thức</option>
+                                <option th:each="mode : ${transportModes}" th:value="${mode}" th:text="${mode}"></option>
+                            </select>
+                        </label>
+                        <label class="efc-field">
+                            <span>Loại hàng</span>
+                            <select id="cargoType" name="cargoType" required>
+                                <option value="">Chọn loại hàng</option>
+                                <option th:each="cargoType : ${cargoTypes}" th:value="${cargoType}" th:text="${cargoType}"></option>
+                            </select>
+                        </label>
+                    </div>
 
-                <div class="efc-master-panels">
-                    <article class="efc-master-card">
-                        <h3>Tự điền từ dữ liệu đối tác</h3>
-                        <p><strong>Tên:</strong> <span id="partnerNamePreview">-</span></p>
-                        <p><strong>Trạng thái:</strong> <span id="partnerStatusPreview">-</span></p>
-                    </article>
-                    <article class="efc-master-card">
-                        <h3>Tự điền từ dữ liệu kho</h3>
-                        <p><strong>Tên kho:</strong> <span id="warehouseNamePreview">-</span></p>
-                        <p><strong>Địa chỉ:</strong> <span id="warehouseAddressPreview">-</span></p>
-                        <p><strong>Điều kiện kho:</strong> <span id="warehouseConditionPreview">-</span></p>
-                    </article>
+                    <aside class="efc-aside">
+                        <div class="efc-master-panels">
+                            <article class="efc-master-card">
+                                <h3>Tự điền từ dữ liệu đối tác</h3>
+                                <p><strong>Tên:</strong> <span id="partnerNamePreview">-</span></p>
+                                <p><strong>Trạng thái:</strong> <span id="partnerStatusPreview">-</span></p>
+                            </article>
+                            <article class="efc-master-card">
+                                <h3>Tự điền từ dữ liệu kho</h3>
+                                <p><strong>Tên kho:</strong> <span id="warehouseNamePreview">-</span></p>
+                                <p><strong>Địa chỉ:</strong> <span id="warehouseAddressPreview">-</span></p>
+                                <p><strong>Điều kiện kho:</strong> <span id="warehouseConditionPreview">-</span></p>
+                            </article>
+                        </div>
+                    </aside>
                 </div>
             </section>
 
             <section class="efc-step-panel" data-step="1">
                 <div class="efc-products">
                     <div class="efc-products-head">
-                        <h2>Dòng hàng xuất</h2>
+                        <div>
+                            <h2>Dòng hàng xuất</h2>
+                            <p class="efc-helper">Quy ước: 10 kg = 1 bao, 10 bao = 1 thùng.</p>
+                        </div>
                         <button type="button" id="addRowBtn" class="efc-btn efc-btn-secondary">+ Thêm dòng</button>
                     </div>
 
@@ -154,61 +160,38 @@
                             </tbody>
                         </table>
                     </div>
-                </div>
 
-                <div class="efc-import-box">
-                    <h3>Import hàng loạt và mapping cột (CSV/XML)</h3>
-                    <div class="efc-import-controls">
-                        <select id="importFormat">
-                            <option value="csv">CSV</option>
-                            <option value="xml">XML</option>
-                        </select>
-                        <input id="importFile" type="file" accept=".csv,.xml">
-                        <button type="button" id="parseImportBtn" class="efc-btn efc-btn-secondary">Đọc file</button>
+                    <div class="efc-totals" id="efcTotals" aria-live="polite">
+                        <div class="efc-total-card">
+                            <span>Tổng (kg)</span>
+                            <strong id="efcTotalKg">0</strong>
+                        </div>
+                        <div class="efc-total-card">
+                            <span>Tổng (bao)</span>
+                            <strong id="efcTotalBao">0</strong>
+                        </div>
+                        <div class="efc-total-card">
+                            <span>Tổng (thùng)</span>
+                            <strong id="efcTotalThung">0</strong>
+                        </div>
                     </div>
-                    <div id="mappingBox" class="efc-mapping-box"></div>
                 </div>
             </section>
 
             <section class="efc-step-panel" data-step="2">
-                <div class="efc-docs-head">
-                    <h2>Mẫu chứng từ và kiểm tra trước khi gửi</h2>
-                    <p id="requiredDocsHint">Chứng từ bắt buộc sẽ thay đổi theo quốc gia, loại hàng và phương thức vận chuyển.</p>
-                </div>
-                <div class="efc-doc-grid" id="docGrid">
-                    <label class="efc-doc-item">
-                        <input type="checkbox" data-doc="COMMERCIAL_INVOICE">
-                        Hóa đơn thương mại
-                    </label>
-                    <label class="efc-doc-item">
-                        <input type="checkbox" data-doc="PACKING_LIST">
-                        Phiếu đóng gói
-                    </label>
-                    <label class="efc-doc-item">
-                        <input type="checkbox" data-doc="COO">
-                        Giấy chứng nhận xuất xứ (COO)
-                    </label>
-                    <label class="efc-doc-item">
-                        <input type="checkbox" data-doc="SLI">
-                        Chỉ dẫn giao hàng của chủ hàng (SLI)
-                    </label>
-                    <label class="efc-doc-item">
-                        <input type="checkbox" data-doc="EEI_AES">
-                        EEI / AES
-                    </label>
-                </div>
-            </section>
-
-            <section class="efc-step-panel" data-step="3">
                 <h2>Rà soát trước khi gửi</h2>
                 <div id="reviewSummary" class="efc-review-box"></div>
             </section>
 
             <div class="efc-actions">
-                <button id="prevStepBtn" type="button" class="efc-btn efc-btn-secondary">Quay lại</button>
-                <button id="nextStepBtn" type="button" class="efc-btn efc-btn-secondary">Tiếp theo</button>
-                <button type="submit" class="efc-btn efc-btn-primary" data-submit-mode="draft">Lưu bản nháp</button>
-                <button type="submit" class="efc-btn efc-btn-accent" data-submit-mode="submit">Gửi duyệt</button>
+                <div class="efc-actions-left">
+                    <button id="prevStepBtn" type="button" class="efc-btn efc-btn-secondary">Quay lại</button>
+                    <button id="nextStepBtn" type="button" class="efc-btn efc-btn-secondary">Tiếp theo</button>
+                </div>
+                <div class="efc-actions-right">
+                    <button type="submit" class="efc-btn efc-btn-primary" data-submit-mode="draft">Lưu bản nháp</button>
+                    <button type="submit" class="efc-btn efc-btn-accent" data-submit-mode="submit">Gửi duyệt</button>
+                </div>
             </div>
         </form>
     </section>

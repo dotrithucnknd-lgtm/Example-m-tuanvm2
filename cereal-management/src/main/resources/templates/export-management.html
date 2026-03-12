@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
@@ -11,23 +11,26 @@
 <div th:replace="fragments/export-taskbar :: taskbar('/home', 'Quản lý xuất hàng')"></div>
 
 <main class="xmg-main">
-    <section class="xmg-hero">
-        <div class="xmg-hero-text">
-            <p class="xmg-eyebrow">Khu vực nghiệp vụ xuất hàng</p>
+    <section class="xmg-header">
+        <div class="xmg-header-text">
+            <p class="xmg-eyebrow">Bảng điều hành xuất hàng</p>
             <h1>Quản lý xuất hàng</h1>
             <p class="xmg-subtitle">
-                Theo dõi trạng thái workflow, hàng đợi bị chặn và xử lý tác vụ vận hành.
+                Theo dõi trạng thái workflow, hàng đợi bị chặn và tải xử lý của đội ngũ theo thời gian thực.
             </p>
         </div>
-        <div class="xmg-hero-actions">
+        <div class="xmg-header-actions">
             <a class="xmg-btn xmg-btn-ghost" th:href="@{/exports}">Danh sách đơn xuất</a>
             <a class="xmg-btn xmg-btn-solid" th:href="@{/export/create}">Tạo đơn xuất</a>
         </div>
     </section>
 
-    <section class="xmg-panel">
+    <section class="xmg-panel xmg-panel-status">
         <div class="xmg-panel-head">
-            <h2>Tổng quan state machine</h2>
+            <div>
+                <h2>Trạng thái xử lý</h2>
+                <span class="xmg-note">Bấm vào thẻ để mở danh sách đã lọc theo trạng thái.</span>
+            </div>
             <button id="xmgRefreshBtn" class="xmg-btn xmg-btn-ghost" type="button">Làm mới</button>
         </div>
         <div id="xmgStatusCards" class="xmg-status-grid"></div>
@@ -55,34 +58,27 @@
 
         <article class="xmg-panel">
             <div class="xmg-panel-head">
-                <h2>Khối lượng theo người xử lý</h2>
+                <h2>Tải xử lý theo người</h2>
             </div>
             <ul id="xmgWorkloadList" class="xmg-workload-list"></ul>
         </article>
     </section>
 
-    <section class="xmg-panel">
+    <section class="xmg-panel xmg-panel-tools">
         <div class="xmg-panel-head">
-            <h2>Bảng điều khiển kiểm thử workflow</h2>
-            <span class="xmg-note">Console nhanh để kiểm thử API quản lý xuất hàng.</span>
+            <div>
+                <h2>Bảng thao tác nhanh</h2>
+                <span class="xmg-note">Khu vực thao tác nội bộ để kiểm thử workflow và ngoại lệ.</span>
+            </div>
         </div>
         <form id="xmgWorkflowForm" class="xmg-form">
             <label>
                 ID đơn xuất
                 <input id="xmgOrderId" type="number" min="1" required>
             </label>
-            <label>
-                ID người xử lý
-                <input id="xmgAssigneeId" type="number" min="1" required>
-            </label>
-            <label>
-                SLA (giờ)
-                <input id="xmgSlaHours" type="number" min="1" value="24" required>
-            </label>
             <div class="xmg-form-actions">
                 <button class="xmg-btn xmg-btn-solid" type="submit">Chạy workflow</button>
-                <button id="xmgShipBtn" class="xmg-btn xmg-btn-ghost" type="button">Đánh dấu đã giao</button>
-                <button id="xmgIssuesBtn" class="xmg-btn xmg-btn-ghost" type="button">Xem ngoại lệ</button>
+                <button id="xmgShipBtn" class="xmg-btn xmg-btn-ghost" type="button">Bắt đầu xuất</button>
             </div>
         </form>
         <pre id="xmgConsole" class="xmg-console">Sẵn sàng.</pre>

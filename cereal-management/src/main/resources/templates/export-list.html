@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
@@ -12,7 +12,7 @@
 <main class="exl-shell">
     <section class="exl-card">
         <header class="exl-header">
-            <div>
+            <div class="exl-header-text">
                 <h1 class="exl-title">Bảng vận hành xuất hàng</h1>
                 <p class="exl-subtitle">Quản lý đơn xuất theo rủi ro, ngoại lệ và thao tác xử lý</p>
             </div>
@@ -28,18 +28,20 @@
         <div class="exl-alert exl-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
         <form id="exportFilterForm" class="exl-search-bar" th:action="@{/exports}" method="get">
-            <input class="exl-input exl-input-search" type="text" name="keyword" placeholder="Tìm theo mã đơn / đối tác"
-                   th:value="${keyword}">
+            <div class="exl-search-group">
+                <input class="exl-input exl-input-search" type="text" name="keyword"
+                       placeholder="Tìm theo mã đơn / đối tác / quốc gia" th:value="${keyword}">
+                <button class="exl-btn exl-btn-primary" type="submit">Tìm</button>
+            </div>
 
             <div class="exl-inline-actions">
-                <button class="exl-btn exl-btn-primary" type="submit">Áp dụng bộ lọc</button>
                 <a class="exl-btn exl-btn-secondary" th:href="@{/exports}">Đặt lại</a>
                 <a class="exl-btn exl-btn-secondary"
-                   th:href="@{/exports/export-file(format='csv',keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},missingDoc=${missingDoc},overdueSla=${overdueSla})}">
+                   th:href="@{/exports/export-file(format='csv',keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},overdueSla=${overdueSla})}">
                     CSV
                 </a>
                 <a class="exl-btn exl-btn-secondary"
-                   th:href="@{/exports/export-file(format='xls',keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},missingDoc=${missingDoc},overdueSla=${overdueSla})}">
+                   th:href="@{/exports/export-file(format='xls',keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},overdueSla=${overdueSla})}">
                     XLS
                 </a>
             </div>
@@ -95,11 +97,6 @@
             </label>
 
             <label class="exl-check">
-                <input type="checkbox" name="missingDoc" value="true" th:checked="${missingDoc}" form="exportFilterForm">
-                Chỉ hiển thị thiếu chứng từ
-            </label>
-
-            <label class="exl-check">
                 <input type="checkbox" name="overdueSla" value="true" th:checked="${overdueSla}" form="exportFilterForm">
                 Chỉ hiển thị quá hạn SLA
             </label>
@@ -111,7 +108,6 @@
                 <input type="hidden" name="status" th:value="${status}">
                 <input type="hidden" name="riskLevel" th:value="${riskLevel}">
                 <input type="hidden" name="country" th:value="${country}">
-                <input type="hidden" name="missingDoc" th:value="${missingDoc}">
                 <input type="hidden" name="overdueSla" th:value="${overdueSla}">
 
                 <label class="exl-field exl-field-inline">
@@ -137,7 +133,7 @@
         </section>
 
         <form id="bulkActionForm" th:action="@{/exports/bulk-action}" method="post">
-            <div class="exl-bulk-bar">
+            <div id="bulkBar" class="exl-bulk-bar">
                 <div class="exl-bulk-left">
                     <strong>Thao tác hàng loạt</strong>
                     <span id="selectedCount" class="exl-selected-count">0 dòng đã chọn</span>
@@ -147,7 +143,6 @@
                         <option value="">Chọn thao tác</option>
                         <option value="ASSIGN">Gán người xử lý</option>
                         <option value="RELEASE">Mở khóa đơn bị chặn</option>
-                        <option value="REGENERATE_DOCS">Tái tạo chứng từ</option>
                     </select>
 
                     <select class="exl-select" name="assigneeUserId">
@@ -190,13 +185,12 @@
                         <td th:text="${item.destinationCountry}">US</td>
                         <td>
                             <span class="exl-badge exl-badge-draft" th:if="${item.status.name() == 'DRAFT'}">Bản nháp</span>
+                            <span class="exl-badge exl-badge-pending" th:if="${item.status.name() == 'PENDING_APPROVAL'}">Chờ duyệt</span>
                             <span class="exl-badge exl-badge-approved" th:if="${item.status.name() == 'APPROVED'}">Đã duyệt</span>
+                            <span class="exl-badge exl-badge-ready" th:if="${item.status.name() == 'READY_TO_SHIP'}">Chờ xuất kho</span>
+                            <span class="exl-badge exl-badge-intransit" th:if="${item.status.name() == 'IN_TRANSIT'}">Đang xuất</span>
                             <span class="exl-badge exl-badge-completed" th:if="${item.status.name() == 'COMPLETED'}">Hoàn tất</span>
-                            <span class="exl-badge exl-badge-blocked" th:if="${item.status.name() == 'BLOCKED'}">Bị chặn</span>
-                            <span class="exl-badge exl-badge-progress"
-                                  th:if="${item.status.name() == 'SCREENING' or item.status.name() == 'LICENSE_CHECK' or item.status.name() == 'CUSTOMS_FILING'}"
-                                  th:text="${item.status.name() == 'SCREENING' ? 'Sàng lọc' : (item.status.name() == 'LICENSE_CHECK' ? 'Kiểm tra giấy phép' : 'Khai báo hải quan')}"></span>
-                            <span class="exl-badge exl-badge-shipped" th:if="${item.status.name() == 'SHIPPED'}">Đã giao</span>
+                            <span class="exl-badge exl-badge-cancelled" th:if="${item.status.name() == 'CANCELLED'}">Đã hủy</span>
                         </td>
                         <td>
                             <span class="exl-risk exl-risk-high" th:if="${item.riskLevel == 'HIGH'}">Cao</span>
@@ -220,13 +214,13 @@
         <div class="exl-pagination" th:if="${exportPage.totalPages > 1}">
                 <a class="exl-btn exl-btn-secondary"
                th:if="${exportPage.hasPrevious()}"
-               th:href="@{/exports(page=${exportPage.number - 1},size=${size},keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},missingDoc=${missingDoc},overdueSla=${overdueSla},sortField=${sortField},sortDir=${sortDir},viewRole=${viewRole})}">
+               th:href="@{/exports(page=${exportPage.number - 1},size=${size},keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},overdueSla=${overdueSla},sortField=${sortField},sortDir=${sortDir},viewRole=${viewRole})}">
                 Trước
             </a>
             <span class="exl-page-indicator" th:text="${exportPage.number + 1} + ' / ' + ${exportPage.totalPages}"></span>
             <a class="exl-btn exl-btn-secondary"
                th:if="${exportPage.hasNext()}"
-               th:href="@{/exports(page=${exportPage.number + 1},size=${size},keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},missingDoc=${missingDoc},overdueSla=${overdueSla},sortField=${sortField},sortDir=${sortDir},viewRole=${viewRole})}">
+               th:href="@{/exports(page=${exportPage.number + 1},size=${size},keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},overdueSla=${overdueSla},sortField=${sortField},sortDir=${sortDir},viewRole=${viewRole})}">
                 Sau
             </a>
         </div>

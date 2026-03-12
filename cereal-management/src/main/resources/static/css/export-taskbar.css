@@ -1,9 +1,22 @@
+:root {
+    --kv-bg: #f5f7fb;
+    --kv-card: #ffffff;
+    --kv-ink: #1f2a37;
+    --kv-muted: #64748b;
+    --kv-border: #e2e8f0;
+    --kv-primary: #ff6a00;
+    --kv-primary-strong: #e85b00;
+    --kv-primary-soft: #fff3e8;
+    --kv-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --kv-radius: 12px;
+}
+
 .xmg-page,
 .exl-page,
 .efc-page,
 .exd-page {
     margin: 0;
-    padding-top: 84px;
+    padding-top: 76px;
 }
 
 .exp-taskbar {
@@ -12,14 +25,14 @@
     left: 0;
     right: 0;
     z-index: 1200;
-    height: 68px;
+    height: 64px;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 10px 16px;
-    background: #ffffff;
-    border-bottom: 1px solid #e1e6ed;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    background: var(--kv-card);
+    border-bottom: 1px solid var(--kv-border);
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
 }
 
 .exp-back-btn {
@@ -28,9 +41,9 @@
     top: 50%;
     transform: translateY(-50%);
     border-radius: 10px;
-    border: 1px solid #d7dde6;
-    color: #1a3a5f;
-    background: #f7f9fc;
+    border: 1px solid var(--kv-border);
+    color: var(--kv-ink);
+    background: #f8fafc;
     padding: 8px 12px;
     text-decoration: none;
     font-weight: 600;
@@ -38,7 +51,9 @@
 }
 
 .exp-back-btn:hover {
-    background: #e9eef5;
+    border-color: var(--kv-primary);
+    color: var(--kv-primary-strong);
+    background: var(--kv-primary-soft);
 }
 
 .exp-taskbar-center {
@@ -48,7 +63,7 @@
 }
 
 .exp-title {
-    color: #1a3a5f;
+    color: var(--kv-ink);
     font-size: 16px;
     letter-spacing: 0.02em;
 }
@@ -60,26 +75,26 @@
 }
 
 .exp-nav a {
-    color: #1a3a5f;
+    color: var(--kv-ink);
     text-decoration: none;
     font-size: 13px;
     font-weight: 600;
     padding: 6px 10px;
-    border-radius: 8px;
-    background: #f7f9fc;
-    border: 1px solid #d7dde6;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid var(--kv-border);
 }
 
 .exp-nav a:hover {
-    color: #ff6600;
-    border-color: #ff6600;
-    background: #fff8f2;
+    color: var(--kv-primary-strong);
+    border-color: var(--kv-primary);
+    background: var(--kv-primary-soft);
 }
 
 .exp-nav a.is-active {
     color: #ffffff;
-    border-color: #0f5499;
-    background: #1a5ca3;
+    border-color: var(--kv-primary-strong);
+    background: var(--kv-primary);
 }
 
 @media (max-width: 760px) {
@@ -87,12 +102,12 @@
     .exl-page,
     .efc-page,
     .exd-page {
-        padding-top: 122px;
+        padding-top: 112px;
     }
 
     .exp-taskbar {
         height: auto;
-        min-height: 92px;
+        min-height: 86px;
         align-items: flex-start;
         justify-content: flex-start;
         padding: 10px 12px;

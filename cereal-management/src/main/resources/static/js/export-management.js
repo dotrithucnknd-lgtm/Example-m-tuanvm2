@@ -6,19 +6,16 @@ document.addEventListener("DOMContentLoaded", function () {
     var refreshBtn = document.getElementById("xmgRefreshBtn");
     var workflowForm = document.getElementById("xmgWorkflowForm");
     var shipBtn = document.getElementById("xmgShipBtn");
-    var issuesBtn = document.getElementById("xmgIssuesBtn");
     var orderIdInput = document.getElementById("xmgOrderId");
-    var assigneeInput = document.getElementById("xmgAssigneeId");
-    var slaInput = document.getElementById("xmgSlaHours");
 
     var statusOrder = [
         "DRAFT",
-        "SCREENING",
-        "LICENSE_CHECK",
-        "CUSTOMS_FILING",
+        "PENDING_APPROVAL",
         "APPROVED",
-        "BLOCKED",
-        "SHIPPED"
+        "READY_TO_SHIP",
+        "IN_TRANSIT",
+        "COMPLETED",
+        "CANCELLED"
     ];
 
     if (!statusCardsEl || !workflowForm || !consoleEl) {
@@ -31,14 +28,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     workflowForm.addEventListener("submit", function (event) {
         event.preventDefault();
-        var payload = {
-            assigneeUserId: toNumber(assigneeInput.value),
-            slaHours: toNumber(slaInput.value)
-        };
         callApi(
             "/api/exports/" + orderIdInput.value + "/management/run",
             "POST",
-            payload,
+            {},
             "Chạy workflow thành công"
         ).then(loadSummary);
     });
@@ -48,17 +41,8 @@ document.addEventListener("DOMContentLoaded", function () {
             "/api/exports/" + orderIdInput.value + "/management/ship",
             "POST",
             null,
-            "Đánh dấu đã giao thành công"
+            "Đã chuyển sang Đang xuất"
         ).then(loadSummary);
-    });
-
-    issuesBtn.addEventListener("click", function () {
-        callApi(
-            "/api/exports/" + orderIdInput.value + "/management/issues",
-            "GET",
-            null,
-            "Đã tải ngoại lệ"
-        );
     });
 
     loadSummary();
@@ -175,21 +159,15 @@ document.addEventListener("DOMContentLoaded", function () {
         consoleEl.textContent = "[" + timestamp + "] " + message;
     }
 
-    function toNumber(value) {
-        var numberValue = Number(value);
-        return Number.isFinite(numberValue) ? numberValue : null;
-    }
-
     function statusLabel(status) {
         var labels = {
             DRAFT: "Bản nháp",
-            SCREENING: "Sàng lọc",
-            LICENSE_CHECK: "Kiểm tra giấy phép",
-            CUSTOMS_FILING: "Khai báo hải quan",
+            PENDING_APPROVAL: "Chờ duyệt",
             APPROVED: "Đã duyệt",
-            BLOCKED: "Bị chặn",
-            SHIPPED: "Đã giao",
-            COMPLETED: "Hoàn tất"
+            READY_TO_SHIP: "Chờ xuất kho",
+            IN_TRANSIT: "Đang xuất",
+            COMPLETED: "Hoàn tất",
+            CANCELLED: "Đã hủy"
         };
         return labels[status] || status;
     }

@@ -1,77 +1,74 @@
-:root {
-    --xmg-bg: #f4f7fb;
-    --xmg-card: #ffffff;
-    --xmg-ink: #0f2237;
-    --xmg-muted: #5f6f82;
-    --xmg-line: #d8e1eb;
-    --xmg-accent: #f0642c;
-    --xmg-accent-dark: #d74f1b;
-    --xmg-ok: #1f9d55;
-    --xmg-warn: #d48a00;
-    --xmg-danger: #b42318;
-}
-
-.xmg-page {
+﻿.xmg-page {
     background:
-            radial-gradient(circle at 10% -5%, #ffe9dd 0, transparent 26%),
-            radial-gradient(circle at 88% 4%, #e1ecff 0, transparent 34%),
-            var(--xmg-bg);
-    color: var(--xmg-ink);
-    font-family: "IBM Plex Sans", "Segoe UI", Tahoma, sans-serif;
+        radial-gradient(circle at 12% 8%, rgba(255, 106, 0, 0.08) 0, transparent 40%),
+        radial-gradient(circle at 88% -4%, rgba(37, 99, 235, 0.08) 0, transparent 36%),
+        var(--kv-bg);
+    color: var(--kv-ink);
+    font-family: "Be Vietnam Pro", "IBM Plex Sans", "Segoe UI", sans-serif;
 }
 
 .xmg-main {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 34px 20px 18px;
+    padding: 28px 20px 20px;
     display: grid;
-    gap: 20px;
+    gap: 18px;
 }
 
-.xmg-hero {
-    background: linear-gradient(132deg, #0f2237 0%, #183a5a 45%, #1e4d72 100%);
-    color: #fff;
-    border-radius: 18px;
-    padding: 28px;
+.xmg-header {
+    background: var(--kv-card);
+    border: 1px solid var(--kv-border);
+    border-radius: 16px;
+    padding: 22px;
     display: flex;
     justify-content: space-between;
-    gap: 24px;
-    align-items: flex-start;
-    box-shadow: 0 12px 32px rgba(17, 40, 64, 0.22);
+    align-items: center;
+    gap: 20px;
+    box-shadow: var(--kv-shadow);
+    animation: xmgFadeUp 0.4s ease;
+}
+
+.xmg-header-text {
+    display: grid;
+    gap: 4px;
+}
+
+.xmg-header-text h1 {
+    margin: 0;
+    font-size: 30px;
 }
 
 .xmg-eyebrow {
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-size: 12px;
-    opacity: 0.82;
-    margin-bottom: 10px;
-}
-
-.xmg-hero h1 {
-    margin: 0;
-    font-size: 34px;
-    line-height: 1.15;
+    color: var(--kv-muted);
+    margin: 0 0 8px;
 }
 
 .xmg-subtitle {
-    margin-top: 10px;
-    max-width: 680px;
-    color: rgba(255, 255, 255, 0.86);
+    margin: 8px 0 0;
+    color: var(--kv-muted);
+    max-width: 640px;
 }
 
-.xmg-hero-actions {
+.xmg-header-actions {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
 }
 
 .xmg-panel {
-    background: var(--xmg-card);
-    border: 1px solid var(--xmg-line);
+    background: var(--kv-card);
+    border: 1px solid var(--kv-border);
     border-radius: 16px;
-    box-shadow: 0 6px 20px rgba(24, 44, 67, 0.08);
+    box-shadow: var(--kv-shadow);
     padding: 18px;
+    animation: xmgFadeUp 0.45s ease;
+}
+
+.xmg-panel-status {
+    padding: 18px 18px 14px;
 }
 
 .xmg-panel-head {
@@ -84,57 +81,72 @@
 
 .xmg-panel-head h2 {
     margin: 0;
-    font-size: 20px;
-    line-height: 1.2;
+    font-size: 19px;
 }
 
 .xmg-note {
-    color: var(--xmg-muted);
+    color: var(--kv-muted);
     font-size: 13px;
 }
 
 .xmg-status-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
 }
 
 .xmg-status-card {
-    border: 1px solid var(--xmg-line);
+    border: 1px solid var(--kv-border);
     border-radius: 14px;
-    padding: 12px;
-    background: linear-gradient(165deg, #fff 0, #fbfdff 100%);
-    min-height: 90px;
+    padding: 14px 14px 12px;
+    background: #ffffff;
+    min-height: 94px;
     text-align: left;
     cursor: pointer;
     width: 100%;
     color: inherit;
+    display: grid;
+    gap: 4px;
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+}
+
+.xmg-status-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 4px;
+    border-radius: 999px;
+    background: var(--kv-primary);
+    opacity: 0.7;
 }
 
 .xmg-status-card:hover {
     transform: translateY(-2px);
-    border-color: #b7c5d7;
-    box-shadow: 0 6px 18px rgba(20, 38, 56, 0.12);
+    border-color: rgba(255, 106, 0, 0.45);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
 }
 
 .xmg-status-name {
     font-size: 12px;
-    color: var(--xmg-muted);
+    color: var(--kv-muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
+    margin-left: 8px;
 }
 
 .xmg-status-count {
-    font-size: 32px;
+    font-size: 30px;
     font-weight: 700;
-    margin-top: 4px;
+    margin-left: 8px;
 }
 
 .xmg-two-col {
     display: grid;
     grid-template-columns: 1.35fr 1fr;
-    gap: 20px;
+    gap: 18px;
 }
 
 .xmg-table-wrap {
@@ -151,19 +163,20 @@
 .xmg-table td {
     text-align: left;
     padding: 10px 8px;
-    border-bottom: 1px solid var(--xmg-line);
+    border-bottom: 1px solid var(--kv-border);
 }
 
 .xmg-table th {
-    color: var(--xmg-muted);
+    color: var(--kv-muted);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     font-size: 12px;
+    background: #f8fafc;
 }
 
 .xmg-overdue {
-    color: var(--xmg-danger);
+    color: #b42318;
     font-weight: 700;
 }
 
@@ -172,11 +185,11 @@
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 9px;
+    gap: 10px;
 }
 
 .xmg-workload-item {
-    border: 1px solid var(--xmg-line);
+    border: 1px solid var(--kv-border);
     border-radius: 12px;
     padding: 12px;
     display: flex;
@@ -190,7 +203,7 @@
 }
 
 .xmg-workload-count {
-    color: var(--xmg-accent-dark);
+    color: var(--kv-primary-strong);
     font-weight: 700;
     font-size: 20px;
 }
@@ -205,15 +218,16 @@
     display: grid;
     gap: 6px;
     font-size: 14px;
-    color: var(--xmg-muted);
+    color: var(--kv-muted);
 }
 
 .xmg-form input {
-    border: 1px solid var(--xmg-line);
+    border: 1px solid var(--kv-border);
     border-radius: 10px;
     padding: 10px;
     font-size: 14px;
-    color: var(--xmg-ink);
+    color: var(--kv-ink);
+    background: #fff;
 }
 
 .xmg-form-actions {
@@ -238,34 +252,35 @@
 }
 
 .xmg-btn-solid {
-    background: var(--xmg-accent);
+    background: var(--kv-primary);
     color: #fff;
 }
 
 .xmg-btn-solid:hover {
-    background: var(--xmg-accent-dark);
+    background: var(--kv-primary-strong);
     color: #fff;
 }
 
 .xmg-btn-ghost {
     background: #fff;
-    border-color: var(--xmg-line);
-    color: var(--xmg-ink);
+    border-color: var(--kv-border);
+    color: var(--kv-ink);
 }
 
 .xmg-btn-ghost:hover {
-    border-color: #a2b1c2;
-    color: #0d1d31;
+    border-color: var(--kv-primary);
+    color: var(--kv-primary-strong);
+    background: var(--kv-primary-soft);
 }
 
 .xmg-console {
     margin: 12px 0 0;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 12px;
-    background: #0f2237;
-    color: #d9ecff;
+    background: #0f172a;
+    color: #e2e8f0;
     min-height: 120px;
-    max-height: 280px;
+    max-height: 260px;
     overflow: auto;
     font-family: "Cascadia Mono", "Consolas", monospace;
     font-size: 12px;
@@ -273,8 +288,19 @@
 
 .xmg-empty {
     text-align: center;
-    color: var(--xmg-muted);
+    color: var(--kv-muted);
     padding: 16px;
+}
+
+@keyframes xmgFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @media (max-width: 960px) {
@@ -282,8 +308,9 @@
         grid-template-columns: 1fr;
     }
 
-    .xmg-hero {
+    .xmg-header {
         flex-direction: column;
+        align-items: flex-start;
     }
 }
 
@@ -293,12 +320,12 @@
         gap: 14px;
     }
 
-    .xmg-hero {
+    .xmg-header {
         padding: 18px;
     }
 
-    .xmg-hero h1 {
-        font-size: 28px;
+    .xmg-header-text h1 {
+        font-size: 26px;
     }
 
     .xmg-status-count {
