@@ -23,12 +23,19 @@ public interface ExportOrderItemRepository extends JpaRepository<ExportOrderItem
     @Query(
             value = """
                     SELECT e.product_id AS productId,
-                           COALESCE(SUM(CAST(e.quantity AS BIGINT)), 0) AS totalQuantity
+                           COALESCE(SUM(CAST(
+                               CASE
+                                   WHEN UPPER(p.unit) IN ('BAO','BAG') THEN e.quantity * 10
+                                   WHEN UPPER(p.unit) IN ('THUNG','BOX') THEN e.quantity * 100
+                                   ELSE e.quantity
+                               END AS BIGINT
+                           )), 0) AS totalQuantity
                     FROM EXPORT_ORDER_ITEM e
                     INNER JOIN EXPORT_ORDER o ON o.id = e.export_order_id
+                    INNER JOIN PRODUCT p ON p.product_id = e.product_id
                     LEFT JOIN WAREHOUSE w ON w.warehouse_name = o.warehouse_name
                     WHERE e.product_id IN (:productIds)
-                      AND o.status IN ('APPROVED','SHIPPED','COMPLETED')
+                      AND o.status IN ('APPROVED','READY_TO_SHIP','IN_TRANSIT','COMPLETED')
                       AND (:warehouseId IS NULL OR w.warehouse_id = :warehouseId)
                     GROUP BY e.product_id
                     """,
@@ -47,7 +54,7 @@ public interface ExportOrderItemRepository extends JpaRepository<ExportOrderItem
                     INNER JOIN EXPORT_ORDER o ON o.id = e.export_order_id
                     LEFT JOIN WAREHOUSE w ON w.warehouse_name = o.warehouse_name
                     WHERE e.product_id IN (:productIds)
-                      AND o.status IN ('APPROVED','SHIPPED','COMPLETED')
+                      AND o.status IN ('APPROVED','READY_TO_SHIP','IN_TRANSIT','COMPLETED')
                       AND (:warehouseId IS NULL OR w.warehouse_id = :warehouseId)
                     GROUP BY e.product_id
                     """,
@@ -60,12 +67,19 @@ public interface ExportOrderItemRepository extends JpaRepository<ExportOrderItem
 
     @Query(
             value = """
-                    SELECT COALESCE(SUM(CAST(e.quantity AS BIGINT)), 0)
+                    SELECT COALESCE(SUM(CAST(
+                        CASE
+                            WHEN UPPER(p.unit) IN ('BAO','BAG') THEN e.quantity * 10
+                            WHEN UPPER(p.unit) IN ('THUNG','BOX') THEN e.quantity * 100
+                            ELSE e.quantity
+                        END AS BIGINT
+                    )), 0)
                     FROM EXPORT_ORDER_ITEM e
                     INNER JOIN EXPORT_ORDER o ON o.id = e.export_order_id
+                    INNER JOIN PRODUCT p ON p.product_id = e.product_id
                     LEFT JOIN WAREHOUSE w ON w.warehouse_name = o.warehouse_name
                     WHERE e.product_id = :productId
-                      AND o.status IN ('APPROVED','SHIPPED','COMPLETED')
+                      AND o.status IN ('APPROVED','READY_TO_SHIP','IN_TRANSIT','COMPLETED')
                       AND (:warehouseId IS NULL OR w.warehouse_id = :warehouseId)
                     """,
             nativeQuery = true

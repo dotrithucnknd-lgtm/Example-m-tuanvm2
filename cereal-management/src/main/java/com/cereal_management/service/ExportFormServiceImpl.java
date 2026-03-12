@@ -1,11 +1,13 @@
-package com.cereal_management.service;
+﻿package com.cereal_management.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,6 +69,26 @@ public class ExportFormServiceImpl implements ExportFormService {
     }
 
     @Override
+    public int calculateNormalizedTotal(List<Long> productIds, List<Integer> quantities) {
+        if (productIds == null || quantities == null || productIds.isEmpty()) {
+            return 0;
+        }
+        Map<Long, Product> productMap = productRepository.findAllById(productIds).stream()
+                .collect(Collectors.toMap(Product::getProductId, p -> p));
+        int total = 0;
+        for (int i = 0; i < productIds.size(); i++) {
+            Integer qty = quantities.get(i);
+            if (qty == null || qty <= 0) {
+                continue;
+            }
+            Product product = productMap.get(productIds.get(i));
+            String unit = product == null ? null : product.getUnit();
+            total += UnitConversion.toKg(qty, unit);
+        }
+        return total;
+    }
+
+    @Override
     @Transactional
     public ExportOrder createExportOrder(
             String exportCode,
@@ -87,7 +109,7 @@ public class ExportFormServiceImpl implements ExportFormService {
         Warehouse warehouse = warehouseRepository.findById(warehouseId)
                 .orElseThrow(() -> new IllegalArgumentException("Kho không tồn tại."));
 
-        int totalQuantity = quantities.stream().mapToInt(Integer::intValue).sum();
+        int totalQuantity = calculateNormalizedTotal(productIds, quantities);
 
         ExportOrder order = new ExportOrder();
         order.setExportCode(exportCode);

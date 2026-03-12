@@ -1,4 +1,4 @@
-package com.cereal_management.controller;
+﻿package com.cereal_management.controller;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -93,10 +93,7 @@ public class ExportController {
                     authentication.getName()
             );
             try {
-                int totalQuantity = quantities.stream()
-                        .filter(q -> q != null && q > 0)
-                        .mapToInt(Integer::intValue)
-                        .sum();
+                int totalQuantity = exportFormService.calculateNormalizedTotal(productIds, quantities);
                 String warning = transactionAnomalyService.buildExportWarning(totalQuantity);
                 String newValue = String.format(
                         "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d; totalQuantity=%d%s",
@@ -158,10 +155,7 @@ public class ExportController {
                     authentication.getName()
             );
             try {
-                int totalQuantity = quantities.stream()
-                        .filter(q -> q != null && q > 0)
-                        .mapToInt(Integer::intValue)
-                        .sum();
+                int totalQuantity = exportFormService.calculateNormalizedTotal(productIds, quantities);
                 String warning = transactionAnomalyService.buildExportWarning(totalQuantity);
                 String newValue = String.format(
                         "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d; totalQuantity=%d%s",
@@ -200,7 +194,6 @@ public class ExportController {
         model.addAttribute("defaultStatus", "Bản nháp (DRAFT)");
         model.addAttribute("destinationCountries", List.of("VN", "US", "JP", "KR", "DE", "GB", "AU"));
         model.addAttribute("transportModes", List.of("ROAD", "SEA", "AIR", "RAIL"));
-        model.addAttribute("incoterms", List.of("EXW", "FCA", "FOB", "CIF", "CIP", "DAP", "DDP"));
-        model.addAttribute("cargoTypes", List.of("GRAIN", "FOOD", "AGRI_RAW", "PROCESSED"));
+        model.addAttribute("cargoTypes", List.of("Gạo", "Thực phẩm", "Nông sản thô", "Đã chế biến"));
     }
 }

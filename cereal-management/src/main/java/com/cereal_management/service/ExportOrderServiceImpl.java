@@ -1,4 +1,4 @@
-package com.cereal_management.service;
+﻿package com.cereal_management.service;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -92,8 +92,10 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     public ExportOrder submitForApproval(Long id, boolean canApproveImmediately) {
         ExportOrder order = findById(id);
 
-        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.SHIPPED) {
-            throw new IllegalStateException("Đơn đã giao/hoàn tất chỉ được xem.");
+        if (order.getStatus() == ExportStatus.COMPLETED
+                || order.getStatus() == ExportStatus.IN_TRANSIT
+                || order.getStatus() == ExportStatus.CANCELLED) {
+            throw new IllegalStateException("Đơn đã xuất/hoàn tất/hủy chỉ được xem.");
         }
         if (order.getStatus() != ExportStatus.DRAFT) {
             throw new IllegalStateException("Chỉ đơn Bản nháp mới được gửi duyệt.");
@@ -104,8 +106,8 @@ public class ExportOrderServiceImpl implements ExportOrderService {
             return exportOrderRepository.save(order);
         }
 
-        // Khong doi trang thai vi enum hien tai khong co PENDING_APPROVAL.
-        return order;
+        order.setStatus(ExportStatus.PENDING_APPROVAL);
+        return exportOrderRepository.save(order);
     }
 
     @Override
@@ -113,11 +115,13 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     public ExportOrder approveOrder(Long id) {
         ExportOrder order = findById(id);
 
-        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.SHIPPED) {
-            throw new IllegalStateException("Đơn đã giao/hoàn tất chỉ được xem.");
+        if (order.getStatus() == ExportStatus.COMPLETED
+                || order.getStatus() == ExportStatus.IN_TRANSIT
+                || order.getStatus() == ExportStatus.CANCELLED) {
+            throw new IllegalStateException("Đơn đã xuất/hoàn tất/hủy chỉ được xem.");
         }
-        if (order.getStatus() != ExportStatus.DRAFT) {
-            throw new IllegalStateException("Chỉ đơn Bản nháp mới được duyệt.");
+        if (order.getStatus() != ExportStatus.DRAFT && order.getStatus() != ExportStatus.PENDING_APPROVAL) {
+            throw new IllegalStateException("Chỉ đơn Bản nháp hoặc Chờ duyệt mới được duyệt.");
         }
 
         order.setStatus(ExportStatus.APPROVED);
@@ -129,11 +133,11 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     public ExportOrder completeOrder(Long id) {
         ExportOrder order = findById(id);
 
-        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.SHIPPED) {
-            throw new IllegalStateException("Đơn đã giao/hoàn tất chỉ được xem.");
+        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.CANCELLED) {
+            throw new IllegalStateException("Đơn đã hoàn tất/hủy chỉ được xem.");
         }
-        if (order.getStatus() != ExportStatus.APPROVED) {
-            throw new IllegalStateException("Chỉ đơn Đã duyệt mới được hoàn tất.");
+        if (order.getStatus() != ExportStatus.IN_TRANSIT) {
+            throw new IllegalStateException("Chỉ đơn Đang xuất mới được hoàn tất.");
         }
 
         Long warehouseId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
@@ -145,7 +149,11 @@ public class ExportOrderServiceImpl implements ExportOrderService {
             throw new IllegalStateException("Đơn xuất chưa có dòng hàng.");
         }
 
-        // Kiem tra ton kho truoc khi tru ton.
+        Map<Long, Product> productMap = productRepository.findAllById(
+                items.stream().map(ExportOrderItem::getProductId).toList()
+        ).stream().collect(Collectors.toMap(Product::getProductId, p -> p));
+
+        // Kiem tra ton kho truoc khi tru ton (quy doi ve kg).
         for (ExportOrderItem item : items) {
             InventorySnapshot snapshot = inventorySnapshotRepository
                     .findTopByProductIdAndWarehouseIdOrderBySnapshotDateDescSnapshotIdDesc(
@@ -155,7 +163,9 @@ public class ExportOrderServiceImpl implements ExportOrderService {
                     .orElseThrow(() -> new IllegalStateException("Không tìm thấy snapshot tồn kho cho sản phẩm."));
 
             int available = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
-            if (available < item.getQuantity()) {
+            Product product = productMap.get(item.getProductId());
+            int required = UnitConversion.toKg(item.getQuantity(), product == null ? null : product.getUnit());
+            if (available < required) {
                 throw new IllegalStateException("Tồn kho không đủ cho sản phẩm ID: " + item.getProductId());
             }
         }
@@ -170,12 +180,30 @@ public class ExportOrderServiceImpl implements ExportOrderService {
                     .orElseThrow(() -> new IllegalStateException("Không tìm thấy snapshot tồn kho cho sản phẩm."));
 
             int currentQty = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
-            snapshot.setTotalQuantity(currentQty - item.getQuantity());
+            Product product = productMap.get(item.getProductId());
+            int required = UnitConversion.toKg(item.getQuantity(), product == null ? null : product.getUnit());
+            snapshot.setTotalQuantity(currentQty - required);
             snapshot.setSnapshotDate(LocalDate.now());
             inventorySnapshotRepository.save(snapshot);
         }
 
         order.setStatus(ExportStatus.COMPLETED);
+        return exportOrderRepository.save(order);
+    }
+
+    @Override
+    @Transactional
+    public ExportOrder cancelOrder(Long id) {
+        ExportOrder order = findById(id);
+
+        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.CANCELLED) {
+            throw new IllegalStateException("Đơn đã hoàn tất/hủy chỉ được xem.");
+        }
+        if (order.getStatus() == ExportStatus.IN_TRANSIT) {
+            throw new IllegalStateException("Đơn đang xuất không thể hủy.");
+        }
+
+        order.setStatus(ExportStatus.CANCELLED);
         return exportOrderRepository.save(order);
     }
 }

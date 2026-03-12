@@ -41,4 +41,9 @@ public interface ExportOrderService {
      * Hoan tat don xuat. Chi cho phep khi don da APPROVED.
      */
     ExportOrder completeOrder(Long id);
+
+    /**
+     * Huy don xuat.
+     */
+    ExportOrder cancelOrder(Long id);
 }

@@ -1,4 +1,4 @@
-package com.cereal_management.controller;
+﻿package com.cereal_management.controller;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,15 +20,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.cereal_management.dto.ExportDetailTimelineItem;
-import com.cereal_management.dto.ExportDocumentHubItem;
 import com.cereal_management.dto.ExportListRowView;
 import com.cereal_management.model.AuditLog;
-import com.cereal_management.model.ExportComplianceIssue;
 import com.cereal_management.model.ExportOrder;
 import com.cereal_management.model.ExportSavedView;
 import com.cereal_management.model.ExportStatus;
 import com.cereal_management.model.User;
-import com.cereal_management.repository.ExportComplianceIssueRepository;
 import com.cereal_management.repository.ExportSavedViewRepository;
 import com.cereal_management.repository.UserRepository;
 import com.cereal_management.service.AuditLogService;
@@ -57,7 +54,6 @@ public class ExportListController {
 
     private final ExportOrderService exportOrderService;
     private final ExportListFeatureService exportListFeatureService;
-    private final ExportComplianceIssueRepository exportComplianceIssueRepository;
     private final ExportSavedViewRepository exportSavedViewRepository;
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
@@ -65,14 +61,12 @@ public class ExportListController {
     public ExportListController(
             ExportOrderService exportOrderService,
             ExportListFeatureService exportListFeatureService,
-            ExportComplianceIssueRepository exportComplianceIssueRepository,
             ExportSavedViewRepository exportSavedViewRepository,
             UserRepository userRepository,
             AuditLogService auditLogService
     ) {
         this.exportOrderService = exportOrderService;
         this.exportListFeatureService = exportListFeatureService;
-        this.exportComplianceIssueRepository = exportComplianceIssueRepository;
         this.exportSavedViewRepository = exportSavedViewRepository;
         this.userRepository = userRepository;
         this.auditLogService = auditLogService;
@@ -107,7 +101,6 @@ public class ExportListController {
                 status = parseStatus(savedView.getStatusFilter());
                 riskLevel = savedView.getRiskLevelFilter();
                 country = savedView.getCountryFilter();
-                missingDoc = savedView.getMissingDocFilter();
                 overdueSla = savedView.getOverdueSlaFilter();
             }
         }
@@ -153,26 +146,7 @@ public class ExportListController {
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String viewDetails(@PathVariable Long id, Model model) {
         ExportOrder exportOrder = exportOrderService.findById(id);
-        List<ExportComplianceIssue> complianceIssues = exportComplianceIssueRepository.findByExportOrderIdOrderByCreatedAtDesc(id);
-        List<ExportComplianceIssue> openIssues = complianceIssues.stream()
-                .filter(issue -> "OPEN".equalsIgnoreCase(issue.getStatus()))
-                .toList();
 
-        List<Long> assigneeIds = complianceIssues.stream()
-                .map(ExportComplianceIssue::getAssigneeUserId)
-                .filter(userId -> userId != null)
-                .distinct()
-                .toList();
-        Map<Long, String> issueAssigneeNames = assigneeIds.isEmpty()
-                ? Map.of()
-                : userRepository.findAllById(assigneeIds).stream()
-                .collect(Collectors.toMap(User::getUserId, User::getUsername));
-
-        LocalDateTime deadline = openIssues.stream()
-                .map(ExportComplianceIssue::getSlaDueAt)
-                .filter(value -> value != null)
-                .min(Comparator.naturalOrder())
-                .orElse(null);
         String ownerName = exportOrder.getAssignedTo() == null
                 ? "Chưa phân công"
                 : userRepository.findById(exportOrder.getAssignedTo())
@@ -182,21 +156,25 @@ public class ExportListController {
 
         model.addAttribute("exportOrder", exportOrder);
         model.addAttribute("detailItems", exportOrderService.findItemsByOrderId(id));
-        model.addAttribute("complianceIssues", complianceIssues);
-        model.addAttribute("issueAssigneeNames", issueAssigneeNames);
-        model.addAttribute("kpiRiskScore", calculateRiskScore(complianceIssues));
+        model.addAttribute("kpiRiskScore", 10);
         model.addAttribute("kpiOwner", ownerName);
-        model.addAttribute("kpiDeadline", deadline);
+        model.addAttribute("kpiDeadline", null);
         model.addAttribute("statusLabel", statusLabel(exportOrder.getStatus()));
-        model.addAttribute("timelineItems", buildTimeline(exportOrder, complianceIssues));
-        model.addAttribute("documentHubItems", buildDocumentHub(exportOrder, complianceIssues));
+        model.addAttribute("timelineItems", buildTimeline(exportOrder));
         model.addAttribute("auditLogs", auditLogs);
-        model.addAttribute("canApprove", exportOrder.getStatus() == ExportStatus.DRAFT);
-        model.addAttribute("canComplete", exportOrder.getStatus() == ExportStatus.APPROVED);
+        model.addAttribute("canApprove", exportOrder.getStatus() == ExportStatus.DRAFT || exportOrder.getStatus() == ExportStatus.PENDING_APPROVAL);
+        model.addAttribute("canComplete", exportOrder.getStatus() == ExportStatus.IN_TRANSIT);
         model.addAttribute("canEdit", exportOrder.getStatus() == ExportStatus.DRAFT);
         model.addAttribute(
+                "canCancel",
+                exportOrder.getStatus() == ExportStatus.DRAFT
+                        || exportOrder.getStatus() == ExportStatus.PENDING_APPROVAL
+                        || exportOrder.getStatus() == ExportStatus.APPROVED
+                        || exportOrder.getStatus() == ExportStatus.READY_TO_SHIP
+        );
+        model.addAttribute(
                 "isCompleted",
-                exportOrder.getStatus() == ExportStatus.COMPLETED || exportOrder.getStatus() == ExportStatus.SHIPPED
+                exportOrder.getStatus() == ExportStatus.COMPLETED || exportOrder.getStatus() == ExportStatus.CANCELLED
         );
         return "export-detail";
     }
@@ -265,6 +243,31 @@ public class ExportListController {
         return "redirect:/exports";
     }
 
+    @PostMapping("/{id}/cancel")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public String cancelOrder(@PathVariable Long id, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+        try {
+            ExportOrder beforeOrder = exportOrderService.findById(id);
+            ExportOrder updatedOrder = exportOrderService.cancelOrder(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Đơn xuất đã được hủy.");
+            try {
+                auditLogService.createForCurrentUser(
+                        "CANCEL",
+                        "EXPORT_ORDER",
+                        id,
+                        "status=" + beforeOrder.getStatus(),
+                        "status=" + updatedOrder.getStatus(),
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+                // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.
+            }
+        } catch (IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/exports/" + id;
+    }
+
     @PostMapping("/saved-views")
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String saveView(
@@ -298,7 +301,6 @@ public class ExportListController {
                 + "&status=" + safe(status == null ? null : status.name())
                 + "&riskLevel=" + safe(riskLevel)
                 + "&country=" + safe(country)
-                + "&missingDoc=" + safe(Boolean.TRUE.equals(missingDoc) ? "true" : null)
                 + "&overdueSla=" + safe(Boolean.TRUE.equals(overdueSla) ? "true" : null)
                 + "&viewRole=" + safe(viewRole);
     }
@@ -320,11 +322,7 @@ public class ExportListController {
                     break;
                 case "RELEASE":
                     affected = exportListFeatureService.bulkRelease(selectedIds);
-                    redirectAttributes.addFlashAttribute("successMessage", "Đã mở khóa " + affected + " đơn bị chặn.");
-                    break;
-                case "REGENERATE_DOCS":
-                    affected = exportListFeatureService.bulkRegenerateDocs(selectedIds);
-                    redirectAttributes.addFlashAttribute("successMessage", "Đã xếp hàng tái tạo chứng từ cho " + affected + " đơn.");
+                    redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật trạng thái cho " + affected + " đơn.");
                     break;
                 default:
                     redirectAttributes.addFlashAttribute("errorMessage", "Hành động không hỗ trợ: " + action);
@@ -391,38 +389,7 @@ public class ExportListController {
         return DEFAULT_SORT;
     }
 
-    private int calculateRiskScore(List<ExportComplianceIssue> issues) {
-        if (issues == null || issues.isEmpty()) {
-            return 10;
-        }
-
-        int score = 0;
-        for (ExportComplianceIssue issue : issues) {
-            if (issue == null) {
-                continue;
-            }
-            boolean open = "OPEN".equalsIgnoreCase(issue.getStatus());
-            score += open ? 18 : 8;
-
-            String reasonCode = toUpper(issue.getReasonCode());
-            if (reasonCode.contains("SANCTIONS")) {
-                score += 35;
-            } else if (reasonCode.contains("LICENSE")) {
-                score += 28;
-            } else if (reasonCode.contains("DOC_MISSING") || reasonCode.contains("DOCUMENT")) {
-                score += 18;
-            } else {
-                score += 12;
-            }
-
-            if (open && issue.getSlaDueAt() != null && issue.getSlaDueAt().isBefore(LocalDateTime.now())) {
-                score += 15;
-            }
-        }
-        return Math.min(score, 100);
-    }
-
-    private List<ExportDetailTimelineItem> buildTimeline(ExportOrder exportOrder, List<ExportComplianceIssue> issues) {
+    private List<ExportDetailTimelineItem> buildTimeline(ExportOrder exportOrder) {
         List<ExportDetailTimelineItem> timeline = new ArrayList<>();
 
         if (exportOrder.getCreatedDate() != null) {
@@ -433,28 +400,7 @@ public class ExportListController {
             ));
         }
 
-        if (issues != null) {
-            for (ExportComplianceIssue issue : issues) {
-                LocalDateTime eventTime = issue.getCreatedAt() == null ? exportOrder.getCreatedDate() : issue.getCreatedAt();
-                String detail = safeDisplay(issue.getReasonCode()) + " - "
-                        + safeDisplay(issue.getReasonMessage()) + " ("
-                        + checkTypeLabel(issue.getCheckType()) + "), trạng thái "
-                        + issueStatusLabel(issue.getStatus()) + ", SLA "
-                        + formatDateTime(issue.getSlaDueAt()) + ".";
-                timeline.add(new ExportDetailTimelineItem(
-                        eventTime,
-                        "Phát sinh ngoại lệ tuân thủ",
-                        detail
-                ));
-            }
-        }
-
-        LocalDateTime statusTime = timeline.stream()
-                .map(ExportDetailTimelineItem::getTimestamp)
-                .filter(value -> value != null)
-                .max(Comparator.naturalOrder())
-                .orElse(exportOrder.getCreatedDate());
-
+        LocalDateTime statusTime = exportOrder.getCreatedDate();
         timeline.add(new ExportDetailTimelineItem(
                 statusTime,
                 "Trạng thái hiện tại: " + statusLabel(exportOrder.getStatus()),
@@ -468,123 +414,19 @@ public class ExportListController {
         return timeline;
     }
 
-    private List<ExportDocumentHubItem> buildDocumentHub(ExportOrder exportOrder, List<ExportComplianceIssue> issues) {
-        boolean blocked = exportOrder.getStatus() == ExportStatus.BLOCKED;
-        boolean finalized = exportOrder.getStatus() == ExportStatus.APPROVED
-                || exportOrder.getStatus() == ExportStatus.COMPLETED
-                || exportOrder.getStatus() == ExportStatus.SHIPPED;
-        boolean hasMissingDoc = issues != null && issues.stream()
-                .anyMatch(issue -> containsAny(issue.getReasonCode(), "DOC_MISSING", "DOCUMENT"));
-
-        LocalDateTime updatedAt = exportOrder.getCreatedDate();
-        if (issues != null) {
-            updatedAt = issues.stream()
-                    .map(ExportComplianceIssue::getCreatedAt)
-                    .filter(value -> value != null)
-                    .max(Comparator.naturalOrder())
-                    .orElse(updatedAt);
-        }
-
-        Map<String, String> documents = new LinkedHashMap<>();
-        documents.put("Hóa đơn thương mại (Commercial Invoice)", "COMMERCIAL_INVOICE");
-        documents.put("Phiếu đóng gói (Packing List)", "PACKING_LIST");
-        documents.put("Giấy chứng nhận xuất xứ (COO)", "COO");
-        documents.put("Chỉ dẫn giao hàng của chủ hàng (SLI)", "SLI");
-        documents.put("EEI / AES", "EEI_AES");
-
-        List<ExportDocumentHubItem> items = new ArrayList<>();
-        for (Map.Entry<String, String> entry : documents.entrySet()) {
-            String documentCode = entry.getValue();
-            String status = "Bản nháp";
-            if (blocked) {
-                status = hasMissingDoc ? "Thiếu hồ sơ" : "Đang chờ xử lý";
-            } else if (finalized) {
-                status = "Đã xác nhận";
-            }
-            String version = finalized ? "v1.0" : "v0.1";
-            String history = blocked
-                    ? "Có thay đổi do xử lý ngoại lệ tuân thủ."
-                    : finalized
-                    ? "Đã xác thực trong bước duyệt lô xuất."
-                    : "Khởi tạo tự động từ biểu mẫu đơn xuất.";
-
-            items.add(new ExportDocumentHubItem(
-                    entry.getKey(),
-                    version,
-                    statusForDocument(status, documentCode, hasMissingDoc),
-                    updatedAt,
-                    history
-            ));
-        }
-        return items;
-    }
-
-    private String statusForDocument(String baseStatus, String documentCode, boolean hasMissingDoc) {
-        if (!hasMissingDoc) {
-            return baseStatus;
-        }
-        if ("COMMERCIAL_INVOICE".equals(documentCode) || "PACKING_LIST".equals(documentCode) || "COO".equals(documentCode)) {
-            return "Thiếu hồ sơ";
-        }
-        return baseStatus;
-    }
-
     private String statusLabel(ExportStatus status) {
         if (status == null) {
             return "Không rõ";
         }
         return switch (status) {
             case DRAFT -> "Bản nháp";
-            case SCREENING -> "Sàng lọc";
-            case LICENSE_CHECK -> "Kiểm tra giấy phép";
-            case CUSTOMS_FILING -> "Khai báo hải quan";
-            case BLOCKED -> "Bị chặn";
             case PENDING_APPROVAL -> "Chờ duyệt";
             case APPROVED -> "Đã duyệt";
-            case SHIPPED -> "Đã giao";
+            case READY_TO_SHIP -> "Chờ xuất kho";
+            case IN_TRANSIT -> "Đang xuất";
             case COMPLETED -> "Hoàn tất";
+            case CANCELLED -> "Đã hủy";
         };
-    }
-
-    private String issueStatusLabel(String status) {
-        String normalized = toUpper(status);
-        return switch (normalized) {
-            case "OPEN" -> "đang mở";
-            case "RESOLVED" -> "đã xử lý";
-            default -> normalized.isBlank() ? "không rõ" : normalized.toLowerCase(Locale.ROOT);
-        };
-    }
-
-    private String checkTypeLabel(String checkType) {
-        String normalized = toUpper(checkType);
-        return switch (normalized) {
-            case "SANCTIONS" -> "Sàng lọc cấm vận";
-            case "LICENSE" -> "Giấy phép xuất khẩu";
-            case "CUSTOMS_FILING" -> "Khai báo hải quan";
-            default -> normalized.isBlank() ? "Không xác định" : normalized;
-        };
-    }
-
-    private String formatDateTime(LocalDateTime value) {
-        return value == null ? "-" : value.format(DATE_TIME_FORMAT);
-    }
-
-    private boolean containsAny(String value, String... needles) {
-        String normalized = toUpper(value);
-        for (String needle : needles) {
-            if (normalized.contains(needle)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private String toUpper(String value) {
-        return value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
-    }
-
-    private String safeDisplay(String value) {
-        return value == null || value.isBlank() ? "-" : value;
     }
 
     private Map<String, String> buildStatusLabels() {
@@ -622,6 +464,10 @@ public class ExportListController {
 
     private String safe(String value) {
         return value == null ? "" : value;
+    }
+
+    private String safeDisplay(String value) {
+        return value == null || value.isBlank() ? "-" : value;
     }
 
     private ExportStatus parseStatus(String value) {

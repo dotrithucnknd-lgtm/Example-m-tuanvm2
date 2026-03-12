@@ -1,4 +1,4 @@
-package com.cereal_management.service;
+﻿package com.cereal_management.service;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -29,6 +29,11 @@ public interface ExportFormService {
      * Lay danh sach san pham cho dropdown.
      */
     List<Product> getProducts();
+
+    /**
+     * Chuan hoa tong so luong theo quy doi don vi (kg/bao/thung).
+     */
+    int calculateNormalizedTotal(List<Long> productIds, List<Integer> quantities);
 
     /**
      * Tao don xuat tu form.
