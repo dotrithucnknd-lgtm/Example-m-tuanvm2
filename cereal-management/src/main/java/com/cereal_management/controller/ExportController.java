@@ -71,6 +71,9 @@ public class ExportController {
             @RequestParam("partnerId") Long partnerId,
             @RequestParam("warehouseId") Long warehouseId,
             @RequestParam("exportDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate exportDate,
+            @RequestParam(value = "destinationCountry", required = false) String destinationCountry,
+            @RequestParam(value = "transportMode", required = false) String transportMode,
+            @RequestParam(value = "incoterm", required = false) String incoterm,
             @RequestParam("productIds") List<Long> productIds,
             @RequestParam("quantities") List<Integer> quantities,
             Authentication authentication,
@@ -82,6 +85,9 @@ public class ExportController {
                     partnerId,
                     warehouseId,
                     exportDate,
+                    destinationCountry,
+                    transportMode,
+                    incoterm,
                     productIds,
                     quantities,
                     authentication.getName()
@@ -113,7 +119,7 @@ public class ExportController {
             } catch (Exception ignored) {
                 // Do not block business flow when audit logging fails.
             }
-            redirectAttributes.addFlashAttribute("successMessage", "Da luu nhap: " + order.getExportCode());
+            redirectAttributes.addFlashAttribute("successMessage", "Đã lưu bản nháp: " + order.getExportCode());
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -130,6 +136,9 @@ public class ExportController {
             @RequestParam("partnerId") Long partnerId,
             @RequestParam("warehouseId") Long warehouseId,
             @RequestParam("exportDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate exportDate,
+            @RequestParam(value = "destinationCountry", required = false) String destinationCountry,
+            @RequestParam(value = "transportMode", required = false) String transportMode,
+            @RequestParam(value = "incoterm", required = false) String incoterm,
             @RequestParam("productIds") List<Long> productIds,
             @RequestParam("quantities") List<Integer> quantities,
             Authentication authentication,
@@ -141,6 +150,9 @@ public class ExportController {
                     partnerId,
                     warehouseId,
                     exportDate,
+                    destinationCountry,
+                    transportMode,
+                    incoterm,
                     productIds,
                     quantities,
                     authentication.getName()
@@ -172,7 +184,7 @@ public class ExportController {
             } catch (Exception ignored) {
                 // Do not block business flow when audit logging fails.
             }
-            String msg = "Da gui don cho quan ly duyet: " + order.getExportCode();
+            String msg = "Đã gửi duyệt: " + order.getExportCode();
             redirectAttributes.addFlashAttribute("successMessage", msg);
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -185,6 +197,10 @@ public class ExportController {
         model.addAttribute("warehouses", exportFormService.getWarehouses());
         model.addAttribute("partners", exportFormService.getPartners());
         model.addAttribute("products", exportFormService.getProducts());
-        model.addAttribute("defaultStatus", "DRAFT");
+        model.addAttribute("defaultStatus", "Bản nháp (DRAFT)");
+        model.addAttribute("destinationCountries", List.of("VN", "US", "JP", "KR", "DE", "GB", "AU"));
+        model.addAttribute("transportModes", List.of("ROAD", "SEA", "AIR", "RAIL"));
+        model.addAttribute("incoterms", List.of("EXW", "FCA", "FOB", "CIF", "CIP", "DAP", "DDP"));
+        model.addAttribute("cargoTypes", List.of("GRAIN", "FOOD", "AGRI_RAW", "PROCESSED"));
     }
 }

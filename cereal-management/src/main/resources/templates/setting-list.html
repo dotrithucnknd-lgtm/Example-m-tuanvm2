@@ -1,62 +1,71 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Danh sách cài đặt</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cài đặt</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/setting-list.css}">
 </head>
-
 <body>
+<div th:replace="fragments/header :: header"></div>
 
-    <div th:replace="fragments/header :: header"></div>
+<main class="settings-page">
+    <div class="container">
+        <div class="breadcrumb">Trang chủ / <span>Cài đặt</span></div>
+        <h1 class="page-title">Cài đặt</h1>
 
-    <main class="settings-page">
-        <div class="container">
+        <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
 
-            <div class="breadcrumb">
-                Trang Chủ / <span>Cài Đặt</span>
-            </div>
+        <div class="settings-toolbar">
+            <input id="searchInput" class="toolbar-input" type="text" placeholder="Tìm theo nhóm, key, giá trị...">
+            <select id="groupFilter" class="toolbar-select">
+                <option value="">Tất cả nhóm</option>
+                <option value="Inventory">Tồn kho</option>
+                <option value="Weather">Thời tiết</option>
+                <option value="Notification">Thông báo</option>
+            </select>
+            <a th:href="@{/settings/create}" class="btn-add">+ Thêm cài đặt</a>
+        </div>
 
-            <h1 class="page-title">Settings</h1>
-
-            <div class="settings-toolbar">
-                <input type="text" placeholder="Search settings..." />
-                <a th:href="@{/settings/create}" class="btn-add">+ Add New</a>
-            </div>
-
-            <table class="settings-table">
+        <div class="settings-table-wrapper">
+            <table id="settingsTable" class="settings-table">
                 <thead>
-                    <tr>
-                        <th>Setting Name</th>
-                        <th>Description</th>
-                        <th>Actions</th>
-                    </tr>
+                <tr>
+                    <th>Nhóm</th>
+                    <th>Khóa</th>
+                    <th>Giá trị</th>
+                    <th>Kiểu</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
                 </thead>
                 <tbody>
-                    <tr th:each="s : ${settings}">
-                        <td th:text="${s.name}"></td>
-                        <td th:text="${s.description}"></td>
-                        <td>
-                            <a th:href="@{/settings/{id}(id=${s.id})}" class="btn-edit">Edit</a>
-                            <a th:href="@{/settings/delete/{id}(id=${s.id})}" class="btn-delete">Delete</a>
-                        </td>
-                    </tr>
-
-                    <tr th:if="${#lists.isEmpty(settings)}">
-                        <td colspan="3">Chưa có setting nào</td>
-                    </tr>
+                <tr th:if="${#lists.isEmpty(settings)}">
+                    <td colspan="6" class="text-center">Chưa có cài đặt nào</td>
+                </tr>
+                <tr th:each="s : ${settings}" th:attr="data-group=${s.groupName}">
+                    <td th:text="${s.groupName}">Inventory</td>
+                    <td th:text="${s.keyName}">inventory.low.threshold</td>
+                    <td th:text="${s.value}">200</td>
+                    <td th:text="${s.dataType}">NUMBER</td>
+                    <td>
+                        <span class="status-pill"
+                              th:classappend="${s.status == 'ACTIVE'} ? ' is-active' : ' is-inactive'"
+                              th:text="${s.status}">ACTIVE</span>
+                    </td>
+                    <td class="actions">
+                        <a th:href="@{/settings/{id}(id=${s.id})}" class="btn-edit">Sửa</a>
+                        <button type="button" class="btn-delete">Xóa</button>
+                    </td>
+                </tr>
                 </tbody>
             </table>
-
         </div>
-    </main>
+    </div>
+</main>
 
-
-    <div th:replace="fragments/footer :: footer"></div>
-    <script th:src="@{/js/settings-list.js}"></script>
-
+<div th:replace="fragments/footer :: footer"></div>
+<script th:src="@{/js/setting-list.js}"></script>
 </body>
-
 </html>

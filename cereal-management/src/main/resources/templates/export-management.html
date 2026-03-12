@@ -3,42 +3,92 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quản lí đơn xuất</title>
-    <link rel="stylesheet" th:href="@{/css/import-management.css}">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <title>Quản lý xuất hàng</title>
+    <link rel="stylesheet" th:href="@{/css/export-taskbar.css}">
+    <link rel="stylesheet" th:href="@{/css/export-management.css}">
 </head>
-<body>
+<body class="xmg-page">
+<div th:replace="fragments/export-taskbar :: taskbar('/home', 'Quản lý xuất hàng')"></div>
 
-<div th:replace="fragments/header :: header"></div>
-
-<div class="main-content">
-    <div class="import-management-container">
-
-        <h2 class="title">Quản lí đơn xuất</h2>
-        <p class="subtitle">
-            Vui lòng chọn một trong các chức năng quản lí đơn xuất hàng dưới đây
-        </p>
-
-        <div class="card-wrapper">
-            <div class="card">
-                <div class="card-icon">📋</div>
-                <h3>Danh sách đơn xuất</h3>
-                <p>Xem danh sách tất cả các đơn xuất hàng</p>
-                <a th:href="@{/exports}" class="btn">Danh sách</a>
-            </div>
-
-            <div class="card">
-                <div class="card-icon">➕</div>
-                <h3>Tạo đơn xuất mới</h3>
-                <p>Tạo đơn xuất hàng mới</p>
-                <a th:href="@{/export/create}" class="btn">Tạo mới</a>
-            </div>
+<main class="xmg-main">
+    <section class="xmg-hero">
+        <div class="xmg-hero-text">
+            <p class="xmg-eyebrow">Khu vực nghiệp vụ xuất hàng</p>
+            <h1>Quản lý xuất hàng</h1>
+            <p class="xmg-subtitle">
+                Theo dõi trạng thái workflow, hàng đợi bị chặn và xử lý tác vụ vận hành.
+            </p>
         </div>
+        <div class="xmg-hero-actions">
+            <a class="xmg-btn xmg-btn-ghost" th:href="@{/exports}">Danh sách đơn xuất</a>
+            <a class="xmg-btn xmg-btn-solid" th:href="@{/export/create}">Tạo đơn xuất</a>
+        </div>
+    </section>
 
-    </div>
-</div>
+    <section class="xmg-panel">
+        <div class="xmg-panel-head">
+            <h2>Tổng quan state machine</h2>
+            <button id="xmgRefreshBtn" class="xmg-btn xmg-btn-ghost" type="button">Làm mới</button>
+        </div>
+        <div id="xmgStatusCards" class="xmg-status-grid"></div>
+    </section>
 
-<div th:replace="fragments/footer :: footer"></div>
+    <section class="xmg-two-col">
+        <article class="xmg-panel">
+            <div class="xmg-panel-head">
+                <h2>Hàng đợi bị chặn</h2>
+            </div>
+            <div class="xmg-table-wrap">
+                <table class="xmg-table">
+                    <thead>
+                    <tr>
+                        <th>Đơn xuất</th>
+                        <th>Lý do</th>
+                        <th>Người xử lý</th>
+                        <th>SLA</th>
+                    </tr>
+                    </thead>
+                    <tbody id="xmgBlockedBody"></tbody>
+                </table>
+            </div>
+        </article>
 
+        <article class="xmg-panel">
+            <div class="xmg-panel-head">
+                <h2>Khối lượng theo người xử lý</h2>
+            </div>
+            <ul id="xmgWorkloadList" class="xmg-workload-list"></ul>
+        </article>
+    </section>
+
+    <section class="xmg-panel">
+        <div class="xmg-panel-head">
+            <h2>Bảng điều khiển kiểm thử workflow</h2>
+            <span class="xmg-note">Console nhanh để kiểm thử API quản lý xuất hàng.</span>
+        </div>
+        <form id="xmgWorkflowForm" class="xmg-form">
+            <label>
+                ID đơn xuất
+                <input id="xmgOrderId" type="number" min="1" required>
+            </label>
+            <label>
+                ID người xử lý
+                <input id="xmgAssigneeId" type="number" min="1" required>
+            </label>
+            <label>
+                SLA (giờ)
+                <input id="xmgSlaHours" type="number" min="1" value="24" required>
+            </label>
+            <div class="xmg-form-actions">
+                <button class="xmg-btn xmg-btn-solid" type="submit">Chạy workflow</button>
+                <button id="xmgShipBtn" class="xmg-btn xmg-btn-ghost" type="button">Đánh dấu đã giao</button>
+                <button id="xmgIssuesBtn" class="xmg-btn xmg-btn-ghost" type="button">Xem ngoại lệ</button>
+            </div>
+        </form>
+        <pre id="xmgConsole" class="xmg-console">Sẵn sàng.</pre>
+    </section>
+</main>
+
+<script th:src="@{/js/export-management.js}"></script>
 </body>
 </html>

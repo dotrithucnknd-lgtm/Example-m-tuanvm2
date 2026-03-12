@@ -18,7 +18,10 @@ public class ExportOrderMapper {
         dto.setStatus(exportOrder.getStatus());
         dto.setCreatedDate(exportOrder.getCreatedDate());
         dto.setCreatedBy(exportOrder.getCreatedBy());
-        dto.setReadOnly(ExportStatus.COMPLETED == exportOrder.getStatus());
+        dto.setReadOnly(
+                ExportStatus.COMPLETED == exportOrder.getStatus()
+                        || ExportStatus.SHIPPED == exportOrder.getStatus()
+        );
         return dto;
     }
 }

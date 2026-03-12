@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<div th:fragment="taskbar(backUrl, title)" xmlns:th="http://www.thymeleaf.org">
+    <div class="exp-taskbar">
+        <a class="exp-back-btn" th:href="${backUrl}">
+            &larr; Quay lại
+        </a>
+
+        <div class="exp-taskbar-center">
+            <strong class="exp-title" th:text="${title}">Xuất hàng</strong>
+            <nav class="exp-nav">
+                <a th:href="@{/export}">Quản lý</a>
+                <a th:href="@{/exports}">Danh sách</a>
+                <a th:href="@{/export/create}">Tạo đơn</a>
+            </nav>
+        </div>
+    </div>
+</div>

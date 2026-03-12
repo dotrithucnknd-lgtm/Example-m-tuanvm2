@@ -1,6 +1,7 @@
 package com.cereal_management.service;
 
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -62,8 +63,8 @@ public class ExportOrderQueryServiceImpl implements ExportOrderQueryService {
     }
 
     public void validateEditable(ExportOrder exportOrder) {
-        if (ExportStatus.COMPLETED == exportOrder.getStatus()) {
-            throw new ReadOnlyExportException("COMPLETED exports are read-only.");
+        if (ExportStatus.COMPLETED == exportOrder.getStatus() || ExportStatus.SHIPPED == exportOrder.getStatus()) {
+            throw new ReadOnlyExportException("SHIPPED and COMPLETED exports are read-only.");
         }
     }
 
@@ -92,7 +93,10 @@ public class ExportOrderQueryServiceImpl implements ExportOrderQueryService {
         try {
             return ExportStatus.valueOf(status.trim().toUpperCase());
         } catch (IllegalArgumentException ex) {
-            throw new BadRequestException("Invalid status. Allowed values: DRAFT, APPROVED, COMPLETED.");
+            String allowedValues = java.util.Arrays.stream(ExportStatus.values())
+                    .map(Enum::name)
+                    .collect(Collectors.joining(", "));
+            throw new BadRequestException("Invalid status. Allowed values: " + allowedValues + ".");
         }
     }
 }
