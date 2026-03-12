@@ -143,6 +143,18 @@ BEGIN
     VALUES ('WHEAT-01', N'Lua mi', N'Grain', N'KG', N'AU', 'ACTIVE');
 END;
 
+IF NOT EXISTS (SELECT 1 FROM PRODUCT WHERE product_code = 'RICE-BAG-01')
+BEGIN
+    INSERT INTO PRODUCT(product_code, product_name, category, unit, origin, status)
+    VALUES ('RICE-BAG-01', N'Gao dong bao', N'Grain', N'BAO', N'VN', 'ACTIVE');
+END;
+
+IF NOT EXISTS (SELECT 1 FROM PRODUCT WHERE product_code = 'RICE-BOX-01')
+BEGIN
+    INSERT INTO PRODUCT(product_code, product_name, category, unit, origin, status)
+    VALUES ('RICE-BOX-01', N'Gao dong thung', N'Grain', N'THUNG', N'VN', 'ACTIVE');
+END;
+
 /* 5) Inventory snapshot for export completion tests */
 IF NOT EXISTS (
     SELECT 1
