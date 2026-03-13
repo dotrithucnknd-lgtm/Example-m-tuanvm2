@@ -23,6 +23,7 @@
                         <option value="Inventory" th:selected="${setting.groupName == 'Inventory'}">Tồn kho</option>
                         <option value="Weather" th:selected="${setting.groupName == 'Weather'}">Thời tiết</option>
                         <option value="Notification" th:selected="${setting.groupName == 'Notification'}">Thông báo</option>
+                        <option value="FEFO" th:selected="${setting.groupName == 'FEFO'}">FEFO</option>
                     </select>
                 </label>
 
@@ -86,6 +87,7 @@
 
         var defaults = {
             Inventory: 'inventory.',
+            FEFO: 'fefo.',
             Weather: 'weather.',
             Notification: 'notification.'
         };
@@ -114,3 +116,4 @@
 </script>
 </body>
 </html>
+
