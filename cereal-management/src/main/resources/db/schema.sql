@@ -65,6 +65,17 @@ CREATE TABLE PRODUCT_RULE (
     CONSTRAINT FK_DRY_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id)
 );
 
+CREATE TABLE SYSTEM_SETTING (
+    setting_id BIGINT IDENTITY PRIMARY KEY,
+    group_name NVARCHAR(50) NOT NULL,
+    key_name VARCHAR(100) NOT NULL,
+    setting_value NVARCHAR(255) NOT NULL,
+    data_type VARCHAR(20) NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    description NVARCHAR(255),
+    CONSTRAINT UQ_SYSTEM_SETTING_GROUP_KEY UNIQUE (group_name, key_name)
+);
+
 /* =========================
    3. WAREHOUSE & LOCATION
 ========================= */
