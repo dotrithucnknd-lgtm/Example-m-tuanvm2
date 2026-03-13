@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
@@ -22,10 +22,17 @@
             <div class="col-6 col-md-4 col-lg-3" th:each="product : ${listProducts}">
                 <div class="card h-100 product-card shadow-sm">
                     <div class="image-container">
-                        <span class="image-placeholder">ẢNH SẢN PHẨM</span>
+                        <img
+                            class="product-image"
+                            th:src="@{/images/products/{code}.svg(code=${product.productCode})}"
+                            th:alt="${product.productName}"
+                            onerror="this.onerror=null;this.src='/images/products/default.svg';">
                     </div>
                     <div class="product-info">
                         <div class="product-id">Mã SP: #<span th:text="${product.productId}">00</span></div>
+                        <div class="product-category">
+                            Phân loại: <span th:text="${#strings.toLowerCase(#strings.substringBefore(product.productCode, '-'))}">rice</span>
+                        </div>
                         <div class="product-name" th:text="${product.productName}">Tên Ngũ Cốc</div>
                     </div>
                 </div>

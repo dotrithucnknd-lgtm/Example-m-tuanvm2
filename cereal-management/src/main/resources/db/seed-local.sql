@@ -128,20 +128,126 @@ END;
 IF NOT EXISTS (SELECT 1 FROM PRODUCT WHERE product_code = 'RICE-01')
 BEGIN
     INSERT INTO PRODUCT(product_code, product_name, category, unit, origin, status)
-    VALUES ('RICE-01', N'Gao ST25', N'Grain', N'KG', N'VN', 'ACTIVE');
+    VALUES ('RICE-01', N'Gạo ST25', N'Grain', N'KG', N'VN', 'ACTIVE');
 END;
 
 IF NOT EXISTS (SELECT 1 FROM PRODUCT WHERE product_code = 'CORN-01')
 BEGIN
     INSERT INTO PRODUCT(product_code, product_name, category, unit, origin, status)
-    VALUES ('CORN-01', N'Bap hat kho', N'Grain', N'KG', N'VN', 'ACTIVE');
+    VALUES ('CORN-01', N'Bắp hạt khô', N'Grain', N'KG', N'VN', 'ACTIVE');
 END;
 
 IF NOT EXISTS (SELECT 1 FROM PRODUCT WHERE product_code = 'WHEAT-01')
 BEGIN
     INSERT INTO PRODUCT(product_code, product_name, category, unit, origin, status)
-    VALUES ('WHEAT-01', N'Lua mi', N'Grain', N'KG', N'AU', 'ACTIVE');
+    VALUES ('WHEAT-01', N'Lúa mì', N'Grain', N'KG', N'AU', 'ACTIVE');
 END;
+
+/* 4.1) Extra products for public listing */
+DECLARE @ExtraProductSeed TABLE (
+    product_code VARCHAR(50),
+    product_name NVARCHAR(100),
+    category NVARCHAR(50),
+    unit NVARCHAR(20),
+    origin NVARCHAR(50),
+    status VARCHAR(20)
+);
+
+INSERT INTO @ExtraProductSeed(product_code, product_name, category, unit, origin, status)
+VALUES
+    ('RICE-02', N'Gạo trắng thường', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-03', N'Gạo thơm jasmine', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-04', N'Gạo lứt', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-05', N'Gạo nếp', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-06', N'Gạo tấm', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-07', N'Gạo basmati', N'Grain', N'KG', N'IN', 'ACTIVE'),
+    ('RICE-08', N'Gạo sushi (japonica)', N'Grain', N'KG', N'JP', 'ACTIVE'),
+    ('RICE-09', N'Nếp cái hoa vàng', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-10', N'Gạo tấm sấy khô', N'Grain', N'KG', N'VN', 'ACTIVE'),
+
+    ('WHEAT-02', N'Lúa mì nguyên hạt', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('WHEAT-03', N'Lúa mì xay thô (cracked wheat)', N'Grain', N'KG', N'VN', 'ACTIVE'),
+
+    ('FLOUR-01', N'Bột mì đa dụng', N'Flour', N'KG', N'VN', 'ACTIVE'),
+    ('FLOUR-02', N'Bột mì nguyên cám', N'Flour', N'KG', N'VN', 'ACTIVE'),
+    ('FLOUR-03', N'Bột mì số 8 (bánh ngọt)', N'Flour', N'KG', N'VN', 'ACTIVE'),
+    ('FLOUR-04', N'Bột mì số 11 (bánh mì)', N'Flour', N'KG', N'VN', 'ACTIVE'),
+    ('FLOUR-05', N'Bột mì số 13 (mì sợi)', N'Flour', N'KG', N'VN', 'ACTIVE'),
+    ('FLOUR-06', N'Bột semolina', N'Flour', N'KG', N'IT', 'ACTIVE'),
+    ('FLOUR-07', N'Bột yến mạch', N'Flour', N'KG', N'VN', 'ACTIVE'),
+
+    ('NOODLE-01', N'Mì gói ăn liền', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-02', N'Mì trứng', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-03', N'Mì sợi khô (mì Ý spaghetti)', N'Noodle', N'PACK', N'IT', 'ACTIVE'),
+    ('NOODLE-04', N'Mì nui', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-05', N'Bún khô', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-06', N'Miến dong', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-07', N'Phở khô', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-08', N'Hủ tiếu khô', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+
+    ('DRY-01', N'Nấm hương khô', N'Dry', N'KG', N'VN', 'ACTIVE'),
+    ('DRY-02', N'Mộc nhĩ khô', N'Dry', N'KG', N'VN', 'ACTIVE'),
+    ('BEAN-01', N'Đậu xanh khô', N'Dry', N'KG', N'VN', 'ACTIVE');
+
+INSERT INTO PRODUCT(product_code, product_name, category, unit, origin, status)
+SELECT s.product_code, s.product_name, s.category, s.unit, s.origin, s.status
+FROM @ExtraProductSeed s
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM PRODUCT p
+    WHERE p.product_code = s.product_code
+);
+
+/* 4.2) Normalize product names to Vietnamese with diacritics */
+DECLARE @ProductNameFix TABLE (
+    product_code VARCHAR(50),
+    product_name NVARCHAR(100)
+);
+
+INSERT INTO @ProductNameFix(product_code, product_name)
+VALUES
+    ('RICE-01', N'Gạo ST25'),
+    ('CORN-01', N'Bắp hạt khô'),
+    ('WHEAT-01', N'Lúa mì'),
+
+    ('RICE-02', N'Gạo trắng thường'),
+    ('RICE-03', N'Gạo thơm jasmine'),
+    ('RICE-04', N'Gạo lứt'),
+    ('RICE-05', N'Gạo nếp'),
+    ('RICE-06', N'Gạo tấm'),
+    ('RICE-07', N'Gạo basmati'),
+    ('RICE-08', N'Gạo sushi (japonica)'),
+    ('RICE-09', N'Nếp cái hoa vàng'),
+    ('RICE-10', N'Gạo tấm sấy khô'),
+
+    ('WHEAT-02', N'Lúa mì nguyên hạt'),
+    ('WHEAT-03', N'Lúa mì xay thô (cracked wheat)'),
+
+    ('FLOUR-01', N'Bột mì đa dụng'),
+    ('FLOUR-02', N'Bột mì nguyên cám'),
+    ('FLOUR-03', N'Bột mì số 8 (bánh ngọt)'),
+    ('FLOUR-04', N'Bột mì số 11 (bánh mì)'),
+    ('FLOUR-05', N'Bột mì số 13 (mì sợi)'),
+    ('FLOUR-06', N'Bột semolina'),
+    ('FLOUR-07', N'Bột yến mạch'),
+
+    ('NOODLE-01', N'Mì gói ăn liền'),
+    ('NOODLE-02', N'Mì trứng'),
+    ('NOODLE-03', N'Mì sợi khô (mì Ý spaghetti)'),
+    ('NOODLE-04', N'Mì nui'),
+    ('NOODLE-05', N'Bún khô'),
+    ('NOODLE-06', N'Miến dong'),
+    ('NOODLE-07', N'Phở khô'),
+    ('NOODLE-08', N'Hủ tiếu khô'),
+
+    ('DRY-01', N'Nấm hương khô'),
+    ('DRY-02', N'Mộc nhĩ khô'),
+    ('BEAN-01', N'Đậu xanh khô');
+
+UPDATE p
+SET p.product_name = f.product_name
+FROM PRODUCT p
+JOIN @ProductNameFix f ON f.product_code = p.product_code;
 
 /* 5) Inventory snapshot for export completion tests */
 IF NOT EXISTS (
@@ -962,3 +1068,4 @@ BEGIN
     FROM EXPORT_ORDER e, PRODUCT p
     WHERE e.export_code = 'EXP-COMPLETED-001' AND p.product_code = 'CORN-01';
 END;
+

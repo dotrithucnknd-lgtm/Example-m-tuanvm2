@@ -36,11 +36,19 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
 }
 
 .image-placeholder {
     color: #adb5bd;
     font-weight: bold;
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 .product-info {
@@ -51,6 +59,12 @@ body {
 .product-id {
     font-size: 0.8rem;
     color: #6c757d;
+}
+
+.product-category {
+    font-size: 0.82rem;
+    color: #6c757d;
+    margin-top: 4px;
 }
 
 .product-name {
