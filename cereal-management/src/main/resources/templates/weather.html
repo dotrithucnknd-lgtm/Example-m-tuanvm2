@@ -12,7 +12,10 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="weather-page">
-    <div class="container weather-wrap">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <div class="container weather-wrap">
         <section class="weather-hero">
             <p class="weather-tag">Tổng quan khí hậu theo thời gian thực</p>
             <h1>Thông tin thời tiết tại khu vực kho</h1>
@@ -55,6 +58,8 @@
             <h3>Đánh giá nhanh</h3>
             <p id="summaryText">Đang tải dữ liệu thời tiết...</p>
         </section>
+            </div>
+        </div>
     </div>
 </main>
 

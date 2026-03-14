@@ -11,7 +11,10 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="setting-detail-page">
-    <div class="container">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <div class="container">
         <div class="breadcrumb"><a th:href="@{/settings}">Cài đặt</a> / <span th:text="${isCreate} ? 'Tạo cài đặt' : 'Chỉnh sửa'"></span></div>
         <h1 class="page-title" th:text="${isCreate} ? 'Tạo cài đặt' : 'Chi tiết cài đặt'"></h1>
 
@@ -61,6 +64,8 @@
                     <button type="submit" class="btn-primary" th:text="${isCreate} ? 'Tạo cài đặt' : 'Lưu thay đổi'"></button>
                 </div>
             </form>
+        </div>
+            </div>
         </div>
     </div>
 </main>

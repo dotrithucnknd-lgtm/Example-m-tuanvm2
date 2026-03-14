@@ -11,7 +11,10 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="audit-page">
-    <div class="container">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <div class="container">
         <section class="audit-head">
             <h1>Nhật ký hoạt động (Audit Log)</h1>
             <p>Theo dõi thao tác người dùng, thực thể bị tác động và dữ liệu trước/sau khi thay đổi.</p>
@@ -95,6 +98,8 @@
                 </tbody>
             </table>
         </section>
+            </div>
+        </div>
     </div>
 </main>
 

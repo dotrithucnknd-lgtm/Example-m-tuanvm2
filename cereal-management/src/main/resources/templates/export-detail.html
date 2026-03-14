@@ -10,7 +10,10 @@
 <body class="exd-page">
 <div th:replace="fragments/export-taskbar :: taskbar('/exports', 'Chi tiết xuất hàng')"></div>
 
-<main class="exd-shell">
+<div class="dashboard-shell">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+    <div class="dashboard-content">
+        <main class="exd-shell">
     <section class="exd-card">
         <header class="exd-header">
             <div>
@@ -283,7 +286,9 @@
             </form>
         </div>
     </section>
-</main>
+        </main>
+    </div>
+</div>
 
 <script th:src="@{/js/export-detail.js}"></script>
 </body>

@@ -10,9 +10,10 @@
 <div th:replace="fragments/header :: header"></div>
 
 <div class="main-content">
-    <div class="dashboard-layout">
+    <div class="dashboard-shell">
         <div th:replace="fragments/sidebar :: sidebar"></div>
-        <div class="import-management-container">
+        <div class="dashboard-content">
+            <div class="import-management-container">
             <div class="page-header">
                 <h2 class="title">Quản lý nhập kho</h2>
                 <p class="subtitle">Điều phối tạo phiếu, duyệt phiếu và hoàn tất nhập kho theo trạng thái</p>
@@ -110,6 +111,7 @@
 
             <div class="footer-link">
                 <a th:href="@{/import/list}" class="btn">Mở danh sách đầy đủ</a>
+            </div>
             </div>
         </div>
     </div>

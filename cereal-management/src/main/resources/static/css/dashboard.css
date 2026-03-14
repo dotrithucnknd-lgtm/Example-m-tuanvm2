@@ -1,7 +1,5 @@
-﻿.dashboard-page {
+.dashboard-page {
     padding: 24px 20px 40px;
-    display: grid;
-    gap: 22px;
 }
 
 .dashboard-head {
@@ -35,7 +33,6 @@
 }
 
 .menu-grid {
-    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 12px;
 }
@@ -44,7 +41,6 @@
     border: 1px solid #dbe5f2;
     border-radius: 10px;
     padding: 12px;
-    display: grid;
     gap: 4px;
     color: #12395c;
     background: #f7faff;
@@ -67,7 +63,6 @@
 
 .weather-grid,
 .stats-grid {
-    display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 12px;
 }
@@ -78,7 +73,6 @@
     border: 1px solid #dce6f3;
     border-radius: 10px;
     padding: 12px;
-    display: grid;
     gap: 4px;
 }
 

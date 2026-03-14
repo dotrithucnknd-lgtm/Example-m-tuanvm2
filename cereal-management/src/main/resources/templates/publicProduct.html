@@ -24,9 +24,10 @@
                     <div class="image-container">
                         <img
                             class="product-image"
-                            th:src="@{/images/products/{code}.svg(code=${product.productCode})}"
+                            th:attr="data-base=@{/images/products/{code}(code=${product.productCode})}"
+                            th:src="@{/images/products/{code}.jpg(code=${product.productCode})}"
                             th:alt="${product.productName}"
-                            onerror="this.onerror=null;this.src='/images/products/default.svg';">
+                            onerror="(function(img){var base=img.getAttribute('data-base');var step=img.getAttribute('data-fallback')||'jpg';if(step==='jpg'){img.setAttribute('data-fallback','png');img.src=base+'.png';}else if(step==='png'){img.setAttribute('data-fallback','svg');img.src=base+'.svg';}else{img.onerror=null;img.src='/images/products/default.svg';}})(this);">
                     </div>
                     <div class="product-info">
                         <div class="product-id">Mã SP: #<span th:text="${product.productId}">00</span></div>

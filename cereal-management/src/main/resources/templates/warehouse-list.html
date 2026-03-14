@@ -8,8 +8,11 @@
 </head>
 
 <body class="bg-light">
-    <div class="container mt-5">
-        <div class="card shadow">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <div class="container mt-5">
+                <div class="card shadow">
             <div class="d-flex justify-content-between mb-3">
                 <h3>Warehouse List</h3>
                 <a th:href="@{/warehouses/new}" class="btn btn-primary">Add New Warehouse</a>
@@ -40,6 +43,8 @@
                     </tr>
                 </tbody>
             </table>
+                </div>
+            </div>
         </div>
     </div>
 </body>

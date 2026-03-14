@@ -11,7 +11,10 @@
 <div th:replace="fragments/export-taskbar :: taskbar('/export', 'Tạo đơn xuất')"></div>
 
 <main class="efc-main">
-    <section class="efc-card">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <section class="efc-card">
         <h1 class="efc-title">Biểu mẫu tạo đơn xuất</h1>
         <p class="efc-subtitle">Tạo đơn xuất theo từng bước, có kiểm tra dữ liệu và hỗ trợ import hàng loạt.</p>
 
@@ -211,7 +214,9 @@
                 <button type="submit" class="efc-btn efc-btn-accent" data-submit-mode="submit">Gửi duyệt</button>
             </div>
         </form>
-    </section>
+            </section>
+        </div>
+    </div>
 </main>
 <script th:src="@{/js/export-form.js}"></script>
 </body>

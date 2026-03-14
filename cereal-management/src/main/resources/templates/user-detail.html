@@ -11,7 +11,10 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="user-detail-page">
-    <div class="container">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <div class="container">
         <div class="breadcrumb"><a th:href="@{/users}">Người dùng</a> / <span th:text="${isCreate} ? 'Tạo người dùng' : 'Chỉnh sửa'"></span></div>
         <h1 class="page-title" th:text="${isCreate} ? 'Tạo người dùng' : 'Chi tiết người dùng'"></h1>
 
@@ -72,6 +75,8 @@
                 <p>Dùng khi người dùng quên mật khẩu.</p>
                 <button type="button" id="openPasswordModal" class="btn-warning">Đặt lại mật khẩu</button>
             </section>
+        </div>
+            </div>
         </div>
     </div>
 </main>

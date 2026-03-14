@@ -10,7 +10,10 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="import-list-page">
-    <div class="container">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <div class="container">
         <div class="page-top">
             <h1 class="page-title">Danh sách đơn nhập</h1>
             <a th:href="@{/import/create}" class="btn btn-primary">+ Tạo đơn nhập</a>
@@ -109,6 +112,8 @@
             </tr>
             </tbody>
         </table>
+            </div>
+        </div>
     </div>
 </main>
 

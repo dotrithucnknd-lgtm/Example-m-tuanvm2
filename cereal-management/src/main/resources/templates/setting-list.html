@@ -11,7 +11,10 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="settings-page">
-    <div class="container">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <div class="container">
         <div class="breadcrumb">Trang chủ / <span>Cài đặt</span></div>
         <h1 class="page-title">Cài đặt</h1>
 
@@ -61,6 +64,8 @@
                 </tr>
                 </tbody>
             </table>
+        </div>
+            </div>
         </div>
     </div>
 </main>

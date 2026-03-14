@@ -11,7 +11,10 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="efc-main">
-    <section class="efc-card">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <section class="efc-card">
         <h1 class="efc-title">Cập nhật đơn nhập</h1>
         <p class="efc-subtitle" th:text="'Đơn #' + ${importRecord.importId} + ' - ' + ${importRecord.status}"></p>
         <div class="efc-alert efc-alert-success" th:if="${success}" th:text="${success}"></div>
@@ -73,7 +76,9 @@
                 <a th:href="@{/import/list}" class="efc-btn efc-btn-secondary">Quay lại danh sách</a>
             </div>
         </form>
-    </section>
+            </section>
+        </div>
+    </div>
 </main>
 
 <div th:replace="fragments/footer :: footer"></div>

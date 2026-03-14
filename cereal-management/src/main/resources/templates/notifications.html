@@ -12,7 +12,10 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="noti-page">
-    <div class="container">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <div class="container">
         <section class="noti-head">
             <h1>Thông báo &amp; Phân việc</h1>
             <p>Theo dõi cảnh báo hệ thống, điều kiện thời tiết và công việc được giao.</p>
@@ -105,6 +108,8 @@
                 Không có thông báo nào theo bộ lọc hiện tại.
             </div>
         </section>
+            </div>
+        </div>
     </div>
 </main>
 

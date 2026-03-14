@@ -9,7 +9,10 @@
 </head>
 <body class="exl-page">
 <div th:replace="fragments/export-taskbar :: taskbar('/export', 'Danh sách đơn xuất')"></div>
-<main class="exl-shell">
+<div class="dashboard-shell">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+    <div class="dashboard-content">
+        <main class="exl-shell">
     <section class="exl-card">
         <header class="exl-header">
             <div>
@@ -231,7 +234,9 @@
             </a>
         </div>
     </section>
-</main>
+        </main>
+    </div>
+</div>
 <script th:src="@{/js/export-list.js}"></script>
 </body>
 </html>
