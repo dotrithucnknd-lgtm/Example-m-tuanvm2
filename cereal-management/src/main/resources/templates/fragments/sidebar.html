@@ -5,77 +5,93 @@
        xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
     <link rel="stylesheet" th:href="@{/css/sidebar.css}">
 
-    <nav class="dashboard-nav"
-         th:with="path=${#httpServletRequest.requestURI}, ctx=${#httpServletRequest.contextPath}">
+    <nav class="dashboard-nav">
         <div class="dashboard-nav-title">Menu chức năng</div>
 
-        <a th:href="@{/dashboard}" class="dashboard-link"
-           th:classappend="${path == ctx + '/dashboard'} ? ' is-active'">
-            <span class="dashboard-link-title">Bảng điều khiển</span>
-            <span class="dashboard-link-sub">Tổng quan vận hành kho</span>
-        </a>
-
         <a th:href="@{/inventory}" class="dashboard-link"
-           th:classappend="${#strings.startsWith(path, ctx + '/inventory')} ? ' is-active'">
+           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Tồn kho</span>
             <span class="dashboard-link-sub">Xem tồn, cảnh báo thiếu hàng</span>
         </a>
 
         <a th:href="@{/import}" class="dashboard-link"
-           th:classappend="${#strings.startsWith(path, ctx + '/import')} ? ' is-active'">
+           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Nhập kho</span>
             <span class="dashboard-link-sub">Tạo và quản lý phiếu nhập</span>
         </a>
 
         <a th:href="@{/export}" class="dashboard-link"
-           th:classappend="${#strings.startsWith(path, ctx + '/export')} ? ' is-active'">
+           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
             <span class="dashboard-link-title">Xuất kho</span>
             <span class="dashboard-link-sub">Tạo và quản lý phiếu xuất</span>
         </a>
 
         <a th:href="@{/warehouses}" class="dashboard-link"
-           th:classappend="${#strings.startsWith(path, ctx + '/warehouses')} ? ' is-active'">
+           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
             <span class="dashboard-link-title">Vị trí lưu trữ</span>
             <span class="dashboard-link-sub">Khu vực, kệ và vị trí kho</span>
         </a>
 
         <a th:href="@{/notifications}" class="dashboard-link"
-           th:classappend="${#strings.startsWith(path, ctx + '/notifications') or #strings.startsWith(path, ctx + '/notification')} ? ' is-active'">
+           sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Thông báo</span>
             <span class="dashboard-link-sub">Cảnh báo tồn kho và hệ thống</span>
         </a>
 
         <a th:href="@{/weather}" class="dashboard-link"
-           th:classappend="${#strings.startsWith(path, ctx + '/weather')} ? ' is-active'">
+           sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Thời tiết</span>
             <span class="dashboard-link-sub">Xem điều kiện thời tiết chi tiết</span>
         </a>
 
         <a th:href="@{/profile}" class="dashboard-link"
-           th:classappend="${#strings.startsWith(path, ctx + '/profile')} ? ' is-active'">
+           sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Hồ sơ cá nhân</span>
             <span class="dashboard-link-sub">Thông tin người dùng và mật khẩu</span>
         </a>
 
         <a th:href="@{/audit-logs}" class="dashboard-link"
-           sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')"
-           th:classappend="${#strings.startsWith(path, ctx + '/audit-logs')} ? ' is-active'">
+           sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')">
             <span class="dashboard-link-title">Nhật ký hệ thống</span>
             <span class="dashboard-link-sub">Lịch sử thao tác và thay đổi dữ liệu</span>
         </a>
 
         <a th:href="@{/users}" class="dashboard-link"
-           sec:authorize="hasRole('ADMIN')"
-           th:classappend="${#strings.startsWith(path, ctx + '/users')} ? ' is-active'">
+           sec:authorize="hasRole('ADMIN')">
             <span class="dashboard-link-title">Quản lý người dùng</span>
             <span class="dashboard-link-sub">Tạo, chỉnh sửa và phân quyền</span>
         </a>
 
         <a th:href="@{/settings}" class="dashboard-link"
-           sec:authorize="hasRole('ADMIN')"
-           th:classappend="${#strings.startsWith(path, ctx + '/settings')} ? ' is-active'">
+           sec:authorize="hasRole('ADMIN')">
             <span class="dashboard-link-title">Cấu hình</span>
             <span class="dashboard-link-sub">Thiết lập hệ thống và dữ liệu chuẩn</span>
         </a>
     </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const currentPath = window.location.pathname || '';
+            const links = document.querySelectorAll('.dashboard-nav .dashboard-link');
+            let matched = false;
+
+            links.forEach((link) => {
+                const href = link.getAttribute('href') || '';
+                if (!href) {
+                    return;
+                }
+                if (currentPath === href || (href !== '/' && currentPath.startsWith(href))) {
+                    link.classList.add('is-active');
+                    matched = true;
+                }
+            });
+
+            if (!matched) {
+                const fallback = document.querySelector('.dashboard-nav .dashboard-link[href$="/dashboard"]');
+                if (fallback) {
+                    fallback.classList.add('is-active');
+                }
+            }
+        });
+    </script>
 </aside>

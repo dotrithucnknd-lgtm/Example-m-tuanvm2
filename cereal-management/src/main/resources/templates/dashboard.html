@@ -94,15 +94,7 @@
         <div th:replace="fragments/sidebar :: sidebar"></div>
 
         <div class="dashboard-content is-stacked">
-            <section class="dashboard-head">
-                <div>
-                    <h1>Bảng điều khiển</h1>
-                    <p>Truy cập nhanh chức năng, theo dõi thời tiết và trạng thái kho.</p>
-                </div>
-            </section>
-
             <section class="weather-panel">
-                <h2>Thời tiết và bảo quản hàng</h2>
                 <div class="weather-grid" th:if="${weatherAvailable}">
                     <article class="info-box">
                         <span>Nhiệt độ</span>
@@ -116,9 +108,19 @@
                         <span>Lượng mưa</span>
                         <strong th:text="${#numbers.formatDecimal(rain,1,1)} + ' mm'">0.0 mm</strong>
                     </article>
-                    <article class="info-box">
+                    <article class="info-box"
+                             th:with="cond=${weatherCondition},
+                                      condLower=${cond != null ? #strings.toLowerCase(cond) : ''},
+                                      condVi=${#strings.contains(condLower,'partly cloudy') ? 'Ít mây'
+                                      : (#strings.contains(condLower,'cloud') ? 'Nhiều mây'
+                                      : (#strings.contains(condLower,'drizzle') ? 'Mưa phùn'
+                                      : (#strings.contains(condLower,'rain') ? 'Mưa'
+                                      : (#strings.contains(condLower,'storm') ? 'Dông'
+                                      : (#strings.contains(condLower,'fog') ? 'Sương mù'
+                                      : (#strings.contains(condLower,'snow') ? 'Tuyết'
+                                      : ((#strings.contains(condLower,'clear') or #strings.contains(condLower,'sun')) ? 'Nắng' : 'Chưa rõ')))))))}">
                         <span>Trạng thái</span>
-                        <strong th:text="${weatherCondition}">Unknown</strong>
+                        <strong th:text="${condVi}">Chưa rõ</strong>
                     </article>
                 </div>
                 <p class="weather-missing" th:unless="${weatherAvailable}">
@@ -128,9 +130,6 @@
                     <strong>Cảnh báo mưa:</strong>
                     <span th:text="${rainAlert} ? 'Có nguy cơ mưa/ẩm cao' : 'Không có cảnh báo mưa'"></span>
                 </div>
-                <p class="storage-tip" th:if="${weatherAvailable}" th:text="${storageSuggestion}">
-                    Gợi ý bảo quản hàng sẽ hiển thị tại đây.
-                </p>
             </section>
 
             <!-- Analytics Charts Section -->
@@ -155,7 +154,7 @@
                 <div class="charts-row">
                     <!-- Import Chart -->
                     <div class="chart-container">
-                        <h3>📊 Biểu đồ nhập kho</h3>
+                <h3>Biểu đồ nhập kho</h3>
                         <div class="chart-wrapper">
                             <canvas id="importChart"></canvas>
                         </div>
@@ -163,7 +162,7 @@
 
                     <!-- Export Chart -->
                     <div class="chart-container">
-                        <h3>📤 Biểu đồ xuất kho</h3>
+                <h3>Biểu đồ xuất kho</h3>
                         <div class="chart-wrapper">
                             <canvas id="exportChart"></canvas>
                         </div>
@@ -172,7 +171,7 @@
 
                 <!-- Trend Chart -->
                 <div class="chart-container">
-                    <h3>📈 Xu hướng tổng hợp nhập xuất</h3>
+                <h3>Xu hướng tổng hợp nhập xuất</h3>
                     <div class="chart-wrapper" style="height: 300px;">
                         <canvas id="trendChart"></canvas>
                     </div>

@@ -6,23 +6,23 @@
 }
 
 :root {
-    --primary-color: #1a3a5f;
-    --secondary-color: #ff6600;
-    --accent-color: #ff6600;
+    --primary-color: #2baf90;
+    --secondary-color: #f1a512;
+    --accent-color: #a1d4b1;
     --success-color: #27ae60;
     --warning-color: #f39c12;
-    --light-bg: #f5f5f5;
-    --dark-text: #1a3a5f;
-    --light-text: #666666;
+    --light-bg: #f5f0e6;
+    --dark-text: #1f2d2b;
+    --light-text: #55615e;
     --white: #ffffff;
-    --border-color: #e0e0e0;
+    --border-color: #e6dccb;
 }
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     line-height: 1.6;
     color: var(--dark-text);
-    background-color: #ffffff;
+    background-color: #f5f0e6;
 }
 
 .container {
@@ -43,11 +43,11 @@ a:hover {
 
 /* ==================== NAVIGATION BAR ==================== */
 .navbar {
-    background-color: var(--white);
-    padding: 1.5rem 0;
+    background-color: #efe6d6;
+    padding: 1rem 0;
     position: sticky;
     top: 0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 8px rgba(31, 45, 43, 0.08);
     z-index: 100;
     border-bottom: 1px solid var(--border-color);
 }
@@ -108,8 +108,8 @@ a:hover {
 
 .navbar-menu a:hover,
 .navbar-menu a.active {
-    color: var(--secondary-color);
-    border-bottom-color: var(--secondary-color);
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
 }
 
 /* ==================== NAVBAR ACTIONS (LOGIN + USER MENU) ==================== */
@@ -128,7 +128,7 @@ a:hover {
     gap: 0.5rem;
     padding: 0.65rem 1.25rem;
     background-color: var(--secondary-color);
-    color: var(--white);
+    color: #1f2d2b;
     font-weight: 600;
     font-size: 0.95rem;
     border-radius: 6px;
@@ -139,10 +139,10 @@ a:hover {
 }
 
 .btn-login:hover {
-    background-color: #ff8533;
-    border-color: #ff8533;
+    background-color: #d6900d;
+    border-color: #d6900d;
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(255, 102, 0, 0.3);
+    box-shadow: 0 4px 12px rgba(31, 45, 43, 0.2);
 }
 
 .btn-login:active {
@@ -230,13 +230,13 @@ a:hover {
 .dropdown-item i {
     width: 18px;
     text-align: center;
-    color: var(--secondary-color);
+    color: var(--primary-color);
 }
 
 .dropdown-item:hover {
     background-color: var(--light-bg);
-    color: var(--secondary-color);
-    border-left-color: var(--secondary-color);
+    color: var(--primary-color);
+    border-left-color: var(--primary-color);
     padding-left: 1.5rem;
 }
 
@@ -261,16 +261,16 @@ a:hover {
 
 /* ==================== HERO SECTION ==================== */
 .hero {
-    background-color: var(--white);
-    padding: 6rem 0;
+    background: linear-gradient(180deg, #efe6d6 0%, #f5f0e6 100%);
+    padding: 3.5rem 0;
     position: relative;
     overflow: hidden;
 }
 
 .hero .container {
     display: grid;
-    grid-template-columns: 1fr 1.2fr;
-    gap: 3rem;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 2rem;
     align-items: center;
 }
 
@@ -280,7 +280,7 @@ a:hover {
 }
 
 .hero-content h1 {
-    font-size: 3.5rem;
+    font-size: 3rem;
     margin-bottom: 1.5rem;
     animation: slideInDown 0.6s ease-out;
     position: relative;
@@ -290,12 +290,12 @@ a:hover {
 }
 
 .hero-content h1 .highlight {
-    color: var(--secondary-color);
+    color: var(--primary-color);
 }
 
 .hero-content p {
     font-size: 1rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     opacity: 0.8;
     animation: slideInUp 0.6s ease-out;
     position: relative;
@@ -323,7 +323,9 @@ a:hover {
 .hero-image img {
     max-width: 100%;
     height: auto;
-    border-radius: 0;
+    border-radius: 14px;
+    border: 6px solid #f7efe1;
+    box-shadow: 0 18px 32px rgba(31, 45, 43, 0.18);
 }
 
 .btn {
@@ -341,14 +343,14 @@ a:hover {
 
 .btn-primary {
     background-color: var(--secondary-color);
-    color: var(--white);
-    box-shadow: 0 4px 15px rgba(255, 102, 0, 0.2);
+    color: #1f2d2b;
+    box-shadow: 0 4px 15px rgba(241, 165, 18, 0.25);
 }
 
 .btn-primary:hover {
-    background-color: #e55a00;
+    background-color: #d6900d;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(255, 102, 0, 0.3);
+    box-shadow: 0 6px 20px rgba(241, 165, 18, 0.32);
 }
 
 .btn-secondary {
@@ -359,7 +361,7 @@ a:hover {
 
 .btn-secondary:hover {
     background-color: var(--primary-color);
-    color: var(--white);
+    color: #f7efe1;
     transform: translateY(-2px);
 }
 
@@ -370,8 +372,117 @@ a:hover {
 
 /* ==================== FEATURES SECTION ==================== */
 .features {
-    padding: 4rem 0;
-    background-color: #f8f8f8;
+    padding: 2.5rem 0;
+    background-color: #f5f0e6;
+}
+
+/* ==================== PULSE SECTION ==================== */
+.pulse-section {
+    padding: 2.25rem 0;
+    background: radial-gradient(circle at top left, #f7efe1 0%, #efe6d6 45%, #f5f0e6 100%);
+    border-top: 1px solid #e6dccb;
+    border-bottom: 1px solid #e6dccb;
+    position: relative;
+    overflow: hidden;
+}
+
+.pulse-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, rgba(241, 165, 18, 0.12), transparent 45%);
+    pointer-events: none;
+}
+
+.pulse-inner {
+    display: grid;
+    grid-template-columns: minmax(240px, 360px) 1fr;
+    gap: 2rem;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.pulse-kicker {
+    font-size: 0.85rem;
+    letter-spacing: 0.2rem;
+    text-transform: uppercase;
+    color: #f1a512;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+}
+
+.pulse-text h2 {
+    font-size: 2rem;
+    color: #1f2d2b;
+    margin-bottom: 0.5rem;
+}
+
+.pulse-text p {
+    color: var(--light-text);
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.pulse-stream {
+    position: relative;
+    padding: 1.2rem 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 12px 24px rgba(31, 45, 43, 0.12);
+    border: 1px solid #e6dccb;
+}
+
+.pulse-track {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    white-space: nowrap;
+    animation: pulseScroll 18s linear infinite;
+    padding: 0 1.5rem;
+}
+
+.pulse-track-clone {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 100%;
+}
+
+.pulse-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid #e6dccb;
+    color: #1f2d2b;
+    font-weight: 600;
+    font-size: 0.9rem;
+    background: #f7efe1;
+}
+
+.pulse-chip.accent {
+    background: #fff3d9;
+    border-color: #f7d28a;
+    color: #7a4a00;
+}
+
+@keyframes pulseScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+}
+
+@media (max-width: 1024px) {
+    .pulse-inner {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    .pulse-stream {
+        border-radius: 16px;
+    }
 }
 
 .section-title {
@@ -393,18 +504,18 @@ a:hover {
 }
 
 .feature-card {
-    background: var(--white);
+    background: #ffffff;
     padding: 2rem;
     border-radius: 0;
     text-align: center;
     transition: all 0.3s ease;
     border-left: 4px solid var(--secondary-color);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 8px rgba(31, 45, 43, 0.08);
 }
 
 .feature-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(26, 58, 95, 0.12);
+    box-shadow: 0 8px 20px rgba(31, 45, 43, 0.12);
     border-left-color: var(--secondary-color);
 }
 
@@ -432,9 +543,9 @@ a:hover {
 
 /* ==================== STATS SECTION ==================== */
 .stats {
-    background: var(--white);
+    background: #efe6d6;
     color: var(--dark-text);
-    padding: 4rem 0;
+    padding: 2.5rem 0;
     position: relative;
     overflow: hidden;
 }
@@ -447,8 +558,8 @@ a:hover {
 
 .stat-card {
     text-align: center;
-    padding: 2rem;
-    background: #f8f8f8;
+    padding: 1.5rem;
+    background: #ffffff;
     border-radius: 0;
     border: none;
     position: relative;
@@ -470,8 +581,8 @@ a:hover {
 
 /* ==================== CTA SECTION ==================== */
 .cta {
-    background: linear-gradient(135deg, var(--primary-color) 0%, #0d1f35 100%);
-    padding: 4rem 0;
+    background: linear-gradient(135deg, #2baf90 0%, #1f5f54 100%);
+    padding: 3rem 0;
     text-align: center;
     color: var(--white);
 }
@@ -490,10 +601,10 @@ a:hover {
 
 /* ==================== FOOTER ==================== */
 .footer {
-    background: linear-gradient(135deg, var(--primary-color) 0%, #0d1f35 100%);
+    background: linear-gradient(135deg, #1f5f54 0%, #1f2d2b 100%);
     color: var(--white);
-    padding: 3rem 0 1rem;
-    margin-top: 4rem;
+    padding: 2.5rem 0 1rem;
+    margin-top: 2rem;
 }
 
 .footer-content {

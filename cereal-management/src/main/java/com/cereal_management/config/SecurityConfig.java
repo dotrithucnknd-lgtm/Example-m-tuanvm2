@@ -30,7 +30,6 @@ public class SecurityConfig {
                         "/login",
                         "/login-old",
                         "/about",
-                        "/403",
                         "/publicProduct",
                         "/css/**",
                         "/js/**",
@@ -90,7 +89,7 @@ public class SecurityConfig {
                 .permitAll()
             )
             .exceptionHandling(ex -> ex
-                .accessDeniedPage("/403")
+                .accessDeniedHandler((request, response, accessDeniedException) -> response.sendRedirect("/home"))
             );
 
         return http.build();
