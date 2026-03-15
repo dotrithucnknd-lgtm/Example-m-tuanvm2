@@ -24,6 +24,7 @@ import com.cereal_management.model.Import;
 import com.cereal_management.model.Import.ImportStatus;
 import com.cereal_management.model.ImportDetail;
 import com.cereal_management.model.Partner;
+import com.cereal_management.model.Product;
 import com.cereal_management.model.User;
 import com.cereal_management.model.UserRole;
 import com.cereal_management.model.Warehouse;
