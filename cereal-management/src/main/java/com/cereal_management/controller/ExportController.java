@@ -100,6 +100,10 @@ public class ExportController {
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String editExportForm(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
         ExportOrder order = exportOrderService.findById(id);
+        if (order == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy đơn xuất để chỉnh sửa.");
+            return "redirect:/exports";
+        }
         if (order.getStatus() != ExportStatus.DRAFT) {
             redirectAttributes.addFlashAttribute("errorMessage", "Chỉ đơn Bản nháp mới được chỉnh sửa.");
             return "redirect:/exports/" + id;
@@ -188,16 +192,6 @@ public class ExportController {
                         quantities,
                         ExportStatus.DRAFT,
                         authentication.getName()
-                );
-            }
-            if (initialStatus == ExportStatus.APPROVED) {
-                Long whId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
-                        .orElseThrow(() -> new IllegalStateException("Không tìm thấy kho tương ứng với đơn xuất."))
-                        .getWarehouseId();
-                inventoryReservationService.reserveForOrder(
-                        order,
-                        exportOrderItemRepository.findByExportOrderId(order.getId()),
-                        whId
                 );
             }
             try {
