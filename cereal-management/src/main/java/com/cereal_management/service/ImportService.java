@@ -14,6 +14,7 @@ import com.cereal_management.model.ImportDetail;
 import com.cereal_management.model.InventorySnapshot;
 import com.cereal_management.repository.ImportRepository;
 import com.cereal_management.repository.InventorySnapshotRepository;
+import com.cereal_management.service.SettingService;
 
 @Service
 public class ImportService {
@@ -23,6 +24,9 @@ public class ImportService {
 
     @Autowired
     private InventorySnapshotRepository inventorySnapshotRepository;
+
+    @Autowired
+    private SettingService settingService;
     
     /**
      * Save a new import record
@@ -116,6 +120,14 @@ public class ImportService {
                     });
 
             int currentQty = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
+            String maxKey = "inventory.max.threshold." + productId;
+            settingService.getActiveIntValue(maxKey).ifPresent(maxAllowed -> {
+                if (currentQty + qty > maxAllowed) {
+                    throw new IllegalStateException(
+                            "Import blocked: product " + productId + " exceeds max threshold (" + maxAllowed + ")."
+                    );
+                }
+            });
             snapshot.setTotalQuantity(currentQty + qty);
             snapshot.setSnapshotDate(LocalDate.now());
             inventorySnapshotRepository.save(snapshot);
