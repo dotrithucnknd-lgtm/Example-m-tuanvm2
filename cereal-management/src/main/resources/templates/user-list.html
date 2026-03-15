@@ -11,7 +11,10 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="user-list-page">
-    <div class="container">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <div class="container">
         <div class="breadcrumb">Trang chủ / <span>Quản lý người dùng</span></div>
         <h1 class="page-title">Người dùng</h1>
 
@@ -69,6 +72,8 @@
                 </tr>
                 </tbody>
             </table>
+        </div>
+            </div>
         </div>
     </div>
 </main>

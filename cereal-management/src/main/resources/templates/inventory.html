@@ -1,68 +1,63 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventory Management Tool</title>
+    <title>Hàng hóa</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 
-<body class="inventory-page">
-    <!-- Header -->
-    <header class="inventory-header">
-        <div class="container">
-            <h1>Inventory Management Tool</h1>
-        </div>
-    </header>
+<body class="inventory-page inventory-overview">
+    <div th:replace="~{fragments/header :: header}"></div>
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <div class="inventory-shell">
+        <header class="inventory-topbar">
+            <div class="inventory-title">Hàng hóa</div>
 
-    <!-- Navigation Bar -->
-    <nav class="inventory-nav">
-        <div class="container">
-            <button class="nav-btn">Dashboard</button>
-            <button class="nav-btn active">Inventory</button>
-            <button class="nav-btn">Report</button>
-        </div>
-    </nav>
+            <form class="inventory-search" th:action="@{/inventory}" method="get">
+                <i class="fas fa-search"></i>
+                <input type="text"
+                       name="search"
+                       placeholder="Theo mã, tên hàng"
+                       th:value="${search}">
+                <input type="hidden" name="category" th:value="${category}">
+                <input type="hidden" name="status" th:value="${status}">
+                <input type="hidden" name="warehouseId" th:value="${warehouseId}">
+                <input type="hidden" name="dateFrom" th:value="${dateFrom}">
+                <input type="hidden" name="dateTo" th:value="${dateTo}">
+                <button class="search-filter-btn" type="submit" aria-label="Tìm kiếm">
+                    <i class="fas fa-sliders-h"></i>
+                </button>
+            </form>
 
-    <!-- Main Content -->
-    <main class="inventory-content">
-        <div class="container">
-            <h2 class="inventory-section-title">Product Inventory</h2>
+            <div class="inventory-actions">
+                <a class="action-btn" th:href="@{/dashboard}">
+                    <i class="fas fa-arrow-left"></i>
+                    Quay lại
+                </a>
+                <a class="action-btn primary" th:href="@{/import}">
+                    <i class="fas fa-file-import"></i>
+                    Nhập kho
+                </a>
+                <a class="action-btn" th:href="@{/export}">
+                    <i class="fas fa-file-export"></i>
+                    Xuất kho
+                </a>
+            </div>
+        </header>
 
-            <!-- Search and Filter Controls (server-side via query params) -->
-            <form class="inventory-controls" th:action="@{/inventory}" method="get">
-                <div class="search-box">
-                    <i class="fas fa-search"></i>
-                    <input type="text"
-                           name="search"
-                           placeholder="Search by name or SKU"
-                           th:value="${search}">
-                </div>
-                <div class="filter-controls">
-                    <div class="filter-group">
-                        <label>Sort by:</label>
-                        <select class="filter-btn" name="sortField">
-                            <option value="productCode"
-                                    th:selected="${sortField} == 'productCode'">SKU</option>
-                            <option value="productName"
-                                    th:selected="${sortField} == 'productName'">Product Name</option>
-                            <option value="category"
-                                    th:selected="${sortField} == 'category'">Category</option>
-                        </select>
-                        <select class="filter-btn" name="sortDir">
-                            <option value="asc"
-                                    th:selected="${sortDir} == 'asc'">Asc</option>
-                            <option value="desc"
-                                    th:selected="${sortDir} == 'desc'">Desc</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label>Filter category:</label>
-                        <select class="filter-btn" name="category">
+        <div class="inventory-layout">
+            <aside class="inventory-sidebar">
+                <form class="filter-card" th:action="@{/inventory}" method="get">
+                    <h3>Nhóm hàng</h3>
+                    <div class="filter-row">
+                        <select name="category">
                             <option value="" th:selected="${category} == null or category == ''">
-                                All categories
+                                Chọn nhóm hàng
                             </option>
                             <option th:each="cat : ${categories}"
                                     th:value="${cat}"
@@ -70,11 +65,12 @@
                                     th:selected="${category} == cat"></option>
                         </select>
                     </div>
-                    <div class="filter-group">
-                        <label>Filter status:</label>
-                        <select class="filter-btn" name="status">
+
+                    <h3>Tồn kho</h3>
+                    <div class="filter-row">
+                        <select name="status">
                             <option value="" th:selected="${status} == null or status == ''">
-                                All status
+                                Tất cả
                             </option>
                             <option th:each="st : ${statuses}"
                                     th:value="${st}"
@@ -82,75 +78,139 @@
                                     th:selected="${status} == st"></option>
                         </select>
                     </div>
-                    <div class="filter-group">
-                        <button type="submit" class="filter-btn">Apply</button>
+
+                    <h3>Thời gian nhập</h3>
+                    <div class="filter-row">
+                        <label class="field-label" for="dateFrom">Từ ngày</label>
+                        <input type="date" id="dateFrom" name="dateFrom" th:value="${dateFrom}">
+                        <label class="field-label" for="dateTo">Đến ngày</label>
+                        <input type="date" id="dateTo" name="dateTo" th:value="${dateTo}">
+                    </div>
+
+                    <h3>Kho</h3>
+                    <div class="filter-row">
+                        <select name="warehouseId">
+                            <option value="" th:selected="${warehouseId} == null">
+                                Tất cả kho
+                            </option>
+                            <option th:each="wh : ${warehouses}"
+                                    th:value="${wh.warehouseId}"
+                                    th:text="${wh.warehouseName}"
+                                    th:selected="${warehouseId} == wh.warehouseId"></option>
+                        </select>
+                    </div>
+
+                    <input type="hidden" name="search" th:value="${search}">
+                    <div class="filter-actions">
+                        <button class="action-btn primary" type="submit">Áp dụng</button>
+                        <a class="action-link" th:href="@{/inventory}">Xóa lọc</a>
+                    </div>
+                </form>
+            </aside>
+
+            <section class="inventory-panel">
+                <div class="toast"
+                     th:if="${toastMessage}"
+                     th:classappend="${toastType}">
+                    <span th:text="${toastMessage}">Điều chỉnh tồn kho thành công.</span>
+                </div>
+                <div class="inventory-table-wrapper">
+                    <table class="inventory-table inventory-grid">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Kho</th>
+                                <th>Mã hàng</th>
+                                <th>Tên hàng</th>
+                                <th>Mã batch</th>
+                                <th>Tồn (kg)</th>
+                                <th>Đơn vị</th>
+                                <th>Thời gian nhập</th>
+                                <th>Thời gian hết hạn</th>
+                                <th>Vị trí</th>
+                                <th>Điều chỉnh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(rows)}">
+                                <td class="inventory-empty" colspan="11">Không có tồn kho phù hợp bộ lọc hiện tại.</td>
+                            </tr>
+                            <tr th:each="row : ${rows}">
+                                <td class="cell-icon">
+                                    <div class="product-avatar">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                </td>
+                                <td th:text="${row.warehouseName}">WH</td>
+                                <td th:text="${row.productCode}">CODE</td>
+                                <td th:text="${row.productName}">Tên hàng</td>
+                                <td th:text="${row.batchCode} ?: '-'">BATCH</td>
+                                <td th:text="${row.quantity}">0</td>
+                                <td th:text="${row.unit} ?: '-'">KG</td>
+                                <td th:text="${row.importDate != null ? row.importDate : '-'}">-</td>
+                                <td th:text="${row.expiryDate != null ? row.expiryDate : '-'}">-</td>
+                                <td th:text="${row.locationId}">-</td>
+                                <td>
+                                    <form class="damage-form" th:action="@{/inventory/adjust}" method="post">
+                                        <input type="hidden" name="batchId" th:value="${row.batchId}">
+                                        <input type="hidden" name="search" th:value="${search}">
+                                        <input type="hidden" name="category" th:value="${category}">
+                                        <input type="hidden" name="status" th:value="${status}">
+                                        <input type="hidden" name="warehouseId" th:value="${warehouseId}">
+                                        <input type="hidden" name="dateFrom" th:value="${dateFrom}">
+                                        <input type="hidden" name="dateTo" th:value="${dateTo}">
+                                        <input type="hidden" name="sortField" th:value="${sortField}">
+                                        <input type="hidden" name="sortDir" th:value="${sortDir}">
+                                        <input type="hidden" name="page" th:value="${currentPage}">
+                                        <input type="hidden" name="size" th:value="${pageSize}">
+                                        <input class="damage-input"
+                                               type="number"
+                                               name="adjustQuantity"
+                                               step="1"
+                                               placeholder="+/- kg">
+                                        <button class="damage-save" type="submit">Lưu</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination-wrapper" th:if="${totalPages > 1}">
+                    <div class="pagination-info">
+                        <span th:text="'Page ' + ${currentPage + 1} + ' of ' + ${totalPages}"></span>
+                    </div>
+                    <div class="pagination-controls">
+                        <a class="pagination-btn"
+                           th:if="${currentPage > 0}"
+                           th:href="@{/inventory(page=${currentPage - 1}, size=${pageSize}, search=${search}, category=${category}, status=${status}, warehouseId=${warehouseId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField=${sortField}, sortDir=${sortDir})}">
+                            Previous
+                        </a>
+                        <span class="pagination-page"
+                              th:text="'Page ' + ${currentPage + 1} + ' of ' + ${totalPages}"></span>
+                        <a class="pagination-btn"
+                           th:if="${currentPage + 1 < totalPages}"
+                           th:href="@{/inventory(page=${currentPage + 1}, size=${pageSize}, search=${search}, category=${category}, status=${status}, warehouseId=${warehouseId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField=${sortField}, sortDir=${sortDir})}">
+                            Next
+                        </a>
                     </div>
                 </div>
-            </form>
-
-            <!-- Inventory Table -->
-            <div class="inventory-table-wrapper">
-                <table class="inventory-table">
-                    <thead>
-                        <tr>
-                            <th>SKU</th>
-                            <th>Product Name</th>
-                            <th>Category</th>
-                            <th>Quantity</th>
-                            <th>Reorder Point</th>
-                            <th>Price</th>
-                            <th>Partner</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Dynamic rows from database -->
-                        <tr th:each="product : ${products}">
-                            <!-- Mapped fields from Product entity -->
-                            <td th:text="${product.productCode}">SKU</td>
-                            <td th:text="${product.productName}">Product Name</td>
-                            <td th:text="${product.category}">Category</td>
-
-                            <!-- Hardcoded / placeholder fields (not yet mapped in DB) -->
-                            <td>50</td>
-                            <td>50</td>
-                            <td>N/A</td>
-                            <td>N/A</td>
-
-                            <!-- Status from DB, with default badge style -->
-                            <td>
-                                <span class="status-badge status-in-stock"
-                                      th:text="${product.status}">Status</span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Pagination (server-side) -->
-            <div class="pagination-wrapper" th:if="${totalPages > 1}">
-                <div class="pagination-info">
-                    <span th:text="'Page ' + ${currentPage + 1} + ' of ' + ${totalPages}"></span>
-                </div>
-                <div class="pagination-controls">
-                    <a class="pagination-btn"
-                       th:if="${currentPage > 0}"
-                       th:href="@{/inventory(page=${currentPage - 1}, size=${pageSize}, search=${search}, category=${category}, status=${status}, sortField=${sortField}, sortDir=${sortDir})}">
-                        Previous
-                    </a>
-                    <span class="pagination-page"
-                          th:text="'Page ' + ${currentPage + 1} + ' of ' + ${totalPages}"></span>
-                    <a class="pagination-btn"
-                       th:if="${currentPage + 1 < totalPages}"
-                       th:href="@{/inventory(page=${currentPage + 1}, size=${pageSize}, search=${search}, category=${category}, status=${status}, sortField=${sortField}, sortDir=${sortDir})}">
-                        Next
-                    </a>
+            </section>
                 </div>
             </div>
         </div>
-    </main>
-
-    <script th:src="@{/js/script.js}"></script>
+            </div>
+        </div>
+    </div>
+    <script>
+        const toast = document.querySelector('.toast');
+        if (toast) {
+            setTimeout(() => {
+                toast.classList.add('hide');
+            }, 2800);
+        }
+    </script>
+    <div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 
 </html>

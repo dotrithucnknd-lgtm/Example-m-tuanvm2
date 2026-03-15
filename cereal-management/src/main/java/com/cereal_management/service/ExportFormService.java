@@ -1,9 +1,10 @@
-package com.cereal_management.service;
+﻿package com.cereal_management.service;
 
 import java.time.LocalDate;
 import java.util.List;
 
 import com.cereal_management.model.ExportOrder;
+import com.cereal_management.model.ExportStatus;
 import com.cereal_management.model.Partner;
 import com.cereal_management.model.Product;
 import com.cereal_management.model.Warehouse;
@@ -31,6 +32,11 @@ public interface ExportFormService {
     List<Product> getProducts();
 
     /**
+     * Chuan hoa tong so luong theo quy doi don vi (kg/bao/thung).
+     */
+    int calculateNormalizedTotal(List<Long> productIds, List<Integer> quantities);
+
+    /**
      * Tao don xuat tu form.
      */
     ExportOrder createExportOrder(
@@ -38,8 +44,28 @@ public interface ExportFormService {
             Long partnerId,
             Long warehouseId,
             LocalDate exportDate,
+            String destinationCountry,
+            String transportMode,
+            String incoterm,
             List<Long> productIds,
             List<Integer> quantities,
+            ExportStatus initialStatus,
             String createdBy
+    );
+
+    /**
+     * Cap nhat don xuat o trang thai nhap.
+     */
+    ExportOrder updateExportOrder(
+            Long orderId,
+            Long partnerId,
+            Long warehouseId,
+            LocalDate exportDate,
+            String destinationCountry,
+            String transportMode,
+            String incoterm,
+            List<Long> productIds,
+            List<Integer> quantities,
+            ExportStatus nextStatus
     );
 }

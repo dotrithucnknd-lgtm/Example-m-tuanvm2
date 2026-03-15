@@ -30,7 +30,6 @@ public class SecurityConfig {
                         "/login",
                         "/login-old",
                         "/about",
-                        "/403",
                         "/publicProduct",
                         "/css/**",
                         "/js/**",
@@ -50,7 +49,7 @@ public class SecurityConfig {
                 .requestMatchers("/weather/**", "/api/weather/**")
                     .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
                 .requestMatchers("/inventory/**")
-                    .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
+                    .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
                 .requestMatchers("/import/**")
                     .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
                 .requestMatchers("/export/**", "/exports/**")
@@ -90,7 +89,7 @@ public class SecurityConfig {
                 .permitAll()
             )
             .exceptionHandling(ex -> ex
-                .accessDeniedPage("/403")
+                .accessDeniedHandler((request, response, accessDeniedException) -> response.sendRedirect("/home"))
             );
 
         return http.build();

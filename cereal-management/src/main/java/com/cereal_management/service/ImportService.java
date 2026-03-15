@@ -2,7 +2,6 @@ package com.cereal_management.service;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -11,11 +10,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.cereal_management.model.Import;
 import com.cereal_management.model.Import.ImportStatus;
 import com.cereal_management.model.ImportDetail;
+import com.cereal_management.model.InventoryBatch;
 import com.cereal_management.model.InventorySnapshot;
 import com.cereal_management.model.Partner;
 import com.cereal_management.model.Product;
 import com.cereal_management.repository.ImportDetailRepository;
 import com.cereal_management.repository.ImportRepository;
+import com.cereal_management.repository.InventoryBatchRepository;
 import com.cereal_management.repository.InventorySnapshotRepository;
 import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.service.SettingService;
@@ -147,7 +148,7 @@ public class ImportService {
     }
 
     @Transactional
-    public Import completeImport(Long importId) {
+    public Import completeImport(Long importId, String completedBy) {
         Import importRecord = importRepository.findByIdWithDetails(importId)
                 .orElseThrow(() -> new IllegalArgumentException("Import record not found: " + importId));
 
@@ -168,6 +169,11 @@ public class ImportService {
         }
 
         Long warehouseId = importRecord.getWarehouse().getWarehouseId();
+        StorageLocation location = storageLocationRepository.findFirstByWarehouseIdOrderByLocationIdAsc(warehouseId)
+                .orElseThrow(() -> new IllegalStateException("Kho chưa có vị trí lưu trữ. Vui lòng cấu hình STORAGE_LOCATION."));
+        Long userId = resolveUserId(completedBy);
+
+        List<Long> touchedProducts = new java.util.ArrayList<>();
         for (ImportDetail detail : details) {
             if (detail.getProduct() == null || detail.getProduct().getProductId() == null) {
                 continue;
@@ -178,6 +184,36 @@ public class ImportService {
             }
 
             Long productId = detail.getProduct().getProductId();
+            int normalizedQty = UnitConversion.toKg(qty, detail.getUnit());
+            if (normalizedQty <= 0) {
+                continue;
+            }
+
+            InventoryBatch batch = new InventoryBatch();
+            batch.setProductId(productId);
+            batch.setLocationId(location.getLocationId());
+            batch.setBatchCode(detail.getBatchCode());
+            batch.setQuantity(normalizedQty);
+            LocalDate baseDate = importRecord.getReceiveDate() == null ? importRecord.getImportDate() : importRecord.getReceiveDate();
+            batch.setImportDate(baseDate);
+            batch.setExpiryDate(detail.getExpiryDate());
+            batch.setStatus("AVAILABLE");
+            inventoryBatchRepository.save(batch);
+
+            InventoryTransaction transaction = new InventoryTransaction();
+            transaction.setBatchId(batch.getBatchId());
+            transaction.setUserId(userId);
+            transaction.setTransactionType("IMPORT");
+            transaction.setQuantity(normalizedQty);
+            transaction.setTransactionDate(java.time.LocalDateTime.now());
+            transaction.setNote("Import order " + importRecord.getImportId());
+            inventoryTransactionRepository.save(transaction);
+
+            touchedProducts.add(productId);
+        }
+
+        for (Long productId : touchedProducts.stream().distinct().toList()) {
+            long total = inventoryBatchRepository.sumQuantityByProductIdAndWarehouseId(productId, warehouseId);
             InventorySnapshot snapshot = inventorySnapshotRepository
                     .findTopByProductIdAndWarehouseIdOrderBySnapshotDateDescSnapshotIdDesc(productId, warehouseId)
                     .orElseGet(() -> {
@@ -204,6 +240,15 @@ public class ImportService {
 
         importRecord.setStatus(ImportStatus.COMPLETED);
         return importRepository.save(importRecord);
+    }
+
+    private Long resolveUserId(String username) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalStateException("Không xác định người thực hiện.");
+        }
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy người dùng: " + username));
+        return user.getUserId();
     }
     
     /**

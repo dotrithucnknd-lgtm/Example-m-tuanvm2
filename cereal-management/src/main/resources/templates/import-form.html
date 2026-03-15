@@ -11,7 +11,10 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="efc-main">
-    <section class="efc-card">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <section class="efc-card">
         <h1 class="efc-title">Tạo phiếu nhập</h1>
         <p class="efc-subtitle">Biểu mẫu đơn giản, đồng bộ với luồng xuất kho</p>
 
@@ -118,7 +121,9 @@
                 <a th:href="@{/import}" class="efc-btn efc-btn-secondary">Quay lại quản lý nhập kho</a>
             </div>
         </form>
-    </section>
+            </section>
+        </div>
+    </div>
 </main>
 
 <div th:replace="fragments/footer :: footer"></div>

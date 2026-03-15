@@ -1,125 +1,200 @@
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Export Detail</title>
+    <title>Chi tiết đơn xuất</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/export-taskbar.css}">
     <link rel="stylesheet" th:href="@{/css/export-detail.css}">
 </head>
 <body class="exd-page">
-<div th:replace="fragments/export-taskbar :: taskbar('/exports', 'Export Detail')"></div>
-<main class="exd-shell">
+<div th:replace="fragments/header :: header"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+    <div class="dashboard-content">
+        <main class="exd-shell">
     <section class="exd-card">
         <header class="exd-header">
             <div>
-                <h1 class="exd-title">Export Detail</h1>
-                <p class="exd-subtitle" th:text="${exportOrder.exportCode}">EXP-0001</p>
+                <h1 class="exd-title">Chi tiết đơn xuất</h1>
+                <p class="exd-subtitle">
+                    Mã đơn: <strong th:text="${exportOrder.exportCode}">EXP-0001</strong>
+                </p>
             </div>
-            <div class="exd-badge-wrap">
-                <span class="exd-badge exd-draft" th:if="${exportOrder.status.name() == 'DRAFT'}">DRAFT</span>
-                <span class="exd-badge exd-approved" th:if="${exportOrder.status.name() == 'APPROVED'}">APPROVED</span>
-                <span class="exd-badge exd-completed" th:if="${exportOrder.status.name() == 'COMPLETED'}">COMPLETED</span>
-                <span class="exd-badge exd-progress" th:if="${exportOrder.status.name() == 'SCREENING' or exportOrder.status.name() == 'LICENSE_CHECK' or exportOrder.status.name() == 'CUSTOMS_FILING'}"
-                      th:text="${exportOrder.status.name()}">SCREENING</span>
-                <span class="exd-badge exd-blocked" th:if="${exportOrder.status.name() == 'BLOCKED'}">BLOCKED</span>
-                <span class="exd-badge exd-shipped" th:if="${exportOrder.status.name() == 'SHIPPED'}">SHIPPED</span>
-            </div>
+            <span class="exd-badge"
+                  th:classappend="${exportOrder.status.name() == 'DRAFT'} ? ' exd-draft'
+                  : (${exportOrder.status.name() == 'APPROVED'} ? ' exd-approved'
+                  : (${exportOrder.status.name() == 'COMPLETED'} ? ' exd-completed'
+                  : (${exportOrder.status.name() == 'BLOCKED'} ? ' exd-blocked'
+                  : (${exportOrder.status.name() == 'SHIPPED'} ? ' exd-shipped' : ' exd-progress'))))"
+                  th:text="${statusLabel}">
+                Bản nháp
+            </span>
         </header>
 
-        <div class="exd-grid">
-            <div class="exd-line"><span class="exd-label">Export Code</span><span th:text="${exportOrder.exportCode}"></span></div>
-            <div class="exd-line"><span class="exd-label">Partner</span><span th:text="${exportOrder.partnerName}"></span></div>
-            <div class="exd-line"><span class="exd-label">Warehouse</span><span th:text="${exportOrder.warehouseName}"></span></div>
-            <div class="exd-line">
-                <span class="exd-label">Status</span>
-                <span>
-                    <span class="exd-badge exd-draft" th:if="${exportOrder.status.name() == 'DRAFT'}">DRAFT</span>
-                    <span class="exd-badge exd-approved" th:if="${exportOrder.status.name() == 'APPROVED'}">APPROVED</span>
-                    <span class="exd-badge exd-completed" th:if="${exportOrder.status.name() == 'COMPLETED'}">COMPLETED</span>
-                    <span class="exd-badge exd-progress" th:if="${exportOrder.status.name() == 'SCREENING' or exportOrder.status.name() == 'LICENSE_CHECK' or exportOrder.status.name() == 'CUSTOMS_FILING'}"
-                          th:text="${exportOrder.status.name()}">SCREENING</span>
-                    <span class="exd-badge exd-blocked" th:if="${exportOrder.status.name() == 'BLOCKED'}">BLOCKED</span>
-                    <span class="exd-badge exd-shipped" th:if="${exportOrder.status.name() == 'SHIPPED'}">SHIPPED</span>
-                </span>
-            </div>
-            <div class="exd-line"><span class="exd-label">Created By</span><span th:text="${exportOrder.createdBy}"></span></div>
-            <div class="exd-line"><span class="exd-label">Created Date</span><span th:text="${#temporals.format(exportOrder.createdDate, 'yyyy-MM-dd HH:mm')}"></span></div>
-            <div class="exd-line"><span class="exd-label">Total Quantity</span><span th:text="${exportOrder.totalQuantity}"></span></div>
-        </div>
-
-        <h2 class="exd-section-title">Export Processing Status</h2>
-        <section class="exd-status-wrap">
-            <div class="exd-step"
-                 th:classappend="${exportOrder.status.name() == 'DRAFT' or exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'COMPLETED'} ? ' is-active'">
-                <span class="exd-step-name">Draft</span>
-                <span class="exd-step-desc">Order is created and editable.</span>
-            </div>
-            <div class="exd-step"
-                 th:classappend="${exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'COMPLETED'} ? ' is-active'">
-                <span class="exd-step-name">Approved</span>
-                <span class="exd-step-desc">Order has been approved for stock deduction.</span>
-            </div>
-            <div class="exd-step"
-                 th:classappend="${exportOrder.status.name() == 'COMPLETED'} ? ' is-active'">
-                <span class="exd-step-name">Completed</span>
-                <span class="exd-step-desc">Inventory deducted and order is read-only.</span>
-            </div>
+        <section class="exd-kpi-grid">
+            <article class="exd-kpi-card">
+                <span class="exd-kpi-label">Trạng thái hiện tại</span>
+                <strong class="exd-kpi-value" th:text="${statusLabel}">Bản nháp</strong>
+            </article>
+            <article class="exd-kpi-card">
+                <span class="exd-kpi-label">Điểm rủi ro</span>
+                <strong class="exd-kpi-value">
+                    <span th:text="${kpiRiskScore}">0</span>/100
+                </strong>
+            </article>
+            <article class="exd-kpi-card">
+                <span class="exd-kpi-label">Người phụ trách</span>
+                <strong class="exd-kpi-value" th:text="${kpiOwner}">Chưa phân công</strong>
+            </article>
+            <article class="exd-kpi-card">
+                <span class="exd-kpi-label">Hạn SLA gần nhất</span>
+                <strong class="exd-kpi-value" th:text="${kpiDeadline == null ? '-' : #temporals.format(kpiDeadline, 'dd/MM/yyyy HH:mm')}">-</strong>
+            </article>
         </section>
 
-        <h2 class="exd-section-title">Items</h2>
-        <div class="exd-table-wrap">
-            <table class="exd-table">
-                <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Product Name</th>
-                    <th>Quantity</th>
-                    <th>Unit</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:if="${#lists.isEmpty(detailItems)}">
-                    <td colspan="4" class="exd-empty">No items found.</td>
-                </tr>
-                <tr th:each="it, iStat : ${detailItems}">
-                    <td th:text="${iStat.index + 1}">1</td>
-                    <td th:text="${it.productName}">Rice A</td>
-                    <td th:text="${it.quantity}">20</td>
-                    <td th:text="${it.unit}">KG</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
+        <section class="exd-tabs">
+            <div class="exd-tab-nav" role="tablist" aria-label="Chi tiết đơn xuất">
+                <button type="button" class="exd-tab-btn is-active" data-tab="overview">Tổng quan</button>
+                <button type="button" class="exd-tab-btn" data-tab="timeline">Dòng thời gian</button>
+                <button type="button" class="exd-tab-btn" data-tab="customs">Tiến độ</button>
+                <button type="button" class="exd-tab-btn" data-tab="audit">Kiểm toán</button>
+            </div>
 
-        <h2 class="exd-section-title">Quality Inspection</h2>
-        <section class="exd-quality-box">
-            <p class="exd-quality-note">
-                Export orders do not store per-item quality checks. Quality is inspected during import flow, while export validates status and available inventory before completion.
-            </p>
+            <div class="exd-tab-panel is-active" data-panel="overview">
+                <div class="exd-grid">
+                    <div class="exd-line"><span class="exd-label">Đối tác</span><span th:text="${exportOrder.partnerName} ?: '-'">-</span></div>
+                    <div class="exd-line"><span class="exd-label">Kho xuất</span><span th:text="${exportOrder.warehouseName} ?: '-'">-</span></div>
+                    <div class="exd-line"><span class="exd-label">Quốc gia đích</span><span th:text="${exportOrder.destinationCountry} ?: '-'">-</span></div>
+                    <div class="exd-line"><span class="exd-label">Phương thức vận chuyển</span><span th:text="${exportOrder.transportMode} ?: '-'">-</span></div>
+                    <div class="exd-line"><span class="exd-label">Ngày xuất</span><span th:text="${exportOrder.exportDate == null ? '-' : #temporals.format(exportOrder.exportDate, 'dd/MM/yyyy')}">-</span></div>
+                    <div class="exd-line"><span class="exd-label">Ngày tạo</span><span th:text="${#temporals.format(exportOrder.createdDate, 'dd/MM/yyyy HH:mm')}">09/03/2026 08:30</span></div>
+                </div>
+
+                <div class="exd-table-wrap">
+                    <table class="exd-table">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Số lượng</th>
+                            <th>Đơn vị</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(detailItems)}">
+                            <td colspan="4" class="exd-empty">Không có dòng hàng.</td>
+                        </tr>
+                        <tr th:each="it, iStat : ${detailItems}">
+                            <td th:text="${iStat.index + 1}">1</td>
+                            <td th:text="${it.productName}">Gạo ST25</td>
+                            <td th:text="${it.quantity}">20</td>
+                            <td th:text="${it.unit}">KG</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="exd-tab-panel" data-panel="timeline">
+                <section class="exd-timeline-card">
+                    <h2 class="exd-section-title">Dòng thời gian sự kiện</h2>
+                    <ol class="exd-timeline">
+                        <li th:if="${#lists.isEmpty(timelineItems)}" class="exd-empty">
+                            Chưa có sự kiện nào.
+                        </li>
+                        <li th:each="event : ${timelineItems}" class="exd-timeline-item">
+                            <div class="exd-timeline-dot"></div>
+                            <div class="exd-timeline-body">
+                                <div class="exd-timeline-head">
+                                    <strong th:text="${event.title}">Khởi tạo đơn xuất</strong>
+                                    <span th:text="${event.timestamp == null ? '-' : #temporals.format(event.timestamp, 'dd/MM/yyyy HH:mm')}">09/03/2026 08:30</span>
+                                </div>
+                                <p th:text="${event.detail}">Chi tiết sự kiện</p>
+                            </div>
+                        </li>
+                    </ol>
+                </section>
+            </div>
+
+            <div class="exd-tab-panel" data-panel="customs">
+                <h3 class="exd-subsection-title">Tiến độ xuất kho</h3>
+                <div class="exd-status-wrap">
+                    <div class="exd-step"
+                         th:classappend="${exportOrder.status.name() == 'DRAFT' or exportOrder.status.name() == 'PENDING_APPROVAL' or exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED' or exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
+                        <span class="exd-step-name">1. Bản nháp</span>
+                        <span class="exd-step-desc">Tạo đơn và nhập thông tin xuất kho.</span>
+                    </div>
+                    <div class="exd-step"
+                         th:classappend="${exportOrder.status.name() == 'PENDING_APPROVAL' or exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED' or exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
+                        <span class="exd-step-name">2. Chờ duyệt</span>
+                        <span class="exd-step-desc">Đơn chờ quản lý xét duyệt.</span>
+                    </div>
+                    <div class="exd-step"
+                         th:classappend="${exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED' or exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
+                        <span class="exd-step-name">3. Đã duyệt</span>
+                        <span class="exd-step-desc">Đơn đã được duyệt và chuẩn bị xuất kho.</span>
+                    </div>
+                    <div class="exd-step"
+                         th:classappend="${exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED' or exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
+                        <span class="exd-step-name">4. Chờ xuất kho</span>
+                        <span class="exd-step-desc">Sẵn sàng xuất hàng khỏi kho.</span>
+                    </div>
+                    <div class="exd-step"
+                         th:classappend="${exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED'} ? ' is-active'">
+                        <span class="exd-step-name">5. Đang xuất</span>
+                        <span class="exd-step-desc">Đơn đang được xuất kho.</span>
+                    </div>
+                    <div class="exd-step"
+                         th:classappend="${exportOrder.status.name() == 'COMPLETED'} ? ' is-active'">
+                        <span class="exd-step-name">6. Hoàn tất</span>
+                        <span class="exd-step-desc">Đơn đã hoàn tất và ghi nhận tồn kho.</span>
+                    </div>
+                    <div class="exd-step"
+                         th:classappend="${exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
+                        <span class="exd-step-name">7. Đã hủy</span>
+                        <span class="exd-step-desc">Đơn bị hủy và không xử lý tiếp.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="exd-tab-panel" data-panel="audit">
+                <h3 class="exd-subsection-title">Lịch sử kiểm toán</h3>
+                <div class="exd-table-wrap">
+                    <table class="exd-table">
+                        <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Hành động</th>
+                            <th>Giá trị cũ</th>
+                            <th>Giá trị mới</th>
+                            <th>IP</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(auditLogs)}">
+                            <td colspan="5" class="exd-empty">Chưa có log kiểm toán cho đơn này.</td>
+                        </tr>
+                        <tr th:each="log : ${auditLogs}">
+                            <td th:text="${log.createdAt == null ? '-' : #temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm')}">-</td>
+                            <td th:text="${log.action}">APPROVE</td>
+                            <td th:text="${log.oldValue} ?: '-'">-</td>
+                            <td th:text="${log.newValue} ?: '-'">-</td>
+                            <td th:text="${log.ipAddress} ?: '-'">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </section>
-
-        <div class="exd-actions">
-            <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-               th:if="${canEdit}" class="exd-btn exd-btn-secondary" th:href="@{/export/create}">Edit</a>
-            <button th:if="${!canEdit}" class="exd-btn exd-btn-disabled" type="button"
-                    title="COMPLETED orders are view-only">Edit</button>
-
-            <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                  th:action="@{/exports/{id}/submit-approval(id=${exportOrder.id})}" method="post">
-                <button th:if="${canApprove}" class="exd-btn exd-btn-primary exd-js-confirm" data-action="submit" type="submit">Submit for Approval</button>
-                <button th:if="${!canApprove}" class="exd-btn exd-btn-disabled" type="button">Submit for Approval</button>
-            </form>
-
-            <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                  th:action="@{/exports/{id}/complete(id=${exportOrder.id})}" method="post">
-                <button th:if="${canComplete}" class="exd-btn exd-btn-success exd-js-confirm" data-action="complete" type="submit">Complete</button>
-                <button th:if="${!canComplete}" class="exd-btn exd-btn-disabled" type="button"
-                        th:title="${isCompleted ? 'Completed orders are read-only' : 'Only APPROVED orders can be completed'}">Complete</button>
-            </form>
-        </div>
     </section>
-</main>
+        </main>
+    </div>
+</div>
+
 <script th:src="@{/js/export-detail.js}"></script>
+<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

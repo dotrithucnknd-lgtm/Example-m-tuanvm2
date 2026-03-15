@@ -1,94 +1,259 @@
 package com.cereal_management.controller;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.format.annotation.DateTimeFormat.ISO;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.cereal_management.model.Product;
+import com.cereal_management.dto.InventoryBatchRowView;
+import com.cereal_management.model.InventoryBatch;
+import com.cereal_management.model.InventorySnapshot;
+import com.cereal_management.model.InventoryTransaction;
+import com.cereal_management.model.StorageLocation;
+import com.cereal_management.model.User;
+import com.cereal_management.repository.InventoryBatchRepository;
+import com.cereal_management.repository.InventorySnapshotRepository;
+import com.cereal_management.repository.InventoryTransactionRepository;
 import com.cereal_management.repository.ProductRepository;
+import com.cereal_management.repository.StorageLocationRepository;
+import com.cereal_management.repository.UserRepository;
+import com.cereal_management.repository.WarehouseRepository;
 
 /**
- * InventoryController - Xử lý trang quản lý hàng tồn kho
+ * InventoryController - Xu ly trang quan ly hang ton kho.
  */
 @Controller
 @RequestMapping("/inventory")
-@PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
+@PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
 public class InventoryController {
 
     @Autowired
     private ProductRepository productRepository;
 
+    @Autowired
+    private InventoryBatchRepository inventoryBatchRepository;
+
+    @Autowired
+    private WarehouseRepository warehouseRepository;
+
+    @Autowired
+    private StorageLocationRepository storageLocationRepository;
+
+    @Autowired
+    private InventoryTransactionRepository inventoryTransactionRepository;
+
+    @Autowired
+    private InventorySnapshotRepository inventorySnapshotRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
     /**
-     * Hiển thị trang quản lý hàng tồn kho với tìm kiếm / lọc / sắp xếp phía backend
+     * Hien thi ton kho theo warehouse/product/batch.
      */
     @GetMapping
     public String inventory(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) Long warehouseId,
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate dateFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate dateTo,
             @RequestParam(defaultValue = "productCode") String sortField,
             @RequestParam(defaultValue = "asc") String sortDir,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "10") int size,
             Model model) {
 
-        // Cấu hình sort
-        Sort sort = Sort.by(sortField);
-        if ("desc".equalsIgnoreCase(sortDir)) {
-            sort = sort.descending();
-        } else {
-            sort = sort.ascending();
-        }
+        String sortKey = sortField;
+        Map<String, String> sortFieldMap = Map.of(
+                "warehouse", "warehouseName",
+                "productCode", "productCode",
+                "productName", "productName",
+                "importDate", "importDate",
+                "expiryDate", "expiryDate",
+                "quantity", "quantity"
+        );
+        String sortProperty = sortFieldMap.getOrDefault(sortField, "productCode");
+
+        Sort sort = "desc".equalsIgnoreCase(sortDir)
+                ? Sort.by(sortProperty).descending()
+                : Sort.by(sortProperty).ascending();
 
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        // Chọn query phù hợp dựa trên tham số
-        Page<Product> productPage;
-        boolean hasSearch = search != null && !search.trim().isEmpty();
-        boolean hasCategory = category != null && !category.trim().isEmpty();
-        boolean hasStatus = status != null && !status.trim().isEmpty();
+        Page<InventoryBatchRowView> inventoryPage = inventoryBatchRepository.searchInventoryBatches(
+                search,
+                category,
+                status,
+                warehouseId,
+                dateFrom,
+                dateTo,
+                pageable
+        );
 
-        if (hasSearch) {
-            // Ưu tiên search theo SKU / tên
-            productPage = productRepository
-                    .findByProductCodeContainingIgnoreCaseOrProductNameContainingIgnoreCase(
-                            search.trim(), search.trim(), pageable);
-        } else if (hasCategory && hasStatus) {
-            productPage = productRepository.findByCategoryAndStatus(category.trim(), status.trim(), pageable);
-        } else if (hasCategory) {
-            productPage = productRepository.findByCategory(category.trim(), pageable);
-        } else if (hasStatus) {
-            productPage = productRepository.findByStatus(status.trim(), pageable);
-        } else {
-            productPage = productRepository.findAll(pageable);
-        }
-
-        // Danh sách cho dropdown filter
         model.addAttribute("categories", productRepository.findDistinctCategories());
         model.addAttribute("statuses", productRepository.findDistinctStatuses());
+        model.addAttribute("warehouses", warehouseRepository.findAll());
 
-        // Dữ liệu bảng + phân trang
         model.addAttribute("title", "Inventory Management Tool");
-        model.addAttribute("products", productPage.getContent());
+        model.addAttribute("inventoryPage", inventoryPage);
+        model.addAttribute("rows", inventoryPage.getContent());
         model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", productPage.getTotalPages());
+        model.addAttribute("totalPages", inventoryPage.getTotalPages());
         model.addAttribute("pageSize", size);
 
-        // Giữ lại tham số filter / sort để hiển thị lại trên UI
         model.addAttribute("search", search);
         model.addAttribute("category", category);
         model.addAttribute("status", status);
-        model.addAttribute("sortField", sortField);
+        model.addAttribute("warehouseId", warehouseId);
+        model.addAttribute("dateFrom", dateFrom);
+        model.addAttribute("dateTo", dateTo);
+        model.addAttribute("sortField", sortKey);
         model.addAttribute("sortDir", sortDir);
 
         return "inventory";
+    }
+
+    /**
+     * Dieu chinh ton kho theo batch (adjustment).
+     */
+    @PostMapping("/adjust")
+    public String adjustInventory(
+            @RequestParam Long batchId,
+            @RequestParam Integer adjustQuantity,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Long warehouseId,
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate dateFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate dateTo,
+            @RequestParam(required = false) String sortField,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (search != null) {
+            redirectAttributes.addAttribute("search", search);
+        }
+        if (category != null) {
+            redirectAttributes.addAttribute("category", category);
+        }
+        if (status != null) {
+            redirectAttributes.addAttribute("status", status);
+        }
+        if (warehouseId != null) {
+            redirectAttributes.addAttribute("warehouseId", warehouseId);
+        }
+        if (dateFrom != null) {
+            redirectAttributes.addAttribute("dateFrom", dateFrom);
+        }
+        if (dateTo != null) {
+            redirectAttributes.addAttribute("dateTo", dateTo);
+        }
+        if (sortField != null) {
+            redirectAttributes.addAttribute("sortField", sortField);
+        }
+        if (sortDir != null) {
+            redirectAttributes.addAttribute("sortDir", sortDir);
+        }
+        if (page != null) {
+            redirectAttributes.addAttribute("page", page);
+        }
+        if (size != null) {
+            redirectAttributes.addAttribute("size", size);
+        }
+
+        if (batchId == null || adjustQuantity == null || adjustQuantity == 0) {
+            redirectAttributes.addFlashAttribute("toastType", "error");
+            redirectAttributes.addFlashAttribute("toastMessage", "Vui lòng nhập số lượng điều chỉnh hợp lệ.");
+            return "redirect:/inventory";
+        }
+
+        InventoryBatch batch = inventoryBatchRepository.findById(batchId).orElse(null);
+        if (batch == null) {
+            redirectAttributes.addFlashAttribute("toastType", "error");
+            redirectAttributes.addFlashAttribute("toastMessage", "Không tìm thấy batch cần điều chỉnh.");
+            return "redirect:/inventory";
+        }
+
+        StorageLocation location = storageLocationRepository.findById(batch.getLocationId()).orElse(null);
+        if (location == null) {
+            redirectAttributes.addFlashAttribute("toastType", "error");
+            redirectAttributes.addFlashAttribute("toastMessage", "Không tìm thấy vị trí lưu trữ cho batch.");
+            return "redirect:/inventory";
+        }
+
+        int currentQty = batch.getQuantity() == null ? 0 : batch.getQuantity();
+        int newQty = currentQty + adjustQuantity;
+        if (newQty < 0) {
+            redirectAttributes.addFlashAttribute("toastType", "warning");
+            redirectAttributes.addFlashAttribute("toastMessage", "Không đủ tồn để điều chỉnh.");
+            return "redirect:/inventory";
+        }
+
+        batch.setQuantity(newQty);
+        inventoryBatchRepository.save(batch);
+
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            redirectAttributes.addFlashAttribute("toastType", "error");
+            redirectAttributes.addFlashAttribute("toastMessage", "Không xác định người thực hiện.");
+            return "redirect:/inventory";
+        }
+        InventoryTransaction transaction = new InventoryTransaction();
+        transaction.setBatchId(batch.getBatchId());
+        transaction.setUserId(userId);
+        transaction.setTransactionType("ADJUSTMENT");
+        transaction.setQuantity(adjustQuantity);
+        transaction.setTransactionDate(LocalDateTime.now());
+        transaction.setNote("Inventory adjustment");
+        inventoryTransactionRepository.save(transaction);
+
+        Long productId = batch.getProductId();
+        Long whId = location.getWarehouseId();
+        long total = inventoryBatchRepository.sumQuantityByProductIdAndWarehouseId(productId, whId);
+        InventorySnapshot snapshot = inventorySnapshotRepository
+                .findTopByProductIdAndWarehouseIdOrderBySnapshotDateDescSnapshotIdDesc(productId, whId)
+                .orElseGet(() -> {
+                    InventorySnapshot s = new InventorySnapshot();
+                    s.setProductId(productId);
+                    s.setWarehouseId(whId);
+                    s.setTotalQuantity(0);
+                    return s;
+                });
+        snapshot.setTotalQuantity((int) total);
+        snapshot.setSnapshotDate(LocalDate.now());
+        inventorySnapshotRepository.save(snapshot);
+
+        redirectAttributes.addFlashAttribute("toastType", "success");
+        redirectAttributes.addFlashAttribute("toastMessage", "Điều chỉnh tồn kho thành công.");
+        return "redirect:/inventory";
+    }
+
+    private Long resolveUserId(Authentication authentication) {
+        if (authentication == null || authentication.getName() == null) {
+            return null;
+        }
+        User user = userRepository.findByUsername(authentication.getName()).orElse(null);
+        return user == null ? null : user.getUserId();
     }
 }

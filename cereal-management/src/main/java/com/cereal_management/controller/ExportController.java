@@ -1,4 +1,4 @@
-package com.cereal_management.controller;
+﻿package com.cereal_management.controller;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -6,17 +6,31 @@ import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.cereal_management.dto.ExportEditRowView;
 import com.cereal_management.model.ExportOrder;
+import com.cereal_management.model.ExportStatus;
+import com.cereal_management.model.ExportOrderItem;
+import com.cereal_management.model.Partner;
+import com.cereal_management.model.Product;
+import com.cereal_management.model.Warehouse;
+import com.cereal_management.repository.ExportOrderItemRepository;
+import com.cereal_management.repository.PartnerRepository;
+import com.cereal_management.repository.ProductRepository;
+import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ExportFormService;
+import com.cereal_management.service.ExportOrderService;
+import com.cereal_management.service.InventoryReservationService;
 import com.cereal_management.service.TransactionAnomalyService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,15 +43,33 @@ import jakarta.servlet.http.HttpServletRequest;
 public class ExportController {
 
     private final ExportFormService exportFormService;
+    private final ExportOrderService exportOrderService;
+    private final ExportOrderItemRepository exportOrderItemRepository;
+    private final PartnerRepository partnerRepository;
+    private final WarehouseRepository warehouseRepository;
+    private final ProductRepository productRepository;
+    private final InventoryReservationService inventoryReservationService;
     private final AuditLogService auditLogService;
     private final TransactionAnomalyService transactionAnomalyService;
 
     public ExportController(
             ExportFormService exportFormService,
+            ExportOrderService exportOrderService,
+            ExportOrderItemRepository exportOrderItemRepository,
+            PartnerRepository partnerRepository,
+            WarehouseRepository warehouseRepository,
+            ProductRepository productRepository,
+            InventoryReservationService inventoryReservationService,
             AuditLogService auditLogService,
             TransactionAnomalyService transactionAnomalyService
     ) {
         this.exportFormService = exportFormService;
+        this.exportOrderService = exportOrderService;
+        this.exportOrderItemRepository = exportOrderItemRepository;
+        this.partnerRepository = partnerRepository;
+        this.warehouseRepository = warehouseRepository;
+        this.productRepository = productRepository;
+        this.inventoryReservationService = inventoryReservationService;
         this.auditLogService = auditLogService;
         this.transactionAnomalyService = transactionAnomalyService;
     }
@@ -55,9 +87,61 @@ public class ExportController {
      * Mo trang tao don xuat.
      */
     @GetMapping("/create")
-    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String showExportForm(Model model) {
         populateFormData(model);
+        return "export-form";
+    }
+
+    /**
+     * Mo form chinh sua don xuat (chi ap dung cho DRAFT).
+     */
+    @GetMapping("/{id}/edit")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    public String editExportForm(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        ExportOrder order = exportOrderService.findById(id);
+        if (order == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy đơn xuất để chỉnh sửa.");
+            return "redirect:/exports";
+        }
+        if (order.getStatus() != ExportStatus.DRAFT) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Chỉ đơn Bản nháp mới được chỉnh sửa.");
+            return "redirect:/exports/" + id;
+        }
+
+        populateFormData(model);
+        model.addAttribute("editMode", true);
+        model.addAttribute("exportOrder", order);
+        model.addAttribute("exportCode", order.getExportCode());
+        model.addAttribute("defaultStatus", "Bản nháp (DRAFT)");
+
+        Long selectedPartnerId = partnerRepository.findByPartnerName(order.getPartnerName())
+                .map(Partner::getPartnerId)
+                .orElse(null);
+        Long selectedWarehouseId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
+                .map(Warehouse::getWarehouseId)
+                .orElse(null);
+        model.addAttribute("selectedPartnerId", selectedPartnerId);
+        model.addAttribute("selectedWarehouseId", selectedWarehouseId);
+
+        List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(id);
+        List<Long> productIds = items.stream().map(ExportOrderItem::getProductId).toList();
+        java.util.Map<Long, Product> productMap = productRepository.findAllById(productIds).stream()
+                .collect(java.util.stream.Collectors.toMap(Product::getProductId, p -> p));
+
+        List<ExportEditRowView> editItems = items.stream()
+                .map(item -> {
+                    Product product = productMap.get(item.getProductId());
+                    return new ExportEditRowView(
+                            item.getProductId(),
+                            item.getQuantity(),
+                            product == null ? null : product.getCategory(),
+                            product == null ? null : product.getOrigin(),
+                            product == null ? null : product.getUnit()
+                    );
+                })
+                .toList();
+        model.addAttribute("editItems", editItems);
         return "export-form";
     }
 
@@ -65,32 +149,53 @@ public class ExportController {
      * Luu don o trang thai nhap.
      */
     @PostMapping("/draft")
-    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String saveDraft(
+            @RequestParam(value = "orderId", required = false) Long orderId,
             @RequestParam("exportCode") String exportCode,
             @RequestParam("partnerId") Long partnerId,
             @RequestParam("warehouseId") Long warehouseId,
             @RequestParam("exportDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate exportDate,
+            @RequestParam(value = "destinationCountry", required = false) String destinationCountry,
+            @RequestParam(value = "transportMode", required = false) String transportMode,
+            @RequestParam(value = "incoterm", required = false) String incoterm,
             @RequestParam("productIds") List<Long> productIds,
             @RequestParam("quantities") List<Integer> quantities,
             Authentication authentication,
             HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
         try {
-            ExportOrder order = exportFormService.createExportOrder(
-                    exportCode,
-                    partnerId,
-                    warehouseId,
-                    exportDate,
-                    productIds,
-                    quantities,
-                    authentication.getName()
-            );
+            ExportOrder order;
+            if (orderId != null) {
+                order = exportFormService.updateExportOrder(
+                        orderId,
+                        partnerId,
+                        warehouseId,
+                        exportDate,
+                        destinationCountry,
+                        transportMode,
+                        incoterm,
+                        productIds,
+                        quantities,
+                        ExportStatus.DRAFT
+                );
+            } else {
+                order = exportFormService.createExportOrder(
+                        exportCode,
+                        partnerId,
+                        warehouseId,
+                        exportDate,
+                        destinationCountry,
+                        transportMode,
+                        incoterm,
+                        productIds,
+                        quantities,
+                        ExportStatus.DRAFT,
+                        authentication.getName()
+                );
+            }
             try {
-                int totalQuantity = quantities.stream()
-                        .filter(q -> q != null && q > 0)
-                        .mapToInt(Integer::intValue)
-                        .sum();
+                int totalQuantity = exportFormService.calculateNormalizedTotal(productIds, quantities);
                 String warning = transactionAnomalyService.buildExportWarning(totalQuantity);
                 String newValue = String.format(
                         "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d; totalQuantity=%d%s",
@@ -102,8 +207,9 @@ public class ExportController {
                         totalQuantity,
                         warning == null ? "" : "; warning=" + warning
                 );
+                String action = orderId == null ? "CREATE" : "UPDATE_DRAFT";
                 auditLogService.createForCurrentUser(
-                        "CREATE",
+                        action,
                         "EXPORT_ORDER",
                         order.getId(),
                         null,
@@ -113,7 +219,10 @@ public class ExportController {
             } catch (Exception ignored) {
                 // Do not block business flow when audit logging fails.
             }
-            redirectAttributes.addFlashAttribute("successMessage", "Draft saved: " + order.getExportCode());
+            String message = orderId == null
+                    ? "Đã lưu bản nháp: " + order.getExportCode()
+                    : "Đã cập nhật bản nháp: " + order.getExportCode();
+            redirectAttributes.addFlashAttribute("successMessage", message);
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -124,32 +233,56 @@ public class ExportController {
      * Gui don cho quan ly duyet.
      */
     @PostMapping("/submit")
-    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String submitForApproval(
+            @RequestParam(value = "orderId", required = false) Long orderId,
             @RequestParam("exportCode") String exportCode,
             @RequestParam("partnerId") Long partnerId,
             @RequestParam("warehouseId") Long warehouseId,
             @RequestParam("exportDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate exportDate,
+            @RequestParam(value = "destinationCountry", required = false) String destinationCountry,
+            @RequestParam(value = "transportMode", required = false) String transportMode,
+            @RequestParam(value = "incoterm", required = false) String incoterm,
             @RequestParam("productIds") List<Long> productIds,
             @RequestParam("quantities") List<Integer> quantities,
             Authentication authentication,
             HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
         try {
-            ExportOrder order = exportFormService.createExportOrder(
-                    exportCode,
-                    partnerId,
-                    warehouseId,
-                    exportDate,
-                    productIds,
-                    quantities,
-                    authentication.getName()
-            );
+            ExportStatus initialStatus = hasManagerOrAdmin(authentication)
+                    ? ExportStatus.APPROVED
+                    : ExportStatus.PENDING_APPROVAL;
+            ExportOrder order;
+            if (orderId != null) {
+                order = exportFormService.updateExportOrder(
+                        orderId,
+                        partnerId,
+                        warehouseId,
+                        exportDate,
+                        destinationCountry,
+                        transportMode,
+                        incoterm,
+                        productIds,
+                        quantities,
+                        initialStatus
+                );
+            } else {
+                order = exportFormService.createExportOrder(
+                        exportCode,
+                        partnerId,
+                        warehouseId,
+                        exportDate,
+                        destinationCountry,
+                        transportMode,
+                        incoterm,
+                        productIds,
+                        quantities,
+                        initialStatus,
+                        authentication.getName()
+                );
+            }
             try {
-                int totalQuantity = quantities.stream()
-                        .filter(q -> q != null && q > 0)
-                        .mapToInt(Integer::intValue)
-                        .sum();
+                int totalQuantity = exportFormService.calculateNormalizedTotal(productIds, quantities);
                 String warning = transactionAnomalyService.buildExportWarning(totalQuantity);
                 String newValue = String.format(
                         "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d; totalQuantity=%d%s",
@@ -161,8 +294,14 @@ public class ExportController {
                         totalQuantity,
                         warning == null ? "" : "; warning=" + warning
                 );
+                String action;
+                if (initialStatus == ExportStatus.APPROVED) {
+                    action = orderId == null ? "APPROVE" : "UPDATE_APPROVE";
+                } else {
+                    action = orderId == null ? "SUBMIT_APPROVAL" : "UPDATE_SUBMIT";
+                }
                 auditLogService.createForCurrentUser(
-                        "SUBMIT_APPROVAL",
+                        action,
                         "EXPORT_ORDER",
                         order.getId(),
                         null,
@@ -172,7 +311,9 @@ public class ExportController {
             } catch (Exception ignored) {
                 // Do not block business flow when audit logging fails.
             }
-            String msg = "Submitted for approval: " + order.getExportCode();
+            String msg = initialStatus == ExportStatus.APPROVED
+                    ? "Đơn xuất đã được duyệt: " + order.getExportCode()
+                    : "Đã gửi duyệt: " + order.getExportCode();
             redirectAttributes.addFlashAttribute("successMessage", msg);
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -185,6 +326,25 @@ public class ExportController {
         model.addAttribute("warehouses", exportFormService.getWarehouses());
         model.addAttribute("partners", exportFormService.getPartners());
         model.addAttribute("products", exportFormService.getProducts());
-        model.addAttribute("defaultStatus", "DRAFT");
+        model.addAttribute("defaultStatus", "Bản nháp (DRAFT)");
+        model.addAttribute("destinationCountries", List.of("VN", "US", "JP", "KR", "DE", "GB", "AU"));
+        model.addAttribute("transportModes", List.of("ROAD", "SEA", "AIR", "RAIL"));
+        model.addAttribute("cargoTypes", List.of("Gạo", "Thực phẩm", "Nông sản thô", "Đã chế biến"));
+    }
+
+    private boolean hasManagerOrAdmin(Authentication authentication) {
+        if (authentication == null) {
+            return false;
+        }
+        for (GrantedAuthority authority : authentication.getAuthorities()) {
+            String role = authority.getAuthority();
+            if ("ROLE_ADMIN".equals(role)
+                    || "ROLE_WAREHOUSE_MANAGER".equals(role)
+                    || "ADMIN".equals(role)
+                    || "WAREHOUSE_MANAGER".equals(role)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

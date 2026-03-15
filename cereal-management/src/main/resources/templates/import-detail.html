@@ -10,7 +10,10 @@
 <div th:replace="fragments/header :: header"></div>
 
 <main class="main-content">
-    <div class="container import-detail-page">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <div class="container import-detail-page">
         <h1>Chi tiết đơn nhập</h1>
 
         <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
@@ -107,6 +110,8 @@
         </div>
 
         <a th:href="@{/import/list}" class="btn-back">Quay lại</a>
+            </div>
+        </div>
     </div>
 </main>
 

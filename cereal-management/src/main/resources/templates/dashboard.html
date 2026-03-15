@@ -6,122 +6,199 @@
     <title th:text="${title}">Bảng Điều Khiển</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .chart-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .filter-group button {
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .filter-group button:hover {
+            background-color: #0056b3;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chart-container h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+            margin-bottom: 20px;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
-<div th:replace="fragments/header :: header"></div>
+<div th:replace="~{fragments/header :: header}"></div>
 
 <main class="container dashboard-page">
-    <section class="dashboard-head">
-        <div>
-            <h1>Bảng điều khiển</h1>
-            <p>Truy cập nhanh chức năng, theo dõi thời tiết và trạng thái kho.</p>
-        </div>
-    </section>
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
 
-    <section class="dashboard-menu">
-        <h2>Menu chức năng</h2>
-        <div class="menu-grid">
-            <a href="/inventory" class="menu-item">
-                <strong>Tồn kho</strong>
-                <span>Xem tồn, cảnh báo thiếu hàng</span>
-            </a>
-            <a href="/import" class="menu-item">
-                <strong>Nhập kho</strong>
-                <span>Tạo và quản lý phiếu nhập</span>
-            </a>
-            <a href="/export" class="menu-item">
-                <strong>Xuất kho</strong>
-                <span>Tạo và quản lý phiếu xuất</span>
-            </a>
-            <a href="/warehouses" class="menu-item">
-                <strong>Vị trí lưu trữ</strong>
-                <span>Khu vực, kệ và vị trí kho</span>
-            </a>
-            <a href="/notifications" class="menu-item">
-                <strong>Thông báo</strong>
-                <span>Cảnh báo tồn kho và hệ thống</span>
-            </a>
-            <a href="/weather" class="menu-item">
-                <strong>Thời tiết</strong>
-                <span>Xem điều kiện thời tiết chi tiết</span>
-            </a>
-            <a href="/profile" class="menu-item">
-                <strong>Hồ sơ cá nhân</strong>
-                <span>Thông tin người dùng và mật khẩu</span>
-            </a>
-            <a href="/audit-logs" class="menu-item" sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')">
-                <strong>Nhật ký hệ thống</strong>
-                <span>Lịch sử thao tác và thay đổi dữ liệu</span>
-            </a>
-            <a href="/users" class="feature-card feature-link">
-                <h3>User Management</h3>
-                <p>Create, edit, and manage user accounts.</p>
-            <a href="/settings" class="menu-item" sec:authorize="hasRole('ADMIN')">
-                <strong>Cấu hình</strong>
-                <span>Thiết lập hệ thống và dữ liệu chuẩn</span>
-            </a>
-        </div>
-    </section>
+        <div class="dashboard-content is-stacked">
+            <section class="weather-panel">
+                <div class="weather-grid" th:if="${weatherAvailable}">
+                    <article class="info-box">
+                        <span>Nhiệt độ</span>
+                        <strong th:text="${#numbers.formatDecimal(temperature,1,1)} + ' °C'">0.0 °C</strong>
+                    </article>
+                    <article class="info-box">
+                        <span>Độ ẩm</span>
+                        <strong th:text="${#numbers.formatDecimal(humidity,1,1)} + ' %'">0.0 %</strong>
+                    </article>
+                    <article class="info-box">
+                        <span>Lượng mưa</span>
+                        <strong th:text="${#numbers.formatDecimal(rain,1,1)} + ' mm'">0.0 mm</strong>
+                    </article>
+                    <article class="info-box"
+                             th:with="cond=${weatherCondition},
+                                      condLower=${cond != null ? #strings.toLowerCase(cond) : ''},
+                                      condVi=${#strings.contains(condLower,'partly cloudy') ? 'Ít mây'
+                                      : (#strings.contains(condLower,'cloud') ? 'Nhiều mây'
+                                      : (#strings.contains(condLower,'drizzle') ? 'Mưa phùn'
+                                      : (#strings.contains(condLower,'rain') ? 'Mưa'
+                                      : (#strings.contains(condLower,'storm') ? 'Dông'
+                                      : (#strings.contains(condLower,'fog') ? 'Sương mù'
+                                      : (#strings.contains(condLower,'snow') ? 'Tuyết'
+                                      : ((#strings.contains(condLower,'clear') or #strings.contains(condLower,'sun')) ? 'Nắng' : 'Chưa rõ')))))))}">
+                        <span>Trạng thái</span>
+                        <strong th:text="${condVi}">Chưa rõ</strong>
+                    </article>
+                </div>
+                <p class="weather-missing" th:unless="${weatherAvailable}">
+                    Chưa lấy được dữ liệu thời tiết. Vui lòng thử lại sau.
+                </p>
+                <div class="rain-alert" th:if="${weatherAvailable}">
+                    <strong>Cảnh báo mưa:</strong>
+                    <span th:text="${rainAlert} ? 'Có nguy cơ mưa/ẩm cao' : 'Không có cảnh báo mưa'"></span>
+                </div>
+            </section>
 
-    <section class="weather-panel">
-        <h2>Thời tiết và bảo quản hàng</h2>
-        <div class="weather-grid" th:if="${weatherAvailable}">
-            <article class="info-box">
-                <span>Nhiệt độ</span>
-                <strong th:text="${#numbers.formatDecimal(temperature,1,1)} + ' °C'">0.0 °C</strong>
-            </article>
-            <article class="info-box">
-                <span>Độ ẩm</span>
-                <strong th:text="${#numbers.formatDecimal(humidity,1,1)} + ' %'">0.0 %</strong>
-            </article>
-            <article class="info-box">
-                <span>Lượng mưa</span>
-                <strong th:text="${#numbers.formatDecimal(rain,1,1)} + ' mm'">0.0 mm</strong>
-            </article>
-            <article class="info-box">
-                <span>Trạng thái</span>
-                <strong th:text="${weatherCondition}">Unknown</strong>
-            </article>
-        </div>
-        <p class="weather-missing" th:unless="${weatherAvailable}">
-            Chưa lấy được dữ liệu thời tiết. Vui lòng thử lại sau.
-        </p>
-        <div class="rain-alert" th:if="${weatherAvailable}">
-            <strong>Cảnh báo mưa:</strong>
-            <span th:text="${rainAlert} ? 'Có nguy cơ mưa/ẩm cao' : 'Không có cảnh báo mưa'"></span>
-        </div>
-        <p class="storage-tip" th:if="${weatherAvailable}" th:text="${storageSuggestion}">
-            Gợi ý bảo quản hàng sẽ hiển thị tại đây.
-        </p>
-    </section>
+            <!-- Analytics Charts Section -->
+            <section class="analytics-panel" sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')">
+                <h2>Thống kê và phân tích nhập xuất</h2>
 
-    <section class="analytics-panel" sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')">
-        <h2>Thống kê nhập xuất</h2>
-        <div class="stats-grid">
-            <article class="stat-card">
-                <span>Tổng lượng nhập trong ngày</span>
-                <strong th:text="${importTotalToday}">0</strong>
-            </article>
-            <article class="stat-card">
-                <span>Tổng lượng nhập trong tháng</span>
-                <strong th:text="${importTotalMonth}">0</strong>
-            </article>
-            <article class="stat-card">
-                <span>Tổng lượng xuất trong ngày</span>
-                <strong th:text="${exportTotalToday}">0</strong>
-            </article>
-            <article class="stat-card">
-                <span>Tổng lượng xuất trong tháng</span>
-                <strong th:text="${exportTotalMonth}">0</strong>
-            </article>
-        </div>
-    </section>
+                <!-- Filter Section -->
+                <div class="chart-filter">
+                    <div class="filter-group">
+                        <label for="filterType">Loại thống kê:</label>
+                        <select id="filterType">
+                            <option value="MONTH">Theo tháng</option>
+                            <option value="YEAR">Theo năm</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <button id="refreshBtn" onclick="loadChartData()">Cập nhật</button>
+                    </div>
+                </div>
 
-    <section class="staff-note" sec:authorize="hasRole('WAREHOUSE_STAFF')">
-        <p>Bạn đang ở chế độ Staff: chỉ hiển thị menu chức năng và thông tin thời tiết.</p>
-    </section>
+                <!-- Import and Export Charts Row -->
+                <div class="charts-row">
+                    <!-- Import Chart -->
+                    <div class="chart-container">
+                <h3>Biểu đồ nhập kho</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="importChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Export Chart -->
+                    <div class="chart-container">
+                <h3>Biểu đồ xuất kho</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="exportChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trend Chart -->
+                <div class="chart-container">
+                <h3>Xu hướng tổng hợp nhập xuất</h3>
+                    <div class="chart-wrapper" style="height: 300px;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section class="staff-note" sec:authorize="hasRole('WAREHOUSE_STAFF')">
+                <p>Bạn đang ở chế độ Staff: chỉ hiển thị menu chức năng và thông tin thời tiết.</p>
+            </section>
+        </div>
+    </div>
 </main>
 
-<div th:replace="fragments/footer :: footer"></div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:src="@{/js/dashboard-chart.js}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterType = document.getElementById('filterType');
+        if (!filterType) {
+            return;
+        }
+        loadChartData();
+        filterType.addEventListener('change', function() {
+            loadChartData();
+        });
+    });
+</script>
 </body>
 </html>

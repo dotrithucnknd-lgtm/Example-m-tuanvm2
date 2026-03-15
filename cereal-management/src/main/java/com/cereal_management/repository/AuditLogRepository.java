@@ -33,4 +33,6 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
             @Param("entityName") String entityName,
             @Param("warningOnly") boolean warningOnly
     );
+
+    List<AuditLog> findTop100ByEntityNameAndEntityIdOrderByCreatedAtDesc(String entityName, Long entityId);
 }

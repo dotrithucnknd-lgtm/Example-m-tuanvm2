@@ -2,14 +2,22 @@ package com.cereal_management.controller;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.cereal_management.dto.OpenMeteoResponse;
 import com.cereal_management.repository.ExportOrderRepository;
@@ -20,6 +28,7 @@ import com.cereal_management.service.WeatherService;
 @Controller
 @RequestMapping("/")
 public class DashboardController {
+
     @Autowired
     private WarehouseRepository warehouseRepository;
 
@@ -32,6 +41,8 @@ public class DashboardController {
     @Autowired
     private WeatherService weatherService;
 
+    private static final int DAYS_LOOKBACK = 30;
+
     @GetMapping("dashboard")
     @PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
     public String dashboard(Model model, Authentication authentication) {
@@ -43,31 +54,150 @@ public class DashboardController {
 
         addWeatherData(model);
 
-        if (canViewAnalytics) {
-            addImportExportSummary(model);
-        }
-
         return "dashboard";
     }
 
-    private void addImportExportSummary(Model model) {
-        LocalDate today = LocalDate.now();
-        LocalDate firstDayOfMonth = today.withDayOfMonth(1);
-        LocalDate firstDayOfNextMonth = firstDayOfMonth.plusMonths(1);
+    @GetMapping("api/dashboard/chart-data")
+    @PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER')")
+    @ResponseBody
+    public ResponseEntity<?> getChartData(
+            @RequestParam(defaultValue = "MONTH") String filterType,
+            @RequestParam(required = false) String filterValue
+    ) {
+        try {
+            Map<String, Object> response = new HashMap<>();
+            LocalDate today = LocalDate.now();
 
-        LocalDateTime monthStartDateTime = firstDayOfMonth.atStartOfDay();
-        LocalDateTime nextMonthStartDateTime = firstDayOfNextMonth.atStartOfDay();
+            if ("DAY".equalsIgnoreCase(filterType)) {
+                // Lấy dữ liệu hôm nay
+                response.put("importData", getImportDataByDay(today));
+                response.put("exportData", getExportDataByDay(today));
+                response.put("trendData", getTrendDataByDay(today));
+                response.put("labels", Collections.singletonList(today.toString()));
+            } else if ("MONTH".equalsIgnoreCase(filterType)) {
+                // Lấy dữ liệu tháng
+                int daysInMonth = today.lengthOfMonth();
+                response.put("importData", getImportDataByMonth(today));
+                response.put("exportData", getExportDataByMonth(today));
+                response.put("trendData", getTrendDataByMonth(today));
 
-        model.addAttribute("importTotalToday", safeLong(importDetailRepository.findTotalImportedQuantityByDate(today)));
-        model.addAttribute(
-                "importTotalMonth",
-                safeLong(importDetailRepository.findTotalImportedQuantityBetween(firstDayOfMonth, firstDayOfNextMonth))
+                List<String> labels = new ArrayList<>();
+                for (int i = 1; i <= daysInMonth; i++) {
+                    labels.add("Ngày " + i);
+                }
+                response.put("labels", labels);
+            } else if ("YEAR".equalsIgnoreCase(filterType)) {
+                // Lấy dữ liệu năm
+                response.put("importData", getImportDataByYear(today));
+                response.put("exportData", getExportDataByYear(today));
+                response.put("trendData", getTrendDataByYear(today));
+
+                List<String> labels = new ArrayList<>();
+                for (int i = 1; i <= 12; i++) {
+                    labels.add("Tháng " + i);
+                }
+                response.put("labels", labels);
+            }
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    private List<Long> getImportDataByDay(LocalDate date) {
+        return Collections.singletonList(
+                safeLong(importDetailRepository.findTotalImportedQuantityByDate(date))
         );
-        model.addAttribute("exportTotalToday", safeLong(exportOrderRepository.findTotalExportedQuantityByDate(today)));
-        model.addAttribute(
-                "exportTotalMonth",
-                safeLong(exportOrderRepository.findTotalExportedQuantityBetween(monthStartDateTime, nextMonthStartDateTime))
+    }
+
+    private List<Long> getExportDataByDay(LocalDate date) {
+        return Collections.singletonList(
+                safeLong(exportOrderRepository.findTotalExportedQuantityByDate(date))
         );
+    }
+
+    private List<Long> getTrendDataByDay(LocalDate date) {
+        return Collections.singletonList(
+                safeLong(importDetailRepository.findTotalImportedQuantityByDate(date))
+                + safeLong(exportOrderRepository.findTotalExportedQuantityByDate(date))
+        );
+    }
+
+    private List<Long> getImportDataByMonth(LocalDate date) {
+        List<Long> data = new ArrayList<>();
+        int daysInMonth = date.lengthOfMonth();
+        for (int i = 1; i <= daysInMonth; i++) {
+            LocalDate day = LocalDate.of(date.getYear(), date.getMonth(), i);
+            data.add(safeLong(importDetailRepository.findTotalImportedQuantityByDate(day)));
+        }
+        return data;
+    }
+
+    private List<Long> getExportDataByMonth(LocalDate date) {
+        List<Long> data = new ArrayList<>();
+        int daysInMonth = date.lengthOfMonth();
+        for (int i = 1; i <= daysInMonth; i++) {
+            LocalDate day = LocalDate.of(date.getYear(), date.getMonth(), i);
+            data.add(safeLong(exportOrderRepository.findTotalExportedQuantityByDate(day)));
+        }
+        return data;
+    }
+
+    private List<Long> getTrendDataByMonth(LocalDate date) {
+        List<Long> data = new ArrayList<>();
+        int daysInMonth = date.lengthOfMonth();
+        for (int i = 1; i <= daysInMonth; i++) {
+            LocalDate day = LocalDate.of(date.getYear(), date.getMonth(), i);
+            long importQty = safeLong(importDetailRepository.findTotalImportedQuantityByDate(day));
+            long exportQty = safeLong(exportOrderRepository.findTotalExportedQuantityByDate(day));
+            data.add(importQty + exportQty);
+        }
+        return data;
+    }
+
+    private List<Long> getImportDataByYear(LocalDate date) {
+        List<Long> data = new ArrayList<>();
+        for (int month = 1; month <= 12; month++) {
+            LocalDate monthStart = LocalDate.of(date.getYear(), month, 1);
+            LocalDate monthEnd = monthStart.plusMonths(1);
+            data.add(safeLong(importDetailRepository.findTotalImportedQuantityBetween(
+                    monthStart, monthEnd
+            )));
+        }
+        return data;
+    }
+
+    private List<Long> getExportDataByYear(LocalDate date) {
+        List<Long> data = new ArrayList<>();
+        for (int month = 1; month <= 12; month++) {
+            LocalDate monthStart = LocalDate.of(date.getYear(), month, 1);
+            LocalDate monthEnd = monthStart.plusMonths(1);
+            LocalDateTime monthStartDT = monthStart.atStartOfDay();
+            LocalDateTime monthEndDT = monthEnd.atStartOfDay();
+            data.add(safeLong(exportOrderRepository.findTotalExportedQuantityBetween(
+                    monthStartDT, monthEndDT
+            )));
+        }
+        return data;
+    }
+
+    private List<Long> getTrendDataByYear(LocalDate date) {
+        List<Long> data = new ArrayList<>();
+        for (int month = 1; month <= 12; month++) {
+            LocalDate monthStart = LocalDate.of(date.getYear(), month, 1);
+            LocalDate monthEnd = monthStart.plusMonths(1);
+            LocalDateTime monthStartDT = monthStart.atStartOfDay();
+            LocalDateTime monthEndDT = monthEnd.atStartOfDay();
+            long importQty = safeLong(importDetailRepository.findTotalImportedQuantityBetween(
+                    monthStart, monthEnd
+            ));
+            long exportQty = safeLong(exportOrderRepository.findTotalExportedQuantityBetween(
+                    monthStartDT, monthEndDT
+            ));
+            data.add(importQty + exportQty);
+        }
+        return data;
     }
 
     private void addWeatherData(Model model) {
@@ -134,5 +264,4 @@ public class DashboardController {
         return value != null ? value : 0L;
     }
 }
-
 

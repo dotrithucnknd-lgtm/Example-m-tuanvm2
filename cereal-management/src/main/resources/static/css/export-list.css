@@ -1,8 +1,11 @@
-.exl-page {
+﻿.exl-page {
     margin: 0;
-    background: #f2f6fb;
-    color: #1b2940;
-    font-family: "IBM Plex Sans", "Segoe UI", Tahoma, sans-serif;
+    background:
+        radial-gradient(circle at 10% 0%, rgba(255, 106, 0, 0.08), transparent 38%),
+        radial-gradient(circle at 92% 12%, rgba(14, 116, 144, 0.08), transparent 42%),
+        var(--kv-bg);
+    color: var(--kv-ink);
+    font-family: "Be Vietnam Pro", "IBM Plex Sans", "Segoe UI", sans-serif;
 }
 
 .exl-shell {
@@ -12,11 +15,12 @@
 }
 
 .exl-card {
-    background: #ffffff;
-    border: 1px solid #dbe3ee;
-    border-radius: 14px;
+    background: var(--kv-card);
+    border: 1px solid var(--kv-border);
+    border-radius: 16px;
     padding: 20px;
-    box-shadow: 0 8px 24px rgba(16, 34, 56, 0.08);
+    box-shadow: var(--kv-shadow);
+    animation: exlFadeUp 0.4s ease;
 }
 
 .exl-header {
@@ -27,15 +31,20 @@
     margin-bottom: 14px;
 }
 
+.exl-header-text {
+    display: grid;
+    gap: 4px;
+}
+
 .exl-title {
     margin: 0;
-    font-size: 1.78rem;
+    font-size: 1.8rem;
     color: #0f1f33;
 }
 
 .exl-subtitle {
     margin: 6px 0 0;
-    color: #5f6f82;
+    color: var(--kv-muted);
     font-size: 0.95rem;
 }
 
@@ -70,6 +79,14 @@
     margin-bottom: 12px;
 }
 
+.exl-search-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 260px;
+}
+
 .exl-inline-actions {
     display: flex;
     gap: 8px;
@@ -82,9 +99,9 @@
     grid-template-columns: repeat(7, minmax(120px, 1fr));
     gap: 10px;
     padding: 12px;
-    border: 1px solid #e0e7ef;
-    border-radius: 10px;
-    background: #f8fbff;
+    border: 1px solid var(--kv-border);
+    border-radius: 12px;
+    background: #f8fafc;
     margin-bottom: 12px;
 }
 
@@ -112,14 +129,13 @@
     border: 1px solid #cfd9e6;
     background: #ffffff;
     color: #101827;
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 8px 10px;
     min-height: 38px;
     font-size: 0.92rem;
 }
 
 .exl-input-search {
-    min-width: 320px;
     flex: 1;
 }
 
@@ -132,7 +148,7 @@
     align-items: center;
     gap: 7px;
     border: 1px solid #cfd9e6;
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 0 10px;
     min-height: 38px;
     background: #ffffff;
@@ -143,7 +159,7 @@
 .exl-saved-view {
     margin-bottom: 12px;
     border: 1px dashed #c4d0de;
-    border-radius: 10px;
+    border-radius: 12px;
     background: #f8fbff;
     padding: 12px;
 }
@@ -162,10 +178,18 @@
     gap: 12px;
     flex-wrap: wrap;
     padding: 10px 12px;
-    border: 1px solid #e0e7ef;
-    border-radius: 10px;
-    background: #f8fbff;
+    border: 1px solid var(--kv-border);
+    border-radius: 12px;
+    background: #f8fafc;
     margin-bottom: 10px;
+    opacity: 0.7;
+    transition: 0.2s ease;
+}
+
+.exl-bulk-bar.is-active {
+    background: #fff7ed;
+    border-color: rgba(255, 106, 0, 0.35);
+    opacity: 1;
 }
 
 .exl-bulk-left {
@@ -186,8 +210,8 @@
 }
 
 .exl-btn {
-    border: 0;
-    border-radius: 8px;
+    border: 1px solid transparent;
+    border-radius: 10px;
     padding: 8px 12px;
     min-height: 36px;
     display: inline-flex;
@@ -197,16 +221,28 @@
     text-decoration: none;
     font-size: 0.9rem;
     font-weight: 600;
+    transition: 0.2s ease;
 }
 
 .exl-btn-primary {
-    background: #1d63dd;
+    background: var(--kv-primary);
     color: #ffffff;
 }
 
+.exl-btn-primary:hover {
+    background: var(--kv-primary-strong);
+}
+
 .exl-btn-secondary {
-    background: #e5eaf2;
+    background: #f3f4f6;
     color: #132239;
+    border-color: #e5e7eb;
+}
+
+.exl-btn-secondary:hover {
+    border-color: var(--kv-primary);
+    color: var(--kv-primary-strong);
+    background: var(--kv-primary-soft);
 }
 
 .exl-btn-small {
@@ -218,7 +254,8 @@
 .exl-table-wrap {
     overflow-x: auto;
     border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    border-radius: 12px;
+    background: #fff;
 }
 
 .exl-table {
@@ -237,7 +274,7 @@
 }
 
 .exl-table th {
-    background: #f3f7fc;
+    background: #f8fafc;
     color: #2e3f55;
     font-size: 0.78rem;
     text-transform: uppercase;
@@ -245,7 +282,7 @@
 }
 
 .exl-table tbody tr:hover {
-    background: #f9fbfe;
+    background: #fff7ed;
 }
 
 .exl-empty {
@@ -263,11 +300,12 @@
 }
 
 .exl-badge-draft { background: #64748b; }
+.exl-badge-pending { background: #f97316; }
 .exl-badge-approved { background: #d97706; }
+.exl-badge-ready { background: #2563eb; }
+.exl-badge-intransit { background: #0f766e; }
 .exl-badge-completed { background: #059669; }
-.exl-badge-blocked { background: #dc2626; }
-.exl-badge-progress { background: #0369a1; }
-.exl-badge-shipped { background: #0f766e; }
+.exl-badge-cancelled { background: #6b7280; }
 
 .exl-risk {
     display: inline-block;
@@ -321,6 +359,17 @@
     color: #334155;
 }
 
+@keyframes exlFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 @media (max-width: 1200px) {
     .exl-filter-grid {
         grid-template-columns: repeat(4, minmax(120px, 1fr));
@@ -343,6 +392,10 @@
     .exl-search-bar {
         flex-direction: column;
         align-items: stretch;
+    }
+
+    .exl-search-group {
+        width: 100%;
     }
 
     .exl-inline-actions {
@@ -369,4 +422,3 @@
         width: 100%;
     }
 }
-

@@ -133,6 +133,7 @@ CREATE TABLE INVENTORY_BATCH (
     location_id BIGINT NOT NULL,
     batch_code VARCHAR(50),
     quantity INT NOT NULL,
+    reserved_quantity INT DEFAULT 0,
     import_date DATE,
     expiry_date DATE,
     status VARCHAR(20),
@@ -163,6 +164,17 @@ CREATE TABLE INVENTORY_SNAPSHOT (
     snapshot_date DATE,
     CONSTRAINT FK_SNAPSHOT_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id),
     CONSTRAINT FK_SNAPSHOT_WAREHOUSE FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSE(warehouse_id)
+);
+
+CREATE TABLE INVENTORY_DAMAGE (
+    damage_id BIGINT IDENTITY PRIMARY KEY,
+    product_id BIGINT NOT NULL,
+    warehouse_id BIGINT NOT NULL,
+    damaged_quantity BIGINT NOT NULL DEFAULT 0,
+    updated_at DATETIME DEFAULT GETDATE(),
+    CONSTRAINT FK_DAMAGE_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id),
+    CONSTRAINT FK_DAMAGE_WAREHOUSE FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSE(warehouse_id),
+    CONSTRAINT UQ_DAMAGE_PRODUCT_WAREHOUSE UNIQUE (product_id, warehouse_id)
 );
 
 /* =========================
@@ -223,6 +235,7 @@ CREATE TABLE EXPORT_ORDER (
     destination_country VARCHAR(2),
     transport_mode VARCHAR(20),
     incoterm VARCHAR(10),
+    export_date DATE,
     assigned_to BIGINT NULL,
     total_quantity INT,
     status VARCHAR(20) NOT NULL,
@@ -240,6 +253,17 @@ CREATE TABLE EXPORT_ORDER_ITEM (
     eccn_code VARCHAR(20),
     CONSTRAINT FK_EXPORT_ORDER_ITEM_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id),
     CONSTRAINT FK_EXPORT_ORDER_ITEM_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id)
+);
+
+CREATE TABLE EXPORT_RESERVATION (
+    reservation_id BIGINT IDENTITY PRIMARY KEY,
+    export_order_id BIGINT NOT NULL,
+    batch_id BIGINT NOT NULL,
+    product_id BIGINT NOT NULL,
+    reserved_quantity INT NOT NULL,
+    created_at DATETIME2 DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_EXPORT_RESERVATION_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id),
+    CONSTRAINT FK_EXPORT_RESERVATION_BATCH FOREIGN KEY (batch_id) REFERENCES INVENTORY_BATCH(batch_id)
 );
 
 CREATE TABLE EXPORT_COMPLIANCE_ISSUE (

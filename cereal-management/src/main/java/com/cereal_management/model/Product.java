@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "product") // Đảm bảo tên bảng khớp với DB của bạn
@@ -34,16 +35,49 @@ public class Product {
     @Column(name = "status", length = 20)
     private String status;
 
-    // @Column(name = "image_path")
-    // private String imagePath; 
+    @Column(name = "image_path")
+    private String imagePath;
 
-    // public String getImagePath() {
-    //     return imagePath;
-    // }
+    @Column(name = "approval_status", length = 20)
+    private String approvalStatus = "APPROVED";
 
-    // public void setImagePath(String imagePath) {
-    //     this.imagePath = imagePath;
-    // }
+    @Column(name = "created_by")
+    private Long createdBy;
+
+    @Column(name = "created_date")
+    private LocalDateTime createdDate;
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
+    }
+
+    public String getApprovalStatus() {
+        return approvalStatus;
+    }
+
+    public void setApprovalStatus(String approvalStatus) {
+        this.approvalStatus = approvalStatus;
+    }
+
+    public Long getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(Long createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public LocalDateTime getCreatedDate() {
+        return createdDate;
+    }
+
+    public void setCreatedDate(LocalDateTime createdDate) {
+        this.createdDate = createdDate;
+    }
 
     // --- Getters and Setters ---
 

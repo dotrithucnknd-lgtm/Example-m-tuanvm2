@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+    xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duyệt Sản Phẩm</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .approval-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 30px;
+        }
+        .product-approval-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .product-image {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 4px;
+            object-fit: cover;
+        }
+        .status-badge {
+            font-size: 0.9em;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .status-approved {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .created-info {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 10px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .approval-title {
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+        .no-products {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .product-details {
+            margin-top: 10px;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+
+    <div class="approval-container">
+        <h2 class="approval-title">
+            <i class="fas fa-check-circle"></i> Duyệt Sản Phẩm
+        </h2>
+
+        <!-- Tabs for different statuses -->
+        <ul class="nav nav-tabs mb-4" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" id="pending-tab" data-bs-toggle="tab" href="#pending" role="tab">
+                    <i class="fas fa-hourglass-half"></i>
+                    Chờ Duyệt
+                    <span class="badge bg-warning" th:text="${pendingCount}">0</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="approved-tab" data-bs-toggle="tab" href="#approved" role="tab">
+                    <i class="fas fa-check"></i>
+                    Đã Duyệt
+                    <span class="badge bg-success" th:text="${approvedCount}">0</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="rejected-tab" data-bs-toggle="tab" href="#rejected" role="tab">
+                    <i class="fas fa-times"></i>
+                    Từ Chối
+                    <span class="badge bg-danger" th:text="${rejectedCount}">0</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Pending Tab -->
+            <div class="tab-pane fade show active" id="pending" role="tabpanel">
+                <div th:if="${#lists.isEmpty(pendingProducts)}" class="no-products">
+                    <i class="fas fa-inbox" style="font-size: 3em; color: #ccc;"></i>
+                    <p class="mt-3">Không có sản phẩm chờ duyệt</p>
+                </div>
+
+                <div th:each="product : ${pendingProducts}">
+                    <div class="product-approval-card">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <img th:if="${product.imagePath}" 
+                                     th:src="@{${product.imagePath}}" 
+                                     class="product-image"
+                                     th:alt="${product.productName}">
+                                <img th:unless="${product.imagePath}" 
+                                     src="/images/products/default.svg" 
+                                     class="product-image"
+                                     alt="No image">
+                            </div>
+                            <div class="col-md-6">
+                                <h5 th:text="${product.productName}">Tên Sản Phẩm</h5>
+                                <div class="product-details">
+                                    <p><strong>Mã:</strong> <span th:text="${product.productCode}">CODE</span></p>
+                                    <p><strong>Phân loại:</strong> <span th:text="${product.category}">Category</span></p>
+                                    <p><strong>Đơn vị:</strong> <span th:text="${product.unit}">Unit</span></p>
+                                    <p><strong>Xuất xứ:</strong> <span th:text="${product.origin}">Origin</span></p>
+                                </div>
+                                <div class="created-info">
+                                    <p><strong>Thêm bởi:</strong> <span th:text="${product.createdBy}">User</span></p>
+                                    <p><strong>Ngày thêm:</strong> <span th:text="${#temporals.format(product.createdDate, 'dd/MM/yyyy HH:mm')}">Date</span></p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <span class="status-badge status-pending">
+                                    <i class="fas fa-clock"></i> Chờ Duyệt
+                                </span>
+                                <div class="action-buttons">
+                                    <form th:action="@{/products/{id}/approve(id=${product.productId})}" method="post" style="flex: 1;">
+                                        <button type="submit" class="btn btn-success btn-sm w-100">
+                                            <i class="fas fa-check"></i> Duyệt
+                                        </button>
+                                    </form>
+                                    <form th:action="@{/products/{id}/reject(id=${product.productId})}" method="post" style="flex: 1;">
+                                        <button type="submit" class="btn btn-danger btn-sm w-100" onclick="return confirm('Bạn chắc chắn muốn từ chối?')">
+                                            <i class="fas fa-times"></i> Từ chối
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approved Tab -->
+            <div class="tab-pane fade" id="approved" role="tabpanel">
+                <div th:if="${#lists.isEmpty(approvedProducts)}" class="no-products">
+                    <i class="fas fa-check-circle" style="font-size: 3em; color: #ccc;"></i>
+                    <p class="mt-3">Không có sản phẩm được duyệt</p>
+                </div>
+
+                <div th:each="product : ${approvedProducts}">
+                    <div class="product-approval-card">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <img th:if="${product.imagePath}" 
+                                     th:src="@{${product.imagePath}}" 
+                                     class="product-image"
+                                     th:alt="${product.productName}">
+                                <img th:unless="${product.imagePath}" 
+                                     src="/images/products/default.svg" 
+                                     class="product-image"
+                                     alt="No image">
+                            </div>
+                            <div class="col-md-6">
+                                <h5 th:text="${product.productName}">Tên Sản Phẩm</h5>
+                                <div class="product-details">
+                                    <p><strong>Mã:</strong> <span th:text="${product.productCode}">CODE</span></p>
+                                    <p><strong>Phân loại:</strong> <span th:text="${product.category}">Category</span></p>
+                                    <p><strong>Đơn vị:</strong> <span th:text="${product.unit}">Unit</span></p>
+                                    <p><strong>Xuất xứ:</strong> <span th:text="${product.origin}">Origin</span></p>
+                                </div>
+                                <div class="created-info">
+                                    <p><strong>Thêm bởi:</strong> <span th:text="${product.createdBy}">User</span></p>
+                                    <p><strong>Ngày duyệt:</strong> <span th:text="${#temporals.format(product.createdDate, 'dd/MM/yyyy HH:mm')}">Date</span></p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <span class="status-badge status-approved">
+                                    <i class="fas fa-check"></i> Đã Duyệt
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rejected Tab -->
+            <div class="tab-pane fade" id="rejected" role="tabpanel">
+                <div th:if="${#lists.isEmpty(rejectedProducts)}" class="no-products">
+                    <i class="fas fa-ban" style="font-size: 3em; color: #ccc;"></i>
+                    <p class="mt-3">Không có sản phẩm bị từ chối</p>
+                </div>
+
+                <div th:each="product : ${rejectedProducts}">
+                    <div class="product-approval-card">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <img th:if="${product.imagePath}" 
+                                     th:src="@{${product.imagePath}}" 
+                                     class="product-image"
+                                     th:alt="${product.productName}">
+                                <img th:unless="${product.imagePath}" 
+                                     src="/images/products/default.svg" 
+                                     class="product-image"
+                                     alt="No image">
+                            </div>
+                            <div class="col-md-6">
+                                <h5 th:text="${product.productName}">Tên Sản Phẩm</h5>
+                                <div class="product-details">
+                                    <p><strong>Mã:</strong> <span th:text="${product.productCode}">CODE</span></p>
+                                    <p><strong>Phân loại:</strong> <span th:text="${product.category}">Category</span></p>
+                                    <p><strong>Đơn vị:</strong> <span th:text="${product.unit}">Unit</span></p>
+                                    <p><strong>Xuất xứ:</strong> <span th:text="${product.origin}">Origin</span></p>
+                                </div>
+                                <div class="created-info">
+                                    <p><strong>Thêm bởi:</strong> <span th:text="${product.createdBy}">User</span></p>
+                                    <p><strong>Ngày từ chối:</strong> <span th:text="${#temporals.format(product.createdDate, 'dd/MM/yyyy HH:mm')}">Date</span></p>
+                                </div>
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <span class="status-badge status-rejected">
+                                    <i class="fas fa-times"></i> Từ Chối
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

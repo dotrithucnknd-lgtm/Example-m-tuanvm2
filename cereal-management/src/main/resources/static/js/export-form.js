@@ -1,19 +1,45 @@
-/**
- * Initialize export form behavior.
- */
-document.addEventListener("DOMContentLoaded", function () {
+﻿document.addEventListener("DOMContentLoaded", function () {
     var form = document.getElementById("exportForm");
     var rowsContainer = document.getElementById("productRows");
     var addRowBtn = document.getElementById("addRowBtn");
     var exportDateInput = document.getElementById("exportDate");
+    var steps = document.querySelectorAll("#efcSteps li");
+    var panels = document.querySelectorAll(".efc-step-panel");
+    var prevStepBtn = document.getElementById("prevStepBtn");
+    var nextStepBtn = document.getElementById("nextStepBtn");
+    var reviewSummary = document.getElementById("reviewSummary");
+    var totalKgEl = document.getElementById("efcTotalKg");
+    var totalBaoEl = document.getElementById("efcTotalBao");
+    var totalThungEl = document.getElementById("efcTotalThung");
 
-    if (!form || !rowsContainer || !addRowBtn) {
+    var partnerSelect = document.getElementById("partnerId");
+    var warehouseSelect = document.getElementById("warehouseId");
+    var destinationCountrySelect = document.getElementById("destinationCountry");
+    var transportModeSelect = document.getElementById("transportMode");
+    var cargoTypeSelect = document.getElementById("cargoType");
+
+    var currentStep = 0;
+
+    if (!form || !rowsContainer || !addRowBtn || !steps.length) {
         return;
     }
 
     if (exportDateInput && !exportDateInput.value) {
         exportDateInput.valueAsDate = new Date();
     }
+
+    if (destinationCountrySelect && !destinationCountrySelect.value) {
+        destinationCountrySelect.value = "VN";
+    }
+
+    renderStep();
+    bindStepTabs();
+    bindMasterPrefill();
+    rowsContainer.querySelectorAll(".efc-row").forEach(function (row) {
+        bindRowMetadata(row);
+    });
+    updateIndexes(rowsContainer);
+    updateTotals();
 
     addRowBtn.addEventListener("click", function () {
         var firstRow = rowsContainer.querySelector(".efc-row");
@@ -28,7 +54,9 @@ document.addEventListener("DOMContentLoaded", function () {
             el.value = "";
         });
         rowsContainer.appendChild(clone);
+        bindRowMetadata(clone);
         updateIndexes(rowsContainer);
+        updateTotals();
     });
 
     rowsContainer.addEventListener("click", function (event) {
@@ -36,75 +64,297 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!target.classList.contains("efc-remove-btn")) {
             return;
         }
-
         var rows = rowsContainer.querySelectorAll(".efc-row");
         if (rows.length <= 1) {
-            alert("Export order must contain at least one product row.");
+            alert("Đơn xuất phải có ít nhất một dòng sản phẩm.");
             return;
         }
-
         var row = target.closest(".efc-row");
         if (row) {
             row.remove();
             updateIndexes(rowsContainer);
+            updateTotals();
         }
     });
+
+    if (prevStepBtn) {
+        prevStepBtn.addEventListener("click", function () {
+            currentStep = Math.max(0, currentStep - 1);
+            renderStep();
+        });
+    }
+
+    if (nextStepBtn) {
+        nextStepBtn.addEventListener("click", function () {
+            if (!validateStep(currentStep)) {
+                return;
+            }
+            currentStep = Math.min(steps.length - 1, currentStep + 1);
+            if (currentStep === 2) {
+                renderReview();
+            }
+            renderStep();
+        });
+    }
 
     form.addEventListener("click", function (event) {
         var submitBtn = event.target.closest("[data-submit-mode]");
         if (!submitBtn) {
             return;
         }
-        var mode = submitBtn.getAttribute("data-submit-mode");
-        if (mode === "submit") {
-            form.action = "/export/submit";
-        } else {
-            form.action = "/export/draft";
+        if (!validateStep(0) || !validateStep(1)) {
+            event.preventDefault();
+            return;
         }
+        renderReview();
+        var mode = submitBtn.getAttribute("data-submit-mode");
+        form.action = mode === "submit" ? "/export/submit" : "/export/draft";
     });
 
     form.addEventListener("submit", function (event) {
-        var valid = validateRows(rowsContainer);
-        if (!valid) {
+        if (!validateStep(0) || !validateStep(1)) {
             event.preventDefault();
         }
     });
+
+    function renderStep() {
+        steps.forEach(function (step, index) {
+            step.classList.toggle("is-active", index <= currentStep);
+        });
+        panels.forEach(function (panel, index) {
+            panel.classList.toggle("is-active", index === currentStep);
+        });
+        if (prevStepBtn) {
+            prevStepBtn.disabled = currentStep === 0;
+        }
+        if (nextStepBtn) {
+            nextStepBtn.style.display = currentStep === steps.length - 1 ? "none" : "inline-flex";
+        }
+    }
+
+    function bindStepTabs() {
+        steps.forEach(function (step, index) {
+            step.addEventListener("click", function () {
+                if (index > currentStep) {
+                    for (var i = currentStep; i < index; i++) {
+                        if (!validateStep(i)) {
+                            return;
+                        }
+                    }
+                }
+                currentStep = index;
+                if (currentStep === 2) {
+                    renderReview();
+                }
+                renderStep();
+            });
+        });
+    }
+
+    function validateStep(stepIndex) {
+        if (stepIndex === 0) {
+            var requiredIds = ["partnerId", "warehouseId", "exportDate", "destinationCountry", "transportMode", "cargoType"];
+            for (var i = 0; i < requiredIds.length; i++) {
+                var field = document.getElementById(requiredIds[i]);
+                if (!field || !field.value) {
+                    alert("Vui lòng nhập đầy đủ các trường bắt buộc ở bước Thông tin chung.");
+                    return false;
+                }
+            }
+            return true;
+        }
+        if (stepIndex === 1) {
+            return validateRows(rowsContainer);
+        }
+        return true;
+    }
+
+    function bindMasterPrefill() {
+        if (partnerSelect) {
+            partnerSelect.addEventListener("change", function () {
+                var selected = partnerSelect.options[partnerSelect.selectedIndex];
+                setText("partnerNamePreview", selected ? selected.getAttribute("data-name") : "-");
+                setText("partnerStatusPreview", selected ? selected.getAttribute("data-status") : "-");
+            });
+        }
+        if (warehouseSelect) {
+            warehouseSelect.addEventListener("change", function () {
+                var selected = warehouseSelect.options[warehouseSelect.selectedIndex];
+                setText("warehouseNamePreview", selected ? selected.getAttribute("data-name") : "-");
+                setText("warehouseAddressPreview", selected ? selected.getAttribute("data-address") : "-");
+                setText("warehouseConditionPreview", selected ? selected.getAttribute("data-condition") : "-");
+            });
+        }
+    }
+
+    function bindRowMetadata(row) {
+        if (!row) {
+            return;
+        }
+        var productSelect = row.querySelector('select[name="productIds"]');
+        var quantityInput = row.querySelector('input[name="quantities"]');
+        if (!productSelect) {
+            return;
+        }
+        productSelect.addEventListener("change", function () {
+            var selected = productSelect.options[productSelect.selectedIndex];
+            setInputValue(row, ".efc-meta-category", selected ? selected.getAttribute("data-category") : "");
+            setInputValue(row, ".efc-meta-origin", selected ? selected.getAttribute("data-origin") : "");
+            setInputValue(row, ".efc-meta-unit", selected ? selected.getAttribute("data-unit") : "");
+            updateTotals();
+        });
+        if (quantityInput) {
+            quantityInput.addEventListener("input", function () {
+                updateTotals();
+            });
+        }
+    }
+
+    function renderReview() {
+        var rowCount = rowsContainer.querySelectorAll(".efc-row").length;
+        var totals = computeTotals();
+
+        reviewSummary.innerHTML =
+            "<p><strong>Đối tác:</strong> " + safe(partnerSelect.value) + "</p>" +
+            "<p><strong>Kho xuất:</strong> " + safe(warehouseSelect.value) + "</p>" +
+            "<p><strong>Quốc gia đích:</strong> " + safe(destinationCountrySelect.value) + "</p>" +
+            "<p><strong>Phương thức vận chuyển:</strong> " + safe(transportModeSelect.value) + "</p>" +
+            "<p><strong>Loại hàng:</strong> " + safe(cargoTypeSelect.value) + "</p>" +
+            "<p><strong>Số dòng:</strong> " + rowCount +
+            " | <strong>Tổng:</strong> " + formatNumber(totals.kg) + " kg" +
+            " / " + formatNumber(totals.bao) + " bao" +
+            " / " + formatNumber(totals.thung) + " thùng</p>";
+    }
+
+    function updateIndexes(container) {
+        var rows = container.querySelectorAll(".efc-row");
+        rows.forEach(function (row, index) {
+            var indexCell = row.querySelector(".efc-index");
+            if (indexCell) {
+                indexCell.textContent = String(index + 1);
+            }
+        });
+    }
+
+    function updateTotals() {
+        var totals = computeTotals();
+        if (totalKgEl) {
+            totalKgEl.textContent = formatNumber(totals.kg);
+        }
+        if (totalBaoEl) {
+            totalBaoEl.textContent = formatNumber(totals.bao);
+        }
+        if (totalThungEl) {
+            totalThungEl.textContent = formatNumber(totals.thung);
+        }
+    }
+
+    function computeTotals() {
+        var totalKg = 0;
+        var rows = rowsContainer.querySelectorAll(".efc-row");
+        rows.forEach(function (row) {
+            var quantityInput = row.querySelector('input[name="quantities"]');
+            var qty = Number(quantityInput ? quantityInput.value : 0);
+            if (!qty || qty <= 0) {
+                return;
+            }
+            var unit = getRowUnit(row);
+            var factor = unitFactor(unit);
+            totalKg += qty * factor;
+        });
+        return {
+            kg: totalKg,
+            bao: totalKg / 10,
+            thung: totalKg / 100
+        };
+    }
+
+    function getRowUnit(row) {
+        var unitInput = row.querySelector(".efc-meta-unit");
+        if (unitInput && unitInput.value) {
+            return unitInput.value;
+        }
+        var productSelect = row.querySelector('select[name="productIds"]');
+        if (!productSelect) {
+            return "";
+        }
+        var selected = productSelect.options[productSelect.selectedIndex];
+        return selected ? selected.getAttribute("data-unit") : "";
+    }
+
+    function unitFactor(unit) {
+        var norm = normalizeUnit(unit);
+        if (norm === "KG" || norm === "KGS") {
+            return 1;
+        }
+        if (norm === "BAO") {
+            return 10;
+        }
+        if (norm.startsWith("THUNG")) {
+            return 100;
+        }
+        return 1;
+    }
+
+    function normalizeUnit(value) {
+        if (!value) {
+            return "";
+        }
+        var normalized = value.toString().trim().toUpperCase();
+        if (normalized.normalize) {
+            normalized = normalized.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+        return normalized.replace(/\s+/g, "");
+    }
+
+    function formatNumber(value) {
+        var numberValue = Number(value);
+        if (!isFinite(numberValue)) {
+            return "0";
+        }
+        var rounded = Math.round(numberValue * 100) / 100;
+        return rounded.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+    }
+
+    function validateRows(container) {
+        var rows = container.querySelectorAll(".efc-row");
+        if (!rows.length) {
+            alert("Đơn xuất phải có ít nhất một dòng sản phẩm.");
+            return false;
+        }
+        for (var i = 0; i < rows.length; i++) {
+            var product = rows[i].querySelector('select[name="productIds"]');
+            var quantity = rows[i].querySelector('input[name="quantities"]');
+            if (!product || !product.value) {
+                alert("Vui lòng chọn sản phẩm cho dòng " + (i + 1) + ".");
+                return false;
+            }
+            if (!quantity || !quantity.value || Number(quantity.value) <= 0) {
+                alert("Số lượng ở dòng " + (i + 1) + " phải lớn hơn 0.");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function setText(id, value) {
+        var el = document.getElementById(id);
+        if (el) {
+            el.textContent = value || "-";
+        }
+    }
+
+    function setInputValue(row, selector, value) {
+        var input = row.querySelector(selector);
+        if (input) {
+            input.value = value || "";
+        }
+    }
+
+    function safe(value) {
+        return String(value || "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;");
+    }
 });
-
-/**
- * Update product row index labels.
- */
-function updateIndexes(rowsContainer) {
-    var rows = rowsContainer.querySelectorAll(".efc-row");
-    rows.forEach(function (row, index) {
-        var indexCell = row.querySelector(".efc-index");
-        if (indexCell) {
-            indexCell.textContent = String(index + 1);
-        }
-    });
-}
-
-/**
- * Validate product rows before submit.
- */
-function validateRows(rowsContainer) {
-    var rows = rowsContainer.querySelectorAll(".efc-row");
-    if (rows.length === 0) {
-        alert("Export order must contain at least one product row.");
-        return false;
-    }
-
-    for (var i = 0; i < rows.length; i++) {
-        var product = rows[i].querySelector('select[name="productIds"]');
-        var quantity = rows[i].querySelector('input[name="quantities"]');
-        if (!product || !product.value) {
-            alert("Please choose a product for row " + (i + 1) + ".");
-            return false;
-        }
-        if (!quantity || !quantity.value || Number(quantity.value) <= 0) {
-            alert("Quantity in row " + (i + 1) + " must be greater than 0.");
-            return false;
-        }
-    }
-    return true;
-}
