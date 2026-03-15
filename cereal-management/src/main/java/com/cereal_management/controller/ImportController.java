@@ -148,7 +148,7 @@ public class ImportController {
             @RequestParam(name = "warehouseId") Long warehouseId,
             @RequestParam(name = "importDate") LocalDate importDate,
             @RequestParam(name = "partnerId") Long partnerId,
-            @RequestParam(name = "invoiceNumber") String invoiceNumber,
+            @RequestParam(name = "invoiceNumber", required = false) String invoiceNumber,
             @RequestParam(name = "zone", required = false) String zone,
             @RequestParam(name = "shelf", required = false) String shelf,
             @RequestParam(name = "position", required = false) String position,
@@ -167,8 +167,7 @@ public class ImportController {
             RedirectAttributes redirectAttributes) {
 
         try {
-            if (warehouseId == null || importDate == null || partnerId == null
-                    || invoiceNumber == null || invoiceNumber.trim().isEmpty()) {
+            if (warehouseId == null || importDate == null || partnerId == null) {
                 redirectAttributes.addFlashAttribute("error", "Vui long dien day du thong tin bat buoc.");
                 return "redirect:/import";
             }
@@ -213,7 +212,7 @@ public class ImportController {
             importRecord.setWarehouse(warehouse);
             importRecord.setImportDate(importDate);
             importRecord.setSupplierName(partner.getPartnerName() == null ? "" : partner.getPartnerName().trim());
-            importRecord.setInvoiceNumber(invoiceNumber.trim());
+            importRecord.setInvoiceNumber("TEMP");
             importRecord.setZone((zone == null || zone.isBlank()) ? "DEFAULT_ZONE" : zone.trim());
             importRecord.setShelf((shelf == null || shelf.isBlank()) ? "DEFAULT_SHELF" : shelf.trim());
             importRecord.setPosition((position == null || position.isBlank()) ? "DEFAULT_POSITION" : position.trim());
@@ -223,6 +222,10 @@ public class ImportController {
             importRecord.setStatus(ImportStatus.CREATED);
 
             Import savedImport = importService.saveImport(importRecord);
+            int totalQuantity = sumQuantities(quantities);
+            String generatedInvoiceNumber = buildImportInvoiceNumber(partner, totalQuantity, savedImport.getImportId());
+            savedImport.setInvoiceNumber(generatedInvoiceNumber);
+            savedImport = importService.updateImport(savedImport);
 
             for (int i = 0; i < productIds.length; i++) {
                 try {
@@ -592,6 +595,44 @@ public class ImportController {
 
     private String getSafe(String[] arr, int index) {
         return (arr != null && arr.length > index && arr[index] != null) ? arr[index].trim() : "";
+    }
+
+    private int sumQuantities(Integer[] quantities) {
+        if (quantities == null) {
+            return 0;
+        }
+        int total = 0;
+        for (Integer qty : quantities) {
+            if (qty != null && qty > 0) {
+                total += qty;
+            }
+        }
+        return total;
+    }
+
+    private String buildImportInvoiceNumber(Partner partner, int totalQuantity, Long importId) {
+        String initials = buildPartnerInitials(partner == null ? null : partner.getPartnerName());
+        String quantityPart = String.format("%04d", Math.max(0, totalQuantity));
+        String orderPart = String.format("%05d", importId == null ? 0 : importId);
+        return "IMP-" + initials + "-" + quantityPart + "-" + orderPart;
+    }
+
+    private String buildPartnerInitials(String partnerName) {
+        if (partnerName == null || partnerName.isBlank()) {
+            return "UNK";
+        }
+        StringBuilder initials = new StringBuilder();
+        String[] parts = partnerName.trim().split("\\s+");
+        for (String part : parts) {
+            if (part.isBlank()) {
+                continue;
+            }
+            char first = part.charAt(0);
+            if (Character.isLetterOrDigit(first)) {
+                initials.append(Character.toUpperCase(first));
+            }
+        }
+        return initials.length() == 0 ? "UNK" : initials.toString();
     }
 
     private boolean hasRole(Authentication authentication, String role) {
