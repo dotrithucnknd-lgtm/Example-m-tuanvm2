@@ -15,19 +15,27 @@ import com.cereal_management.model.ExportOrderItem;
 import com.cereal_management.model.ExportStatus;
 import com.cereal_management.repository.ExportOrderItemRepository;
 import com.cereal_management.repository.ExportOrderRepository;
+import com.cereal_management.repository.WarehouseRepository;
+import com.cereal_management.service.InventoryReservationService;
 
 @Service
 public class ExportManagementServiceImpl implements ExportManagementService {
 
     private final ExportOrderRepository exportOrderRepository;
     private final ExportOrderItemRepository exportOrderItemRepository;
+    private final WarehouseRepository warehouseRepository;
+    private final InventoryReservationService inventoryReservationService;
 
     public ExportManagementServiceImpl(
             ExportOrderRepository exportOrderRepository,
-            ExportOrderItemRepository exportOrderItemRepository
+            ExportOrderItemRepository exportOrderItemRepository,
+            WarehouseRepository warehouseRepository,
+            InventoryReservationService inventoryReservationService
     ) {
         this.exportOrderRepository = exportOrderRepository;
         this.exportOrderItemRepository = exportOrderItemRepository;
+        this.warehouseRepository = warehouseRepository;
+        this.inventoryReservationService = inventoryReservationService;
     }
 
     @Override
@@ -60,6 +68,11 @@ public class ExportManagementServiceImpl implements ExportManagementService {
         if (items.isEmpty()) {
             throw new IllegalStateException("Đơn xuất chưa có dòng hàng.");
         }
+
+        Long warehouseId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy kho tương ứng với đơn xuất."))
+                .getWarehouseId();
+        inventoryReservationService.reserveForOrder(order, items, warehouseId);
 
         transition(order, ExportStatus.READY_TO_SHIP);
 
