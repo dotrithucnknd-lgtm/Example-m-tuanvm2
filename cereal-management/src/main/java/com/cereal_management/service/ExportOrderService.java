@@ -40,7 +40,7 @@ public interface ExportOrderService {
     /**
      * Hoan tat don xuat. Chi cho phep khi don da APPROVED.
      */
-    ExportOrder completeOrder(Long id);
+    ExportOrder completeOrder(Long id, String completedBy);
 
     /**
      * Huy don xuat.

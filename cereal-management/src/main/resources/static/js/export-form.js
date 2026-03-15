@@ -35,7 +35,10 @@
     renderStep();
     bindStepTabs();
     bindMasterPrefill();
-    bindRowMetadata(rowsContainer.querySelector(".efc-row"));
+    rowsContainer.querySelectorAll(".efc-row").forEach(function (row) {
+        bindRowMetadata(row);
+    });
+    updateIndexes(rowsContainer);
     updateTotals();
 
     addRowBtn.addEventListener("click", function () {

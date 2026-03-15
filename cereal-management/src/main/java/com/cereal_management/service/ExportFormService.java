@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.cereal_management.model.ExportOrder;
+import com.cereal_management.model.ExportStatus;
 import com.cereal_management.model.Partner;
 import com.cereal_management.model.Product;
 import com.cereal_management.model.Warehouse;
@@ -48,6 +49,23 @@ public interface ExportFormService {
             String incoterm,
             List<Long> productIds,
             List<Integer> quantities,
+            ExportStatus initialStatus,
             String createdBy
+    );
+
+    /**
+     * Cap nhat don xuat o trang thai nhap.
+     */
+    ExportOrder updateExportOrder(
+            Long orderId,
+            Long partnerId,
+            Long warehouseId,
+            LocalDate exportDate,
+            String destinationCountry,
+            String transportMode,
+            String incoterm,
+            List<Long> productIds,
+            List<Integer> quantities,
+            ExportStatus nextStatus
     );
 }

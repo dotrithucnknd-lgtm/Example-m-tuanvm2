@@ -46,12 +46,12 @@
                     </header>
 
                     <div class="exd-actions">
-                        <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                           th:if="${canEdit}" class="exd-btn exd-btn-secondary" th:href="@{/export/create}">Chỉnh sửa</a>
+                        <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','WAREHOUSE_STAFF')"
+                           th:if="${canEdit}" class="exd-btn exd-btn-secondary" th:href="@{/export/{id}/edit(id=${exportOrder.id})}">Chỉnh sửa</a>
                         <button th:if="${!canEdit}" class="exd-btn exd-btn-disabled" type="button"
                                 title="Đơn đã xử lý không thể chỉnh sửa">Chỉnh sửa</button>
 
-                        <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
+                        <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','WAREHOUSE_STAFF')"
                               th:action="@{/exports/{id}/submit-approval(id=${exportOrder.id})}" method="post">
                             <button th:if="${canApprove}" class="exd-btn exd-btn-primary exd-js-confirm" data-action="submit" type="submit">Gửi duyệt</button>
                             <button th:if="${!canApprove}" class="exd-btn exd-btn-disabled" type="button">Gửi duyệt</button>
@@ -61,7 +61,7 @@
                               th:action="@{/exports/{id}/complete(id=${exportOrder.id})}" method="post">
                             <button th:if="${canComplete}" class="exd-btn exd-btn-success exd-js-confirm" data-action="complete" type="submit">Hoàn tất</button>
                             <button th:if="${!canComplete}" class="exd-btn exd-btn-disabled" type="button"
-                                    th:title="${isCompleted ? 'Đơn hoàn tất chỉ có thể xem' : 'Chỉ đơn đã duyệt mới được hoàn tất'}">Hoàn tất</button>
+                                    th:title="${isCompleted ? 'Đơn hoàn tất chỉ có thể xem' : 'Chỉ đơn đã duyệt/đang xuất mới được hoàn tất'}">Hoàn tất</button>
                         </form>
 
                         <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
@@ -107,6 +107,7 @@
                     <div class="exd-line"><span class="exd-label">Kho xuất</span><span th:text="${exportOrder.warehouseName} ?: '-'">-</span></div>
                     <div class="exd-line"><span class="exd-label">Quốc gia đích</span><span th:text="${exportOrder.destinationCountry} ?: '-'">-</span></div>
                     <div class="exd-line"><span class="exd-label">Phương thức vận chuyển</span><span th:text="${exportOrder.transportMode} ?: '-'">-</span></div>
+                    <div class="exd-line"><span class="exd-label">Ngày xuất</span><span th:text="${exportOrder.exportDate == null ? '-' : #temporals.format(exportOrder.exportDate, 'dd/MM/yyyy')}">-</span></div>
                     <div class="exd-line"><span class="exd-label">Ngày tạo</span><span th:text="${#temporals.format(exportOrder.createdDate, 'dd/MM/yyyy HH:mm')}">09/03/2026 08:30</span></div>
                 </div>
 

@@ -20,6 +20,8 @@ public interface ExportOrderItemRepository extends JpaRepository<ExportOrderItem
      */
     List<ExportOrderItem> findByExportOrderId(Long exportOrderId);
 
+    void deleteByExportOrderId(Long exportOrderId);
+
     @Query(
             value = """
                     SELECT e.product_id AS productId,

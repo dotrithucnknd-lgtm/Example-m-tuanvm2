@@ -100,9 +100,10 @@ public class ExportFormServiceImpl implements ExportFormService {
             String incoterm,
             List<Long> productIds,
             List<Integer> quantities,
+            ExportStatus initialStatus,
             String createdBy
     ) {
-        validateInput(exportCode, partnerId, warehouseId, exportDate, productIds, quantities);
+        validateInput(exportCode, partnerId, warehouseId, exportDate, destinationCountry, transportMode, productIds, quantities);
 
         Partner partner = partnerRepository.findById(partnerId)
                 .orElseThrow(() -> new IllegalArgumentException("Đối tác không tồn tại."));
@@ -118,12 +119,69 @@ public class ExportFormServiceImpl implements ExportFormService {
         order.setDestinationCountry(normalizeCountry(destinationCountry));
         order.setTransportMode(normalizeValue(transportMode));
         order.setIncoterm(normalizeValue(incoterm));
+        order.setExportDate(exportDate);
         order.setTotalQuantity(totalQuantity);
-        order.setStatus(ExportStatus.DRAFT);
+        order.setStatus(initialStatus == null ? ExportStatus.DRAFT : initialStatus);
         order.setCreatedDate(LocalDateTime.now());
         order.setCreatedBy(createdBy);
 
         ExportOrder savedOrder = exportOrderRepository.save(order);
+
+        for (int i = 0; i < productIds.size(); i++) {
+            ExportOrderItem item = new ExportOrderItem();
+            item.setExportOrderId(savedOrder.getId());
+            item.setProductId(productIds.get(i));
+            item.setQuantity(quantities.get(i));
+            exportOrderItemRepository.save(item);
+        }
+
+        return savedOrder;
+    }
+
+    @Override
+    @Transactional
+    public ExportOrder updateExportOrder(
+            Long orderId,
+            Long partnerId,
+            Long warehouseId,
+            LocalDate exportDate,
+            String destinationCountry,
+            String transportMode,
+            String incoterm,
+            List<Long> productIds,
+            List<Integer> quantities,
+            ExportStatus nextStatus
+    ) {
+        if (orderId == null) {
+            throw new IllegalArgumentException("Không tìm thấy đơn cần cập nhật.");
+        }
+        ExportOrder order = exportOrderRepository.findById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn xuất: " + orderId));
+        if (order.getStatus() != ExportStatus.DRAFT) {
+            throw new IllegalStateException("Chỉ đơn Bản nháp mới được chỉnh sửa.");
+        }
+
+        validateInput(order.getExportCode(), partnerId, warehouseId, exportDate, destinationCountry, transportMode, productIds, quantities);
+
+        Partner partner = partnerRepository.findById(partnerId)
+                .orElseThrow(() -> new IllegalArgumentException("Đối tác không tồn tại."));
+        Warehouse warehouse = warehouseRepository.findById(warehouseId)
+                .orElseThrow(() -> new IllegalArgumentException("Kho không tồn tại."));
+
+        int totalQuantity = calculateNormalizedTotal(productIds, quantities);
+
+        order.setPartnerName(partner.getPartnerName());
+        order.setWarehouseName(warehouse.getWarehouseName());
+        order.setDestinationCountry(normalizeCountry(destinationCountry));
+        order.setTransportMode(normalizeValue(transportMode));
+        order.setIncoterm(normalizeValue(incoterm));
+        order.setExportDate(exportDate);
+        order.setTotalQuantity(totalQuantity);
+        order.setStatus(nextStatus == null ? ExportStatus.DRAFT : nextStatus);
+
+        ExportOrder savedOrder = exportOrderRepository.save(order);
+
+        exportOrderItemRepository.deleteByExportOrderId(savedOrder.getId());
 
         for (int i = 0; i < productIds.size(); i++) {
             ExportOrderItem item = new ExportOrderItem();
@@ -141,6 +199,8 @@ public class ExportFormServiceImpl implements ExportFormService {
             Long partnerId,
             Long warehouseId,
             LocalDate exportDate,
+            String destinationCountry,
+            String transportMode,
             List<Long> productIds,
             List<Integer> quantities
     ) {
@@ -155,6 +215,12 @@ public class ExportFormServiceImpl implements ExportFormService {
         }
         if (exportDate == null) {
             throw new IllegalArgumentException("Vui lòng chọn ngày xuất.");
+        }
+        if (destinationCountry == null || destinationCountry.isBlank()) {
+            throw new IllegalArgumentException("Vui lòng chọn quốc gia đích.");
+        }
+        if (transportMode == null || transportMode.isBlank()) {
+            throw new IllegalArgumentException("Vui lòng chọn phương thức vận chuyển.");
         }
 
         List<Long> safeProductIds = productIds == null ? Collections.emptyList() : productIds;

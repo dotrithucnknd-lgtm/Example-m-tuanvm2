@@ -163,7 +163,12 @@ public class ExportListController {
         model.addAttribute("timelineItems", buildTimeline(exportOrder));
         model.addAttribute("auditLogs", auditLogs);
         model.addAttribute("canApprove", exportOrder.getStatus() == ExportStatus.DRAFT || exportOrder.getStatus() == ExportStatus.PENDING_APPROVAL);
-        model.addAttribute("canComplete", exportOrder.getStatus() == ExportStatus.IN_TRANSIT);
+        model.addAttribute(
+                "canComplete",
+                exportOrder.getStatus() == ExportStatus.APPROVED
+                        || exportOrder.getStatus() == ExportStatus.READY_TO_SHIP
+                        || exportOrder.getStatus() == ExportStatus.IN_TRANSIT
+        );
         model.addAttribute("canEdit", exportOrder.getStatus() == ExportStatus.DRAFT);
         model.addAttribute(
                 "canCancel",
@@ -183,7 +188,7 @@ public class ExportListController {
      * Gửi đơn DRAFT cho quy trình duyệt.
      */
     @PostMapping("/{id}/submit-approval")
-    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String submitForApproval(
             @PathVariable Long id,
             Authentication authentication,
@@ -220,10 +225,15 @@ public class ExportListController {
 
     @PostMapping("/{id}/complete")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
-    public String completeOrder(@PathVariable Long id, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+    public String completeOrder(
+            @PathVariable Long id,
+            Authentication authentication,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
         try {
             ExportOrder beforeOrder = exportOrderService.findById(id);
-            ExportOrder updatedOrder = exportOrderService.completeOrder(id);
+            String username = authentication == null ? null : authentication.getName();
+            ExportOrder updatedOrder = exportOrderService.completeOrder(id, username);
             redirectAttributes.addFlashAttribute("successMessage", "Đơn xuất đã hoàn tất.");
             try {
                 auditLogService.createForCurrentUser(

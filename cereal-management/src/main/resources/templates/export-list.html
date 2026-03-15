@@ -24,7 +24,7 @@
                             <p class="exl-subtitle">Quản lý đơn xuất theo rủi ro, ngoại lệ và thao tác xử lý</p>
                         </div>
                         <div class="exl-header-actions">
-                            <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
+                            <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','WAREHOUSE_STAFF')"
                                class="exl-btn exl-btn-primary" th:href="@{/export/create}">
                                 Tạo đơn xuất
                             </a>

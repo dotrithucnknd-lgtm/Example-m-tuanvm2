@@ -1,5 +1,6 @@
 package com.cereal_management.model;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
@@ -37,6 +38,9 @@ public class ExportOrder {
 
     @Column(name = "incoterm", length = 10)
     private String incoterm;
+
+    @Column(name = "export_date")
+    private LocalDate exportDate;
 
     @Column(name = "assigned_to")
     private Long assignedTo;
@@ -119,6 +123,14 @@ public class ExportOrder {
 
     public void setIncoterm(String incoterm) {
         this.incoterm = incoterm;
+    }
+
+    public LocalDate getExportDate() {
+        return exportDate;
+    }
+
+    public void setExportDate(LocalDate exportDate) {
+        this.exportDate = exportDate;
     }
 
     public Long getAssignedTo() {
