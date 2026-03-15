@@ -1,4 +1,4 @@
-package com.cereal_management.service;
+﻿package com.cereal_management.service;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -10,12 +10,18 @@ import com.cereal_management.dto.ExportOrderItemView;
 import com.cereal_management.model.ExportOrder;
 import com.cereal_management.model.ExportOrderItem;
 import com.cereal_management.model.ExportStatus;
+import com.cereal_management.model.InventoryBatch;
 import com.cereal_management.model.InventorySnapshot;
+import com.cereal_management.model.InventoryTransaction;
 import com.cereal_management.model.Product;
+import com.cereal_management.model.User;
 import com.cereal_management.repository.ExportOrderItemRepository;
 import com.cereal_management.repository.ExportOrderRepository;
+import com.cereal_management.repository.InventoryBatchRepository;
 import com.cereal_management.repository.InventorySnapshotRepository;
+import com.cereal_management.repository.InventoryTransactionRepository;
 import com.cereal_management.repository.ProductRepository;
+import com.cereal_management.repository.UserRepository;
 import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.repository.specification.ExportOrderSpecifications;
 
@@ -30,21 +36,33 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     private final ExportOrderRepository exportOrderRepository;
     private final ExportOrderItemRepository exportOrderItemRepository;
     private final InventorySnapshotRepository inventorySnapshotRepository;
+    private final InventoryBatchRepository inventoryBatchRepository;
+    private final InventoryTransactionRepository inventoryTransactionRepository;
     private final WarehouseRepository warehouseRepository;
     private final ProductRepository productRepository;
+    private final UserRepository userRepository;
+    private final InventoryReservationService inventoryReservationService;
 
     public ExportOrderServiceImpl(
             ExportOrderRepository exportOrderRepository,
             ExportOrderItemRepository exportOrderItemRepository,
             InventorySnapshotRepository inventorySnapshotRepository,
+            InventoryBatchRepository inventoryBatchRepository,
+            InventoryTransactionRepository inventoryTransactionRepository,
             WarehouseRepository warehouseRepository,
-            ProductRepository productRepository
+            ProductRepository productRepository,
+            UserRepository userRepository,
+            InventoryReservationService inventoryReservationService
     ) {
         this.exportOrderRepository = exportOrderRepository;
         this.exportOrderItemRepository = exportOrderItemRepository;
         this.inventorySnapshotRepository = inventorySnapshotRepository;
+        this.inventoryBatchRepository = inventoryBatchRepository;
+        this.inventoryTransactionRepository = inventoryTransactionRepository;
         this.warehouseRepository = warehouseRepository;
         this.productRepository = productRepository;
+        this.userRepository = userRepository;
+        this.inventoryReservationService = inventoryReservationService;
     }
 
     @Override
@@ -92,8 +110,10 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     public ExportOrder submitForApproval(Long id, boolean canApproveImmediately) {
         ExportOrder order = findById(id);
 
-        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.SHIPPED) {
-            throw new IllegalStateException("Đơn đã giao/hoàn tất chỉ được xem.");
+        if (order.getStatus() == ExportStatus.COMPLETED
+                || order.getStatus() == ExportStatus.IN_TRANSIT
+                || order.getStatus() == ExportStatus.CANCELLED) {
+            throw new IllegalStateException("Đơn đã xuất/hoàn tất/hủy chỉ được xem.");
         }
         if (order.getStatus() != ExportStatus.DRAFT) {
             throw new IllegalStateException("Chỉ đơn Bản nháp mới được gửi duyệt.");
@@ -101,11 +121,13 @@ public class ExportOrderServiceImpl implements ExportOrderService {
 
         if (canApproveImmediately) {
             order.setStatus(ExportStatus.APPROVED);
-            return exportOrderRepository.save(order);
+            ExportOrder saved = exportOrderRepository.save(order);
+            reserveForOrder(saved);
+            return saved;
         }
 
-        // Khong doi trang thai vi enum hien tai khong co PENDING_APPROVAL.
-        return order;
+        order.setStatus(ExportStatus.PENDING_APPROVAL);
+        return exportOrderRepository.save(order);
     }
 
     @Override
@@ -113,27 +135,33 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     public ExportOrder approveOrder(Long id) {
         ExportOrder order = findById(id);
 
-        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.SHIPPED) {
-            throw new IllegalStateException("Đơn đã giao/hoàn tất chỉ được xem.");
+        if (order.getStatus() == ExportStatus.COMPLETED
+                || order.getStatus() == ExportStatus.IN_TRANSIT
+                || order.getStatus() == ExportStatus.CANCELLED) {
+            throw new IllegalStateException("Đơn đã xuất/hoàn tất/hủy chỉ được xem.");
         }
-        if (order.getStatus() != ExportStatus.DRAFT) {
-            throw new IllegalStateException("Chỉ đơn Bản nháp mới được duyệt.");
+        if (order.getStatus() != ExportStatus.DRAFT && order.getStatus() != ExportStatus.PENDING_APPROVAL) {
+            throw new IllegalStateException("Chỉ đơn Bản nháp hoặc Chờ duyệt mới được duyệt.");
         }
 
         order.setStatus(ExportStatus.APPROVED);
-        return exportOrderRepository.save(order);
+        ExportOrder saved = exportOrderRepository.save(order);
+        reserveForOrder(saved);
+        return saved;
     }
 
     @Override
     @Transactional
-    public ExportOrder completeOrder(Long id) {
+    public ExportOrder completeOrder(Long id, String completedBy) {
         ExportOrder order = findById(id);
 
-        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.SHIPPED) {
-            throw new IllegalStateException("Đơn đã giao/hoàn tất chỉ được xem.");
+        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.CANCELLED) {
+            throw new IllegalStateException("Đơn đã hoàn tất/hủy chỉ được xem.");
         }
-        if (order.getStatus() != ExportStatus.APPROVED) {
-            throw new IllegalStateException("Chỉ đơn Đã duyệt mới được hoàn tất.");
+        if (order.getStatus() != ExportStatus.APPROVED
+                && order.getStatus() != ExportStatus.READY_TO_SHIP
+                && order.getStatus() != ExportStatus.IN_TRANSIT) {
+            throw new IllegalStateException("Chỉ đơn Đã duyệt/Chờ xuất kho/Đang xuất mới được hoàn tất.");
         }
 
         Long warehouseId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
@@ -145,37 +173,126 @@ public class ExportOrderServiceImpl implements ExportOrderService {
             throw new IllegalStateException("Đơn xuất chưa có dòng hàng.");
         }
 
-        // Kiem tra ton kho truoc khi tru ton.
-        for (ExportOrderItem item : items) {
-            InventorySnapshot snapshot = inventorySnapshotRepository
-                    .findTopByProductIdAndWarehouseIdOrderBySnapshotDateDescSnapshotIdDesc(
-                            item.getProductId(),
-                            warehouseId
-                    )
-                    .orElseThrow(() -> new IllegalStateException("Không tìm thấy snapshot tồn kho cho sản phẩm."));
+        Map<Long, Product> productMap = productRepository.findAllById(
+                items.stream().map(ExportOrderItem::getProductId).toList()
+        ).stream().collect(Collectors.toMap(Product::getProductId, p -> p));
 
-            int available = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
-            if (available < item.getQuantity()) {
+        boolean appliedReservation = inventoryReservationService.applyReservationToCompletion(
+                order,
+                warehouseId,
+                completedBy
+        );
+        if (appliedReservation) {
+            order.setStatus(ExportStatus.COMPLETED);
+            return exportOrderRepository.save(order);
+        }
+
+        Long userId = resolveUserId(completedBy);
+
+        // Kiem tra ton kho theo FEFO (quy doi ve kg) truoc khi tru ton.
+        for (ExportOrderItem item : items) {
+            Product product = productMap.get(item.getProductId());
+            int required = UnitConversion.toKg(item.getQuantity(), product == null ? null : product.getUnit());
+            List<InventoryBatch> batches = inventoryBatchRepository.findFefoBatches(item.getProductId(), warehouseId);
+            long available = batches.stream()
+                    .mapToLong(batch -> {
+                        int qty = batch.getQuantity() == null ? 0 : batch.getQuantity();
+                        int reserved = batch.getReservedQuantity() == null ? 0 : batch.getReservedQuantity();
+                        return Math.max(0, qty - reserved);
+                    })
+                    .sum();
+            if (available < required) {
                 throw new IllegalStateException("Tồn kho không đủ cho sản phẩm ID: " + item.getProductId());
             }
         }
 
-        // Tru ton kho sau khi da check hop le.
+        // Tru ton theo FEFO va ghi log giao dich.
         for (ExportOrderItem item : items) {
-            InventorySnapshot snapshot = inventorySnapshotRepository
-                    .findTopByProductIdAndWarehouseIdOrderBySnapshotDateDescSnapshotIdDesc(
-                            item.getProductId(),
-                            warehouseId
-                    )
-                    .orElseThrow(() -> new IllegalStateException("Không tìm thấy snapshot tồn kho cho sản phẩm."));
+            Product product = productMap.get(item.getProductId());
+            int remaining = UnitConversion.toKg(item.getQuantity(), product == null ? null : product.getUnit());
+            List<InventoryBatch> batches = inventoryBatchRepository.findFefoBatches(item.getProductId(), warehouseId);
+            for (InventoryBatch batch : batches) {
+                if (remaining <= 0) {
+                    break;
+                }
+                int qty = batch.getQuantity() == null ? 0 : batch.getQuantity();
+                int reserved = batch.getReservedQuantity() == null ? 0 : batch.getReservedQuantity();
+                int available = Math.max(0, qty - reserved);
+                if (available <= 0) {
+                    continue;
+                }
+                int deduct = Math.min(available, remaining);
+                batch.setQuantity(qty - deduct);
+                inventoryBatchRepository.save(batch);
 
-            int currentQty = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
-            snapshot.setTotalQuantity(currentQty - item.getQuantity());
+                InventoryTransaction transaction = new InventoryTransaction();
+                transaction.setBatchId(batch.getBatchId());
+                transaction.setUserId(userId);
+                transaction.setTransactionType("EXPORT");
+                transaction.setQuantity(-deduct);
+                transaction.setTransactionDate(java.time.LocalDateTime.now());
+                transaction.setNote("Export order " + order.getExportCode());
+                inventoryTransactionRepository.save(transaction);
+
+                remaining -= deduct;
+            }
+            if (remaining > 0) {
+                throw new IllegalStateException("Tồn kho không đủ cho sản phẩm ID: " + item.getProductId());
+            }
+        }
+
+        // Cap nhat snapshot theo tong ton batch sau khi tru.
+        for (Long productId : items.stream().map(ExportOrderItem::getProductId).distinct().toList()) {
+            long total = inventoryBatchRepository.sumQuantityByProductIdAndWarehouseId(productId, warehouseId);
+            InventorySnapshot snapshot = inventorySnapshotRepository
+                    .findTopByProductIdAndWarehouseIdOrderBySnapshotDateDescSnapshotIdDesc(productId, warehouseId)
+                    .orElseGet(() -> {
+                        InventorySnapshot created = new InventorySnapshot();
+                        created.setProductId(productId);
+                        created.setWarehouseId(warehouseId);
+                        return created;
+                    });
+            snapshot.setTotalQuantity((int) total);
             snapshot.setSnapshotDate(LocalDate.now());
             inventorySnapshotRepository.save(snapshot);
         }
 
         order.setStatus(ExportStatus.COMPLETED);
         return exportOrderRepository.save(order);
+    }
+
+    private Long resolveUserId(String username) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalStateException("Không xác định người thực hiện.");
+        }
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy người dùng: " + username));
+        return user.getUserId();
+    }
+
+    @Override
+    @Transactional
+    public ExportOrder cancelOrder(Long id) {
+        ExportOrder order = findById(id);
+
+        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.CANCELLED) {
+            throw new IllegalStateException("Đơn đã hoàn tất/hủy chỉ được xem.");
+        }
+        if (order.getStatus() == ExportStatus.IN_TRANSIT) {
+            throw new IllegalStateException("Đơn đang xuất không thể hủy.");
+        }
+
+        order.setStatus(ExportStatus.CANCELLED);
+        ExportOrder saved = exportOrderRepository.save(order);
+        inventoryReservationService.releaseForOrder(order.getId());
+        return saved;
+    }
+
+    private void reserveForOrder(ExportOrder order) {
+        Long warehouseId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy kho tương ứng với đơn xuất."))
+                .getWarehouseId();
+        List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(order.getId());
+        inventoryReservationService.reserveForOrder(order, items, warehouseId);
     }
 }

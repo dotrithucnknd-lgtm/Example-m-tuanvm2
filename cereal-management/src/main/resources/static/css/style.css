@@ -845,6 +845,27 @@ a:hover {
 body.inventory-page {
     background-color: var(--white);
     color: var(--dark-text);
+    --base-clr: #ffffff;
+    --line-clr: #e5e7eb;
+    --text-clr: #1f2a44;
+    --hover-clr: #f1f5f9;
+    --accent-clr: var(--secondary-color);
+    --secondary-text-clr: #6b7280;
+}
+
+.app-shell {
+    padding: 24px 16px 40px;
+}
+
+.app-layout {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+.app-content {
+    flex: 1;
+    min-width: 0;
 }
 
 /* ==================== INVENTORY OVERVIEW (MATCH MOCKUP) ==================== */
@@ -1573,4 +1594,14 @@ main p{
       }
     }
   }
+}
+
+@media (max-width: 800px) {
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .app-content {
+        padding-bottom: 72px;
+    }
 }

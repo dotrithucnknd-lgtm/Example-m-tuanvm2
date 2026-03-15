@@ -1,4 +1,4 @@
-package com.cereal_management.controller;
+﻿package com.cereal_management.controller;
 
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -10,15 +10,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.cereal_management.dto.ExportComplianceIssueDTO;
 import com.cereal_management.dto.ExportManagementSummaryDTO;
 import com.cereal_management.dto.ExportOrderDTO;
 import com.cereal_management.dto.ExportWorkflowRequest;
 import com.cereal_management.dto.ExportWorkflowResponse;
 import com.cereal_management.service.ExportManagementService;
 import com.cereal_management.service.ExportOrderQueryService;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/exports")
@@ -78,11 +75,5 @@ public class ExportApiController {
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public ExportWorkflowResponse markShipped(@PathVariable("id") Long id) {
         return exportManagementService.markShipped(id);
-    }
-
-    @GetMapping("/{id}/management/issues")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
-    public List<ExportComplianceIssueDTO> getIssues(@PathVariable("id") Long id) {
-        return exportManagementService.getComplianceIssues(id);
     }
 }

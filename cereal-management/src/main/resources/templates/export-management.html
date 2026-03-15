@@ -1,14 +1,15 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản lý xuất hàng</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/export-taskbar.css}">
     <link rel="stylesheet" th:href="@{/css/export-management.css}">
 </head>
 <body class="xmg-page">
-<div th:replace="fragments/export-taskbar :: taskbar('/home', 'Quản lý xuất hàng')"></div>
+<div th:replace="fragments/header :: header"></div>
 
 <div class="dashboard-shell">
     <div th:replace="fragments/sidebar :: sidebar"></div>

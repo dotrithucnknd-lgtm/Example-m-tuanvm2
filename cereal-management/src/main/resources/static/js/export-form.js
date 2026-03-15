@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", function () {
+﻿document.addEventListener("DOMContentLoaded", function () {
     var form = document.getElementById("exportForm");
     var rowsContainer = document.getElementById("productRows");
     var addRowBtn = document.getElementById("addRowBtn");
@@ -8,22 +8,17 @@ document.addEventListener("DOMContentLoaded", function () {
     var prevStepBtn = document.getElementById("prevStepBtn");
     var nextStepBtn = document.getElementById("nextStepBtn");
     var reviewSummary = document.getElementById("reviewSummary");
+    var totalKgEl = document.getElementById("efcTotalKg");
+    var totalBaoEl = document.getElementById("efcTotalBao");
+    var totalThungEl = document.getElementById("efcTotalThung");
 
     var partnerSelect = document.getElementById("partnerId");
     var warehouseSelect = document.getElementById("warehouseId");
     var destinationCountrySelect = document.getElementById("destinationCountry");
     var transportModeSelect = document.getElementById("transportMode");
     var cargoTypeSelect = document.getElementById("cargoType");
-    var docGrid = document.getElementById("docGrid");
-
-    var parseImportBtn = document.getElementById("parseImportBtn");
-    var importFileInput = document.getElementById("importFile");
-    var importFormatSelect = document.getElementById("importFormat");
-    var mappingBox = document.getElementById("mappingBox");
 
     var currentStep = 0;
-    var parsedRecords = [];
-    var parsedHeaders = [];
 
     if (!form || !rowsContainer || !addRowBtn || !steps.length) {
         return;
@@ -33,10 +28,18 @@ document.addEventListener("DOMContentLoaded", function () {
         exportDateInput.valueAsDate = new Date();
     }
 
+    if (destinationCountrySelect && !destinationCountrySelect.value) {
+        destinationCountrySelect.value = "VN";
+    }
+
     renderStep();
+    bindStepTabs();
     bindMasterPrefill();
-    bindRowMetadata(rowsContainer.querySelector(".efc-row"));
-    refreshRequiredDocs();
+    rowsContainer.querySelectorAll(".efc-row").forEach(function (row) {
+        bindRowMetadata(row);
+    });
+    updateIndexes(rowsContainer);
+    updateTotals();
 
     addRowBtn.addEventListener("click", function () {
         var firstRow = rowsContainer.querySelector(".efc-row");
@@ -53,6 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
         rowsContainer.appendChild(clone);
         bindRowMetadata(clone);
         updateIndexes(rowsContainer);
+        updateTotals();
     });
 
     rowsContainer.addEventListener("click", function (event) {
@@ -69,6 +73,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (row) {
             row.remove();
             updateIndexes(rowsContainer);
+            updateTotals();
         }
     });
 
@@ -85,22 +90,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
             currentStep = Math.min(steps.length - 1, currentStep + 1);
-            if (currentStep === 3) {
+            if (currentStep === 2) {
                 renderReview();
             }
             renderStep();
         });
-    }
-
-    [destinationCountrySelect, transportModeSelect, cargoTypeSelect].forEach(function (select) {
-        if (!select) {
-            return;
-        }
-        select.addEventListener("change", refreshRequiredDocs);
-    });
-
-    if (parseImportBtn) {
-        parseImportBtn.addEventListener("click", handleFileParse);
     }
 
     form.addEventListener("click", function (event) {
@@ -108,7 +102,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!submitBtn) {
             return;
         }
-        if (!validateStep(0) || !validateStep(1) || !validateStep(2)) {
+        if (!validateStep(0) || !validateStep(1)) {
             event.preventDefault();
             return;
         }
@@ -118,7 +112,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     form.addEventListener("submit", function (event) {
-        if (!validateStep(0) || !validateStep(1) || !validateStep(2)) {
+        if (!validateStep(0) || !validateStep(1)) {
             event.preventDefault();
         }
     });
@@ -138,9 +132,28 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    function bindStepTabs() {
+        steps.forEach(function (step, index) {
+            step.addEventListener("click", function () {
+                if (index > currentStep) {
+                    for (var i = currentStep; i < index; i++) {
+                        if (!validateStep(i)) {
+                            return;
+                        }
+                    }
+                }
+                currentStep = index;
+                if (currentStep === 2) {
+                    renderReview();
+                }
+                renderStep();
+            });
+        });
+    }
+
     function validateStep(stepIndex) {
         if (stepIndex === 0) {
-            var requiredIds = ["partnerId", "warehouseId", "exportDate", "destinationCountry", "transportMode", "incoterm", "cargoType"];
+            var requiredIds = ["partnerId", "warehouseId", "exportDate", "destinationCountry", "transportMode", "cargoType"];
             for (var i = 0; i < requiredIds.length; i++) {
                 var field = document.getElementById(requiredIds[i]);
                 if (!field || !field.value) {
@@ -152,17 +165,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         if (stepIndex === 1) {
             return validateRows(rowsContainer);
-        }
-        if (stepIndex === 2) {
-            var requiredDocs = getRequiredDocs();
-            for (var j = 0; j < requiredDocs.length; j++) {
-                var checkbox = docGrid.querySelector('input[data-doc="' + requiredDocs[j] + '"]');
-                if (!checkbox || !checkbox.checked) {
-                    alert("Vui lòng hoàn thiện chứng từ bắt buộc: " + toDocLabel(requiredDocs[j]));
-                    return false;
-                }
-            }
-            return true;
         }
         return true;
     }
@@ -190,6 +192,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
         var productSelect = row.querySelector('select[name="productIds"]');
+        var quantityInput = row.querySelector('input[name="quantities"]');
         if (!productSelect) {
             return;
         }
@@ -198,50 +201,18 @@ document.addEventListener("DOMContentLoaded", function () {
             setInputValue(row, ".efc-meta-category", selected ? selected.getAttribute("data-category") : "");
             setInputValue(row, ".efc-meta-origin", selected ? selected.getAttribute("data-origin") : "");
             setInputValue(row, ".efc-meta-unit", selected ? selected.getAttribute("data-unit") : "");
+            updateTotals();
         });
-    }
-
-    function refreshRequiredDocs() {
-        var required = getRequiredDocs();
-        var items = docGrid.querySelectorAll(".efc-doc-item");
-        items.forEach(function (item) {
-            var checkbox = item.querySelector("input[type='checkbox']");
-            var code = checkbox ? checkbox.getAttribute("data-doc") : "";
-            item.classList.toggle("is-required", required.includes(code));
-        });
-        var hint = document.getElementById("requiredDocsHint");
-        if (hint) {
-            hint.textContent = "Chứng từ bắt buộc: " + required.map(function (doc) {
-                return toDocLabel(doc);
-            }).join(", ");
+        if (quantityInput) {
+            quantityInput.addEventListener("input", function () {
+                updateTotals();
+            });
         }
-    }
-
-    function getRequiredDocs() {
-        var country = (destinationCountrySelect && destinationCountrySelect.value) || "";
-        var mode = (transportModeSelect && transportModeSelect.value) || "";
-        var cargo = (cargoTypeSelect && cargoTypeSelect.value) || "";
-        var required = ["COMMERCIAL_INVOICE", "PACKING_LIST"];
-        if (country && country !== "VN") {
-            required.push("COO");
-        }
-        if (mode === "AIR" || cargo === "PROCESSED") {
-            required.push("SLI");
-        }
-        if (country === "US" || mode === "SEA") {
-            required.push("EEI_AES");
-        }
-        return required;
     }
 
     function renderReview() {
         var rowCount = rowsContainer.querySelectorAll(".efc-row").length;
-        var totalQty = 0;
-        rowsContainer.querySelectorAll('input[name="quantities"]').forEach(function (input) {
-            totalQty += Number(input.value || 0);
-        });
-        var checkedDocs = Array.from(docGrid.querySelectorAll("input[type='checkbox']:checked"))
-            .map(function (checkbox) { return checkbox.getAttribute("data-doc"); });
+        var totals = computeTotals();
 
         reviewSummary.innerHTML =
             "<p><strong>Đối tác:</strong> " + safe(partnerSelect.value) + "</p>" +
@@ -249,136 +220,10 @@ document.addEventListener("DOMContentLoaded", function () {
             "<p><strong>Quốc gia đích:</strong> " + safe(destinationCountrySelect.value) + "</p>" +
             "<p><strong>Phương thức vận chuyển:</strong> " + safe(transportModeSelect.value) + "</p>" +
             "<p><strong>Loại hàng:</strong> " + safe(cargoTypeSelect.value) + "</p>" +
-            "<p><strong>Số dòng:</strong> " + rowCount + " | <strong>Tổng số lượng:</strong> " + totalQty + "</p>" +
-            "<p><strong>Chứng từ đã chọn:</strong> " + (checkedDocs.length ? checkedDocs.map(toDocLabel).join(", ") : "Chưa chọn") + "</p>";
-    }
-
-    function handleFileParse() {
-        var file = importFileInput.files && importFileInput.files[0];
-        if (!file) {
-            alert("Vui lòng chọn file CSV hoặc XML.");
-            return;
-        }
-        var format = (importFormatSelect.value || "csv").toLowerCase();
-        var reader = new FileReader();
-        reader.onload = function (event) {
-            var content = String(event.target.result || "");
-            if (format === "xml") {
-                parseXml(content);
-            } else {
-                parseCsv(content);
-            }
-            renderMappingUI();
-        };
-        reader.readAsText(file);
-    }
-
-    function parseCsv(content) {
-        var lines = content.split(/\r?\n/).filter(function (line) { return line.trim(); });
-        if (lines.length < 2) {
-            throw new Error("File CSV không có dữ liệu dòng hàng.");
-        }
-        parsedHeaders = lines[0].split(",").map(function (header) { return header.trim(); });
-        parsedRecords = lines.slice(1).map(function (line) {
-            var cols = line.split(",");
-            var record = {};
-            parsedHeaders.forEach(function (header, index) {
-                record[header] = (cols[index] || "").trim();
-            });
-            return record;
-        });
-    }
-
-    function parseXml(content) {
-        var xml = new DOMParser().parseFromString(content, "application/xml");
-        var items = Array.from(xml.querySelectorAll("item"));
-        if (!items.length) {
-            throw new Error("File XML không có thẻ <item>.");
-        }
-        var first = items[0];
-        parsedHeaders = Array.from(first.children).map(function (node) { return node.tagName; });
-        parsedRecords = items.map(function (itemNode) {
-            var record = {};
-            Array.from(itemNode.children).forEach(function (child) {
-                record[child.tagName] = (child.textContent || "").trim();
-            });
-            return record;
-        });
-    }
-
-    function renderMappingUI() {
-        mappingBox.innerHTML = "";
-        if (!parsedHeaders.length || !parsedRecords.length) {
-            return;
-        }
-
-        mappingBox.innerHTML =
-            createMapRow("Cột mã sản phẩm", "mapProductId") +
-            createMapRow("Cột số lượng", "mapQuantity") +
-            "<button type='button' id='applyMappingBtn' class='efc-btn efc-btn-primary'>Import dòng hàng</button>";
-
-        autoSelectMapping();
-
-        var applyBtn = document.getElementById("applyMappingBtn");
-        applyBtn.addEventListener("click", function () {
-            var productCol = document.getElementById("mapProductId").value;
-            var qtyCol = document.getElementById("mapQuantity").value;
-            if (!productCol || !qtyCol) {
-                alert("Vui lòng map đủ cột mã sản phẩm và số lượng.");
-                return;
-            }
-            importMappedRows(productCol, qtyCol);
-        });
-    }
-
-    function createMapRow(label, id) {
-        var options = ["<option value=''>Chọn cột</option>"]
-            .concat(parsedHeaders.map(function (header) {
-                return "<option value='" + safeAttr(header) + "'>" + safe(header) + "</option>";
-            }));
-        return "<div class='efc-map-row'><label>" + label + "</label><select id='" + id + "'>" + options.join("") + "</select></div>";
-    }
-
-    function autoSelectMapping() {
-        var mapProduct = document.getElementById("mapProductId");
-        var mapQty = document.getElementById("mapQuantity");
-        if (!mapProduct || !mapQty) {
-            return;
-        }
-        parsedHeaders.forEach(function (header) {
-            var normalized = header.toLowerCase();
-            if (!mapProduct.value && (normalized.includes("productid") || normalized.includes("product_id"))) {
-                mapProduct.value = header;
-            }
-            if (!mapQty.value && normalized.includes("quantity")) {
-                mapQty.value = header;
-            }
-        });
-    }
-
-    function importMappedRows(productCol, qtyCol) {
-        var firstRow = rowsContainer.querySelector(".efc-row");
-        if (!firstRow) {
-            return;
-        }
-        rowsContainer.innerHTML = "";
-        parsedRecords.forEach(function (record, index) {
-            var row = firstRow.cloneNode(true);
-            var productSelect = row.querySelector('select[name="productIds"]');
-            var qtyInput = row.querySelector('input[name="quantities"]');
-
-            if (productSelect) {
-                productSelect.value = String(record[productCol] || "");
-                productSelect.dispatchEvent(new Event("change"));
-            }
-            if (qtyInput) {
-                qtyInput.value = String(record[qtyCol] || "");
-            }
-            rowsContainer.appendChild(row);
-            bindRowMetadata(row);
-        });
-        updateIndexes(rowsContainer);
-        alert("Đã import " + parsedRecords.length + " dòng từ file.");
+            "<p><strong>Số dòng:</strong> " + rowCount +
+            " | <strong>Tổng:</strong> " + formatNumber(totals.kg) + " kg" +
+            " / " + formatNumber(totals.bao) + " bao" +
+            " / " + formatNumber(totals.thung) + " thùng</p>";
     }
 
     function updateIndexes(container) {
@@ -389,6 +234,86 @@ document.addEventListener("DOMContentLoaded", function () {
                 indexCell.textContent = String(index + 1);
             }
         });
+    }
+
+    function updateTotals() {
+        var totals = computeTotals();
+        if (totalKgEl) {
+            totalKgEl.textContent = formatNumber(totals.kg);
+        }
+        if (totalBaoEl) {
+            totalBaoEl.textContent = formatNumber(totals.bao);
+        }
+        if (totalThungEl) {
+            totalThungEl.textContent = formatNumber(totals.thung);
+        }
+    }
+
+    function computeTotals() {
+        var totalKg = 0;
+        var rows = rowsContainer.querySelectorAll(".efc-row");
+        rows.forEach(function (row) {
+            var quantityInput = row.querySelector('input[name="quantities"]');
+            var qty = Number(quantityInput ? quantityInput.value : 0);
+            if (!qty || qty <= 0) {
+                return;
+            }
+            var unit = getRowUnit(row);
+            var factor = unitFactor(unit);
+            totalKg += qty * factor;
+        });
+        return {
+            kg: totalKg,
+            bao: totalKg / 10,
+            thung: totalKg / 100
+        };
+    }
+
+    function getRowUnit(row) {
+        var unitInput = row.querySelector(".efc-meta-unit");
+        if (unitInput && unitInput.value) {
+            return unitInput.value;
+        }
+        var productSelect = row.querySelector('select[name="productIds"]');
+        if (!productSelect) {
+            return "";
+        }
+        var selected = productSelect.options[productSelect.selectedIndex];
+        return selected ? selected.getAttribute("data-unit") : "";
+    }
+
+    function unitFactor(unit) {
+        var norm = normalizeUnit(unit);
+        if (norm === "KG" || norm === "KGS") {
+            return 1;
+        }
+        if (norm === "BAO") {
+            return 10;
+        }
+        if (norm.startsWith("THUNG")) {
+            return 100;
+        }
+        return 1;
+    }
+
+    function normalizeUnit(value) {
+        if (!value) {
+            return "";
+        }
+        var normalized = value.toString().trim().toUpperCase();
+        if (normalized.normalize) {
+            normalized = normalized.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+        return normalized.replace(/\s+/g, "");
+    }
+
+    function formatNumber(value) {
+        var numberValue = Number(value);
+        if (!isFinite(numberValue)) {
+            return "0";
+        }
+        var rounded = Math.round(numberValue * 100) / 100;
+        return rounded.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
     }
 
     function validateRows(container) {
@@ -412,17 +337,6 @@ document.addEventListener("DOMContentLoaded", function () {
         return true;
     }
 
-    function toDocLabel(code) {
-        var labels = {
-            COMMERCIAL_INVOICE: "Hóa đơn thương mại",
-            PACKING_LIST: "Phiếu đóng gói",
-            COO: "Giấy chứng nhận xuất xứ (COO)",
-            SLI: "Chỉ dẫn giao hàng của chủ hàng (SLI)",
-            EEI_AES: "EEI / AES"
-        };
-        return labels[code] || code;
-    }
-
     function setText(id, value) {
         var el = document.getElementById(id);
         if (el) {
@@ -442,11 +356,5 @@ document.addEventListener("DOMContentLoaded", function () {
             .replaceAll("&", "&amp;")
             .replaceAll("<", "&lt;")
             .replaceAll(">", "&gt;");
-    }
-
-    function safeAttr(value) {
-        return String(value || "")
-            .replaceAll("\"", "&quot;")
-            .replaceAll("'", "&#39;");
     }
 });

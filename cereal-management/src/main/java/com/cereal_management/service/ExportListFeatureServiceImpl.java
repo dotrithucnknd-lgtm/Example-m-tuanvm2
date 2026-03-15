@@ -1,15 +1,10 @@
-package com.cereal_management.service;
+﻿package com.cereal_management.service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -20,11 +15,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.cereal_management.dto.ExportListRowView;
-import com.cereal_management.model.ExportComplianceIssue;
 import com.cereal_management.model.ExportOrder;
 import com.cereal_management.model.ExportSavedView;
 import com.cereal_management.model.ExportStatus;
-import com.cereal_management.repository.ExportComplianceIssueRepository;
 import com.cereal_management.repository.ExportOrderRepository;
 import com.cereal_management.repository.ExportSavedViewRepository;
 import com.cereal_management.repository.UserRepository;
@@ -36,18 +29,15 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
     private static final DateTimeFormatter CSV_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final ExportOrderRepository exportOrderRepository;
-    private final ExportComplianceIssueRepository exportComplianceIssueRepository;
     private final ExportSavedViewRepository exportSavedViewRepository;
     private final UserRepository userRepository;
 
     public ExportListFeatureServiceImpl(
             ExportOrderRepository exportOrderRepository,
-            ExportComplianceIssueRepository exportComplianceIssueRepository,
             ExportSavedViewRepository exportSavedViewRepository,
             UserRepository userRepository
     ) {
         this.exportOrderRepository = exportOrderRepository;
-        this.exportComplianceIssueRepository = exportComplianceIssueRepository;
         this.exportSavedViewRepository = exportSavedViewRepository;
         this.userRepository = userRepository;
     }
@@ -63,7 +53,7 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
             Boolean overdueSla,
             Pageable pageable
     ) {
-        List<ExportListRowView> allRows = buildRows(keyword, status, riskLevel, country, missingDoc, overdueSla, pageable.getSort());
+        List<ExportListRowView> allRows = buildRows(keyword, status, riskLevel, country, pageable.getSort());
         int from = (int) pageable.getOffset();
         if (from >= allRows.size()) {
             return new PageImpl<>(List.of(), pageable, allRows.size());
@@ -100,7 +90,7 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
         view.setStatusFilter(status == null ? null : status.name());
         view.setRiskLevelFilter(blankToNull(riskLevel));
         view.setCountryFilter(blankToNull(toUpper(country)));
-        view.setMissingDocFilter(missingDoc);
+        view.setMissingDocFilter(null);
         view.setOverdueSlaFilter(overdueSla);
         view.setCreatedAt(LocalDateTime.now());
         return exportSavedViewRepository.save(view);
@@ -124,21 +114,14 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
     @Transactional
     public int bulkRelease(List<Long> exportIds) {
         List<ExportOrder> orders = findOrdersByIds(exportIds);
-        Map<Long, List<ExportComplianceIssue>> openIssuesByOrder = exportComplianceIssueRepository
-                .findByExportOrderIdInAndStatus(orders.stream().map(ExportOrder::getId).toList(), "OPEN")
-                .stream()
-                .collect(Collectors.groupingBy(ExportComplianceIssue::getExportOrderId));
-
         int changed = 0;
         for (ExportOrder order : orders) {
-            if (order.getStatus() == ExportStatus.BLOCKED) {
+            if (order.getStatus() == ExportStatus.CANCELLED) {
+                continue;
+            }
+            if (order.getStatus() == ExportStatus.PENDING_APPROVAL) {
                 order.setStatus(ExportStatus.APPROVED);
                 changed++;
-            }
-            List<ExportComplianceIssue> issues = openIssuesByOrder.getOrDefault(order.getId(), List.of());
-            for (ExportComplianceIssue issue : issues) {
-                issue.setStatus("RESOLVED");
-                exportComplianceIssueRepository.save(issue);
             }
         }
         exportOrderRepository.saveAll(orders);
@@ -161,7 +144,7 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
             Boolean missingDoc,
             Boolean overdueSla
     ) {
-        List<ExportListRowView> rows = buildRows(keyword, status, riskLevel, country, missingDoc, overdueSla, Sort.by(Sort.Direction.DESC, "createdDate"));
+        List<ExportListRowView> rows = buildRows(keyword, status, riskLevel, country, Sort.by(Sort.Direction.DESC, "createdDate"));
         StringBuilder builder = new StringBuilder();
         builder.append("Ma Don Xuat,Doi Tac,Kho,Quoc Gia,Rui Ro,Ly Do Ngoai Le,Hanh Dong Tiep Theo,Trang Thai,Ngay Tao,Nguoi Tao\n");
         for (ExportListRowView row : rows) {
@@ -184,8 +167,6 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
             ExportStatus status,
             String riskLevel,
             String country,
-            Boolean missingDoc,
-            Boolean overdueSla,
             Sort sort
     ) {
         Specification<ExportOrder> spec = Specification
@@ -196,18 +177,12 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
             return List.of();
         }
 
-        List<Long> orderIds = orders.stream().map(ExportOrder::getId).toList();
-        List<ExportComplianceIssue> openIssues = exportComplianceIssueRepository.findByExportOrderIdInAndStatus(orderIds, "OPEN");
-        Map<Long, List<ExportComplianceIssue>> issueByOrder = openIssues.stream()
-                .collect(Collectors.groupingBy(ExportComplianceIssue::getExportOrderId, HashMap::new, Collectors.toList()));
-
         String normalizedRisk = blankToNull(toUpper(riskLevel));
         String normalizedCountry = blankToNull(toUpper(country));
 
         List<ExportListRowView> rows = new ArrayList<>();
         for (ExportOrder order : orders) {
-            List<ExportComplianceIssue> issues = issueByOrder.getOrDefault(order.getId(), List.of());
-            ExportListRowView row = toRow(order, issues);
+            ExportListRowView row = toRow(order);
 
             if (normalizedRisk != null && !normalizedRisk.equals(toUpper(row.getRiskLevel()))) {
                 continue;
@@ -215,18 +190,12 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
             if (normalizedCountry != null && !normalizedCountry.equals(toUpper(row.getDestinationCountry()))) {
                 continue;
             }
-            if (Boolean.TRUE.equals(missingDoc) && !row.isMissingDoc()) {
-                continue;
-            }
-            if (Boolean.TRUE.equals(overdueSla) && !row.isOverdueSla()) {
-                continue;
-            }
             rows.add(row);
         }
         return rows;
     }
 
-    private ExportListRowView toRow(ExportOrder order, List<ExportComplianceIssue> issues) {
+    private ExportListRowView toRow(ExportOrder order) {
         ExportListRowView row = new ExportListRowView();
         row.setId(order.getId());
         row.setExportCode(order.getExportCode());
@@ -237,63 +206,37 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
         row.setCreatedDate(order.getCreatedDate());
         row.setCreatedBy(order.getCreatedBy());
         row.setDestinationCountry(order.getDestinationCountry() == null ? "-" : order.getDestinationCountry());
-
-        if (issues.isEmpty()) {
-            row.setRiskLevel("LOW");
-            row.setExceptionReason("-");
-            row.setNextAction(nextAction(order.getStatus(), false));
-            row.setMissingDoc(false);
-            row.setOverdueSla(false);
-            return row;
-        }
-
-        ExportComplianceIssue firstIssue = issues.stream()
-                .filter(Objects::nonNull)
-                .min(Comparator.comparing(ExportComplianceIssue::getCreatedAt, Comparator.nullsLast(Comparator.naturalOrder())))
-                .orElse(issues.get(0));
-
-        boolean hasHighRisk = issues.stream()
-                .anyMatch(issue -> containsAny(issue.getReasonCode(), "SANCTIONS", "LICENSE"));
-        boolean hasMissingDoc = issues.stream()
-                .anyMatch(issue -> containsAny(issue.getReasonCode(), "DOC_MISSING", "DOCUMENT"));
-        boolean overdue = issues.stream()
-                .anyMatch(issue -> issue.getSlaDueAt() != null && issue.getSlaDueAt().isBefore(LocalDateTime.now()));
-
-        row.setRiskLevel(hasHighRisk ? "HIGH" : "MEDIUM");
-        row.setExceptionReason(firstIssue.getReasonCode());
-        row.setNextAction(nextAction(order.getStatus(), hasMissingDoc));
-        row.setMissingDoc(hasMissingDoc);
-        row.setOverdueSla(overdue);
+        row.setRiskLevel("LOW");
+        row.setExceptionReason("-");
+        row.setNextAction(nextAction(order.getStatus()));
+        row.setMissingDoc(false);
+        row.setOverdueSla(false);
         return row;
     }
 
-    private String nextAction(ExportStatus status, boolean hasMissingDoc) {
-        if (status == ExportStatus.BLOCKED) {
-            return hasMissingDoc ? "Bổ sung chứng từ thiếu" : "Mở khóa ngoại lệ bị chặn";
-        }
+    private String nextAction(ExportStatus status) {
         if (status == ExportStatus.DRAFT) {
-            return "Chạy bước sàng lọc";
+            return "Gửi duyệt";
+        }
+        if (status == ExportStatus.PENDING_APPROVAL) {
+            return "Chờ duyệt";
         }
         if (status == ExportStatus.APPROVED) {
-            return "Đánh dấu đã giao";
+            return "Chuẩn bị xuất kho";
         }
-        if (status == ExportStatus.SHIPPED || status == ExportStatus.COMPLETED) {
-            return "Chỉ xem";
+        if (status == ExportStatus.READY_TO_SHIP) {
+            return "Chuyển sang Đang xuất";
+        }
+        if (status == ExportStatus.IN_TRANSIT) {
+            return "Đang xuất";
+        }
+        if (status == ExportStatus.COMPLETED) {
+            return "Hoàn tất";
+        }
+        if (status == ExportStatus.CANCELLED) {
+            return "Đã hủy";
         }
         return "Theo dõi";
-    }
-
-    private boolean containsAny(String value, String... needles) {
-        if (value == null) {
-            return false;
-        }
-        String normalized = value.toUpperCase(Locale.ROOT);
-        for (String needle : needles) {
-            if (normalized.contains(needle)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private List<ExportOrder> findOrdersByIds(List<Long> exportIds) {
@@ -323,4 +266,3 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
         return "\"" + escaped + "\"";
     }
 }
-

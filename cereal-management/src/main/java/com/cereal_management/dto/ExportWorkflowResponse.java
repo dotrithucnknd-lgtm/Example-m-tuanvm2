@@ -1,4 +1,4 @@
-package com.cereal_management.dto;
+﻿package com.cereal_management.dto;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +11,6 @@ public class ExportWorkflowResponse {
     private ExportStatus status;
     private List<String> executedChecks = new ArrayList<>();
     private List<String> skippedChecks = new ArrayList<>();
-    private ExportComplianceIssueDTO blockingIssue;
 
     public Long getExportOrderId() {
         return exportOrderId;
@@ -44,13 +43,4 @@ public class ExportWorkflowResponse {
     public void setSkippedChecks(List<String> skippedChecks) {
         this.skippedChecks = skippedChecks;
     }
-
-    public ExportComplianceIssueDTO getBlockingIssue() {
-        return blockingIssue;
-    }
-
-    public void setBlockingIssue(ExportComplianceIssueDTO blockingIssue) {
-        this.blockingIssue = blockingIssue;
-    }
 }
-
