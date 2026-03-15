@@ -63,20 +63,16 @@
 
         <!-- Action Buttons -->
         <div class="product-actions">
-            <sec:authorize access="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
-                <a href="/products/add-form" class="action-btn btn-add-product">
-                    <i class="fas fa-plus"></i>
-                    <span>Thêm Sản Phẩm Mới</span>
-                </a>
-            </sec:authorize>
+            <a href="/products/add-form" class="action-btn btn-add-product" th:if="${canAddProduct}">
+                <i class="fas fa-plus"></i>
+                <span>Thêm Sản Phẩm Mới</span>
+            </a>
             
-            <sec:authorize access="hasRole('WAREHOUSE_MANAGER')">
-                <a href="/products/approval" class="action-btn btn-approval">
-                    <i class="fas fa-check-circle"></i>
-                    <span>Duyệt Sản Phẩm</span>
-                    <span class="approval-count" th:if="${pendingCount != null and pendingCount > 0}" th:text="${pendingCount}">0</span>
-                </a>
-            </sec:authorize>
+            <a href="/products/approval" class="action-btn btn-approval" th:if="${isManager}">
+                <i class="fas fa-check-circle"></i>
+                <span>Duyệt Sản Phẩm</span>
+                <span class="approval-count" th:if="${pendingCount != null and pendingCount > 0}" th:text="${pendingCount}">0</span>
+            </a>
         </div>
 
         <div th:if="${#lists.isEmpty(listProducts)}" class="alert alert-light text-center shadow-sm">

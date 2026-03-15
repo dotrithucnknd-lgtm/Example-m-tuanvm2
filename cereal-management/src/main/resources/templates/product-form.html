@@ -47,26 +47,30 @@
 
     <div class="form-container">
         <h2 class="form-title">Thêm Sản Phẩm Mới</h2>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
 
         <form th:action="@{/products/add}" method="post" enctype="multipart/form-data">
             <div class="mb-3">
                 <label for="productCode" class="form-label required">Mã Sản Phẩm</label>
                 <input type="text" class="form-control" id="productCode" name="productCode" required>
                 <small class="form-note">VD: RICE-01, WHEAT-02</small>
+                <div id="productCodeError" class="text-danger mt-1" style="display:none"></div>
             </div>
 
             <div class="mb-3">
                 <label for="productName" class="form-label required">Tên Sản Phẩm</label>
                 <input type="text" class="form-control" id="productName" name="productName" required>
+                <div id="productNameError" class="text-danger mt-1" style="display:none"></div>
             </div>
 
             <div class="mb-3">
                 <label for="category" class="form-label required">Phân Loại</label>
                 <select class="form-select" id="category" name="category" required>
                     <option value="">Chọn phân loại</option>
-                    <option value="Grain">Ngũ Cốc</option>
-                    <option value="Flour">Bột Mì</option>
-                    <option value="Other">Khác</option>
+                    <option th:each="entry : ${categoryOptions}"
+                            th:value="${entry.key}"
+                            th:text="${entry.value}"></option>
                 </select>
             </div>
 
@@ -77,7 +81,12 @@
 
             <div class="mb-3">
                 <label for="origin" class="form-label required">Xuất Xứ</label>
-                <input type="text" class="form-control" id="origin" name="origin" placeholder="VD: Việt Nam" required>
+                <input type="text" class="form-control" id="originSearch" placeholder="Tìm quốc gia (gõ để lọc)">
+                <select class="form-select mt-2" id="origin" name="origin" required>
+                    <option value="">Chọn quốc gia</option>
+                    <option th:each="country : ${countryOptions}" th:value="${country}" th:text="${country}"></option>
+                </select>
+                <small class="form-note">Chỉ chấp nhận quốc gia hợp lệ.</small>
             </div>
 
             <div class="mb-3">
@@ -140,6 +149,110 @@
             if (isStaff && !imageInput.value) {
                 e.preventDefault();
                 alert('Nhân viên phải upload ảnh sản phẩm!');
+            }
+        });
+
+        const codeInput = document.getElementById('productCode');
+        const nameInput = document.getElementById('productName');
+        const codeError = document.getElementById('productCodeError');
+        const nameError = document.getElementById('productNameError');
+        let codeExists = false;
+        let nameExists = false;
+        let codeTimer = null;
+        let nameTimer = null;
+
+        function setError(el, message, show) {
+            if (!el) {
+                return;
+            }
+            el.textContent = message || '';
+            el.style.display = show ? 'block' : 'none';
+        }
+
+        function normalizeInput(value) {
+            return value == null ? '' : value.trim();
+        }
+
+        function checkExists(params, onDone) {
+            const query = new URLSearchParams(params).toString();
+            fetch(`/products/check?${query}`, { method: 'GET' })
+                .then(res => res.ok ? res.json() : null)
+                .then(data => onDone(data))
+                .catch(() => onDone(null));
+        }
+
+        function handleCodeCheck() {
+            const value = normalizeInput(codeInput.value).toUpperCase();
+            if (!value) {
+                codeExists = false;
+                setError(codeError, '', false);
+                return;
+            }
+            checkExists({ productCode: value }, (data) => {
+                codeExists = !!(data && data.codeExists);
+                setError(codeError, 'Mã sản phẩm đã tồn tại.', codeExists);
+            });
+        }
+
+        function handleNameCheck() {
+            const value = normalizeInput(nameInput.value);
+            if (!value) {
+                nameExists = false;
+                setError(nameError, '', false);
+                return;
+            }
+            checkExists({ productName: value }, (data) => {
+                nameExists = !!(data && data.nameExists);
+                setError(nameError, 'Tên sản phẩm đã tồn tại.', nameExists);
+            });
+        }
+
+        codeInput.addEventListener('input', function() {
+            if (codeTimer) {
+                clearTimeout(codeTimer);
+            }
+            codeTimer = setTimeout(handleCodeCheck, 400);
+        });
+
+        nameInput.addEventListener('input', function() {
+            if (nameTimer) {
+                clearTimeout(nameTimer);
+            }
+            nameTimer = setTimeout(handleNameCheck, 400);
+        });
+
+        document.querySelector('form').addEventListener('submit', function(e) {
+            if (codeExists || nameExists) {
+                e.preventDefault();
+                alert('Vui lòng sửa mã hoặc tên sản phẩm đã tồn tại.');
+            }
+        });
+
+        const originSearch = document.getElementById('originSearch');
+        const originSelect = document.getElementById('origin');
+
+        function filterOrigins() {
+            const keyword = (originSearch.value || '').trim().toLowerCase();
+            const options = Array.from(originSelect.options);
+            options.forEach((opt, index) => {
+                if (index === 0) {
+                    opt.hidden = false;
+                    return;
+                }
+                if (!keyword) {
+                    opt.hidden = false;
+                    return;
+                }
+                const match = (opt.text || '').toLowerCase().includes(keyword);
+                opt.hidden = !match;
+            });
+        }
+
+        originSearch.addEventListener('input', filterOrigins);
+        originSelect.addEventListener('change', function() {
+            const selected = originSelect.options[originSelect.selectedIndex];
+            if (selected && selected.value) {
+                originSearch.value = selected.text;
             }
         });
     </script>

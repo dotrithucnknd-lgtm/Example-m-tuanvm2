@@ -20,6 +20,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findByProductName(String productName);
 
+    boolean existsByProductCodeIgnoreCase(String productCode);
+
+    boolean existsByProductNameIgnoreCase(String productName);
+
     // Paging + search by code or name
     Page<Product> findByProductCodeContainingIgnoreCaseOrProductNameContainingIgnoreCase(
             String productCode,
