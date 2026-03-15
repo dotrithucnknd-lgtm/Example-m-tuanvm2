@@ -220,10 +220,15 @@ CREATE TABLE EXPORT_ORDER (
     export_code VARCHAR(50) NOT NULL,
     partner_name NVARCHAR(100),
     warehouse_name NVARCHAR(100),
+    destination_country VARCHAR(2),
+    transport_mode VARCHAR(20),
+    incoterm VARCHAR(10),
+    assigned_to BIGINT NULL,
     total_quantity INT,
     status VARCHAR(20) NOT NULL,
     created_date DATETIME2 NOT NULL,
-    created_by NVARCHAR(100)
+    created_by NVARCHAR(100),
+    CONSTRAINT FK_EXPORT_ORDER_ASSIGNEE FOREIGN KEY (assigned_to) REFERENCES [USER](user_id)
 );
 
 CREATE TABLE EXPORT_ORDER_ITEM (
@@ -231,8 +236,37 @@ CREATE TABLE EXPORT_ORDER_ITEM (
     export_order_id BIGINT NOT NULL,
     product_id BIGINT NOT NULL,
     quantity INT NOT NULL,
+    hs_code VARCHAR(12),
+    eccn_code VARCHAR(20),
     CONSTRAINT FK_EXPORT_ORDER_ITEM_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id),
     CONSTRAINT FK_EXPORT_ORDER_ITEM_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id)
+);
+
+CREATE TABLE EXPORT_COMPLIANCE_ISSUE (
+    id BIGINT IDENTITY PRIMARY KEY,
+    export_order_id BIGINT NOT NULL,
+    check_type VARCHAR(30) NOT NULL,
+    reason_code VARCHAR(80) NOT NULL,
+    reason_message NVARCHAR(500) NOT NULL,
+    assignee_user_id BIGINT NOT NULL,
+    sla_due_at DATETIME2 NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_EXPORT_COMPLIANCE_ISSUE_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id),
+    CONSTRAINT FK_EXPORT_COMPLIANCE_ISSUE_ASSIGNEE FOREIGN KEY (assignee_user_id) REFERENCES [USER](user_id)
+);
+
+CREATE TABLE EXPORT_SAVED_VIEW (
+    id BIGINT IDENTITY PRIMARY KEY,
+    username NVARCHAR(100) NOT NULL,
+    role_code VARCHAR(30) NOT NULL,
+    view_name NVARCHAR(100) NOT NULL,
+    status_filter VARCHAR(30),
+    risk_level_filter VARCHAR(20),
+    country_filter VARCHAR(2),
+    missing_doc_filter BIT,
+    overdue_sla_filter BIT,
+    created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME()
 );
 
 CREATE TABLE IMPORT_ORDER (

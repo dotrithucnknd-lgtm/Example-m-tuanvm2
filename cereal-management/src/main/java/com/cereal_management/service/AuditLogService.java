@@ -26,18 +26,22 @@ public class AuditLogService {
     }
 
     public List<AuditLog> getAuditLogs(
+            LocalDate logDate,
             LocalDate fromDate,
             LocalDate toDate,
             Long userId,
             String action,
-            String entityName
+            String entityName,
+            boolean warningOnly
     ) {
         return auditLogRepository.filter(
+                logDate,
                 fromDate,
                 toDate,
                 userId,
                 normalize(action),
-                normalize(entityName)
+                normalize(entityName),
+                warningOnly
         );
     }
 

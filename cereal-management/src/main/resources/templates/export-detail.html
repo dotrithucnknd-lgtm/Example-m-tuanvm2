@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Export Detail</title>
+    <link rel="stylesheet" th:href="@{/css/export-taskbar.css}">
     <link rel="stylesheet" th:href="@{/css/export-detail.css}">
 </head>
 <body class="exd-page">
+<div th:replace="fragments/export-taskbar :: taskbar('/exports', 'Export Detail')"></div>
 <main class="exd-shell">
     <section class="exd-card">
         <header class="exd-header">
@@ -18,6 +20,10 @@
                 <span class="exd-badge exd-draft" th:if="${exportOrder.status.name() == 'DRAFT'}">DRAFT</span>
                 <span class="exd-badge exd-approved" th:if="${exportOrder.status.name() == 'APPROVED'}">APPROVED</span>
                 <span class="exd-badge exd-completed" th:if="${exportOrder.status.name() == 'COMPLETED'}">COMPLETED</span>
+                <span class="exd-badge exd-progress" th:if="${exportOrder.status.name() == 'SCREENING' or exportOrder.status.name() == 'LICENSE_CHECK' or exportOrder.status.name() == 'CUSTOMS_FILING'}"
+                      th:text="${exportOrder.status.name()}">SCREENING</span>
+                <span class="exd-badge exd-blocked" th:if="${exportOrder.status.name() == 'BLOCKED'}">BLOCKED</span>
+                <span class="exd-badge exd-shipped" th:if="${exportOrder.status.name() == 'SHIPPED'}">SHIPPED</span>
             </div>
         </header>
 
@@ -31,6 +37,10 @@
                     <span class="exd-badge exd-draft" th:if="${exportOrder.status.name() == 'DRAFT'}">DRAFT</span>
                     <span class="exd-badge exd-approved" th:if="${exportOrder.status.name() == 'APPROVED'}">APPROVED</span>
                     <span class="exd-badge exd-completed" th:if="${exportOrder.status.name() == 'COMPLETED'}">COMPLETED</span>
+                    <span class="exd-badge exd-progress" th:if="${exportOrder.status.name() == 'SCREENING' or exportOrder.status.name() == 'LICENSE_CHECK' or exportOrder.status.name() == 'CUSTOMS_FILING'}"
+                          th:text="${exportOrder.status.name()}">SCREENING</span>
+                    <span class="exd-badge exd-blocked" th:if="${exportOrder.status.name() == 'BLOCKED'}">BLOCKED</span>
+                    <span class="exd-badge exd-shipped" th:if="${exportOrder.status.name() == 'SHIPPED'}">SHIPPED</span>
                 </span>
             </div>
             <div class="exd-line"><span class="exd-label">Created By</span><span th:text="${exportOrder.createdBy}"></span></div>
@@ -90,8 +100,6 @@
         </section>
 
         <div class="exd-actions">
-            <a class="exd-btn exd-btn-secondary" th:href="@{/exports}">Back to List</a>
-
             <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
                th:if="${canEdit}" class="exd-btn exd-btn-secondary" th:href="@{/export/create}">Edit</a>
             <button th:if="${!canEdit}" class="exd-btn exd-btn-disabled" type="button"

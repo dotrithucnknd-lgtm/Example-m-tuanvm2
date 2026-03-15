@@ -37,6 +37,7 @@ import com.cereal_management.repository.UserRoleRepository;
 import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ImportService;
+import com.cereal_management.service.TransactionAnomalyService;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -71,6 +72,9 @@ public class ImportController {
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private TransactionAnomalyService transactionAnomalyService;
 
     @GetMapping
     public String importManagement(Authentication authentication, Model model) {
@@ -258,13 +262,17 @@ public class ImportController {
             }
 
             try {
+                int totalQuantity = calculateTotalQuantity(quantities, productIds.length);
+                String warning = transactionAnomalyService.buildImportWarning(totalQuantity);
                 String newValue = String.format(
-                        "invoice=%s; supplier=%s; warehouseId=%s; status=%s; itemCount=%d",
+                        "invoice=%s; supplier=%s; warehouseId=%s; status=%s; itemCount=%d; totalQuantity=%d%s",
                         savedImport.getInvoiceNumber(),
                         savedImport.getSupplierName(),
                         warehouse.getWarehouseId(),
                         savedImport.getStatus(),
-                        productIds.length
+                        productIds.length,
+                        totalQuantity,
+                        warning == null ? "" : "; warning=" + warning
                 );
                 auditLogService.createForCurrentUser(
                         "CREATE",
@@ -633,6 +641,21 @@ public class ImportController {
             }
         }
         return initials.length() == 0 ? "UNK" : initials.toString();
+    }
+
+    private int calculateTotalQuantity(Integer[] quantities, int itemCount) {
+        if (quantities == null || itemCount <= 0) {
+            return 0;
+        }
+        int total = 0;
+        int max = Math.min(quantities.length, itemCount);
+        for (int i = 0; i < max; i++) {
+            Integer value = quantities[i];
+            if (value != null && value > 0) {
+                total += value;
+            }
+        }
+        return total;
     }
 
     private boolean hasRole(Authentication authentication, String role) {

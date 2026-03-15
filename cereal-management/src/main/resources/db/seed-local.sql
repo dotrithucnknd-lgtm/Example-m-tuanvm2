@@ -1,4 +1,4 @@
-/* Local seed data for localhost testing */
+﻿/* Local seed data for localhost testing */
 
 /* 1) Roles */
 IF NOT EXISTS (SELECT 1 FROM ROLE WHERE role_code = 'ADMIN')
@@ -283,14 +283,14 @@ END;
 IF NOT EXISTS (
     SELECT 1
     FROM NOTIFICATION
-    WHERE title = N'Thông báo hệ thống'
-      AND content = N'Hệ thống đã sẵn sàng cho phiên làm việc hôm nay.'
+    WHERE title = N'Thong bao he thong'
+      AND content = N'He thong da san sang cho phien lam viec hom nay.'
 )
 BEGIN
     INSERT INTO NOTIFICATION(title, content, type, created_at)
     VALUES (
-        N'Thông báo hệ thống',
-        N'Hệ thống đã sẵn sàng cho phiên làm việc hôm nay.',
+        N'Thong bao he thong',
+        N'He thong da san sang cho phien lam viec hom nay.',
         'SYSTEM',
         SYSDATETIME()
     );
@@ -299,14 +299,14 @@ END;
 IF NOT EXISTS (
     SELECT 1
     FROM NOTIFICATION
-    WHERE title = N'Phân việc kiểm kê kho'
+    WHERE title = N'Phan viec kiem ke kho'
       AND type = 'MANAGEMENT'
 )
 BEGIN
     INSERT INTO NOTIFICATION(title, content, type, created_at)
     VALUES (
-        N'Phân việc kiểm kê kho',
-        N'Vui lòng kiểm kê lại tồn kho khu A và cập nhật trước 17:00 hôm nay.',
+        N'Phan viec kiem ke kho',
+        N'Vui long kiem ke lai ton kho khu A va cap nhat truoc 17:00 hom nay.',
         'MANAGEMENT',
         SYSDATETIME()
     );
@@ -319,7 +319,7 @@ IF NOT EXISTS (
     JOIN NOTIFICATION n ON n.id = na.notification_id
     JOIN [USER] u_sender ON u_sender.user_id = na.sender_user_id
     JOIN [USER] u_receiver ON u_receiver.user_id = na.receiver_user_id
-    WHERE n.title = N'Phân việc kiểm kê kho'
+    WHERE n.title = N'PhÃ¢n viá»‡c kiá»ƒm kÃª kho'
       AND u_sender.username = 'manager'
       AND u_receiver.username = 'staff'
 )
@@ -342,7 +342,77 @@ BEGIN
     FROM NOTIFICATION n
     JOIN [USER] u_sender ON u_sender.username = 'manager'
     JOIN [USER] u_receiver ON u_receiver.username = 'staff'
-    WHERE n.title = N'Phân việc kiểm kê kho';
+    WHERE n.title = N'PhÃ¢n viá»‡c kiá»ƒm kÃª kho';
+END;
+
+/* 8) Audit log sample data */
+IF NOT EXISTS (
+    SELECT 1
+    FROM AUDIT_LOG a
+    JOIN [USER] u ON u.user_id = a.user_id
+    WHERE u.username = 'admin'
+      AND a.action = 'ASSIGN_NOTIFICATION'
+      AND a.entity_name = 'NOTIFICATION'
+)
+BEGIN
+    INSERT INTO AUDIT_LOG(user_id, action, entity_name, entity_id, old_value, new_value, ip_address, created_at)
+    SELECT
+        u.user_id,
+        'ASSIGN_NOTIFICATION',
+        'NOTIFICATION',
+        NULL,
+        NULL,
+        N'receiverUserId=3; title=Phan viec kiem ke kho; dueDate=' + CONVERT(VARCHAR(10), DATEADD(DAY, 1, CAST(GETDATE() AS DATE)), 23) + '; taskStatus=OPEN',
+        '127.0.0.1',
+        DATEADD(MINUTE, -90, SYSDATETIME())
+    FROM [USER] u
+    WHERE u.username = 'admin';
+END;
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM AUDIT_LOG a
+    JOIN [USER] u ON u.user_id = a.user_id
+    WHERE u.username = 'manager'
+      AND a.action = 'CREATE_IMPORT'
+      AND a.entity_name = 'IMPORT_ORDER'
+)
+BEGIN
+    INSERT INTO AUDIT_LOG(user_id, action, entity_name, entity_id, old_value, new_value, ip_address, created_at)
+    SELECT
+        u.user_id,
+        'CREATE_IMPORT',
+        'IMPORT_ORDER',
+        NULL,
+        NULL,
+        N'warehouse=Kho Ha Noi A; supplier=Cong ty An Phat; invoice=INV-LOCAL-001',
+        '192.168.1.10',
+        DATEADD(MINUTE, -60, SYSDATETIME())
+    FROM [USER] u
+    WHERE u.username = 'manager';
+END;
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM AUDIT_LOG a
+    JOIN [USER] u ON u.user_id = a.user_id
+    WHERE u.username = 'staff'
+      AND a.action = 'UPDATE_EXPORT_STATUS'
+      AND a.entity_name = 'EXPORT_ORDER'
+)
+BEGIN
+    INSERT INTO AUDIT_LOG(user_id, action, entity_name, entity_id, old_value, new_value, ip_address, created_at)
+    SELECT
+        u.user_id,
+        'UPDATE_EXPORT_STATUS',
+        'EXPORT_ORDER',
+        NULL,
+        'status=DRAFT',
+        'status=APPROVED',
+        '192.168.1.20',
+        DATEADD(MINUTE, -30, SYSDATETIME())
+    FROM [USER] u
+    WHERE u.username = 'staff';
 END;
 
 /* 8) Import orders sample data for button testing */

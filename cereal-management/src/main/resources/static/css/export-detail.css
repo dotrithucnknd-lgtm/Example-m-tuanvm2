@@ -48,6 +48,9 @@
 .exd-draft { background: #9ca3af; }
 .exd-approved { background: #f59e0b; }
 .exd-completed { background: #10b981; }
+.exd-progress { background: #0284c7; }
+.exd-blocked { background: #dc2626; }
+.exd-shipped { background: #0f766e; }
 
 .exd-grid {
     display: grid;

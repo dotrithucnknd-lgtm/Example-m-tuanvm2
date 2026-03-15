@@ -1,5 +1,5 @@
 /**
- * Khoi tao hanh vi form tao don xuat.
+ * Initialize export form behavior.
  */
 document.addEventListener("DOMContentLoaded", function () {
     var form = document.getElementById("exportForm");
@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         var rows = rowsContainer.querySelectorAll(".efc-row");
         if (rows.length <= 1) {
-            alert("Don xuat phai co it nhat 1 dong san pham.");
+            alert("Export order must contain at least one product row.");
             return;
         }
 
@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 /**
- * Danh lai so thu tu dong.
+ * Update product row index labels.
  */
 function updateIndexes(rowsContainer) {
     var rows = rowsContainer.querySelectorAll(".efc-row");
@@ -85,12 +85,12 @@ function updateIndexes(rowsContainer) {
 }
 
 /**
- * Kiem tra don co it nhat 1 san pham va so luong hop le.
+ * Validate product rows before submit.
  */
 function validateRows(rowsContainer) {
     var rows = rowsContainer.querySelectorAll(".efc-row");
     if (rows.length === 0) {
-        alert("Don xuat phai co it nhat 1 dong san pham.");
+        alert("Export order must contain at least one product row.");
         return false;
     }
 
@@ -98,11 +98,11 @@ function validateRows(rowsContainer) {
         var product = rows[i].querySelector('select[name="productIds"]');
         var quantity = rows[i].querySelector('input[name="quantities"]');
         if (!product || !product.value) {
-            alert("Vui long chon san pham cho dong " + (i + 1) + ".");
+            alert("Please choose a product for row " + (i + 1) + ".");
             return false;
         }
         if (!quantity || !quantity.value || Number(quantity.value) <= 0) {
-            alert("So luong dong " + (i + 1) + " phai lon hon 0.");
+            alert("Quantity in row " + (i + 1) + " must be greater than 0.");
             return false;
         }
     }

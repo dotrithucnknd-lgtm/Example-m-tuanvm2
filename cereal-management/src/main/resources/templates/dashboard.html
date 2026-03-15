@@ -1,57 +1,124 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title}">Bang Dieu Khien</title>
+    <title th:text="${title}">Bảng Điều Khiển</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
 </head>
 <body>
 <div th:replace="fragments/header :: header"></div>
 
-<main class="container" style="padding:24px">
-    <h1>Bảng Điều Khiển</h1>
+<main class="container dashboard-page">
+    <section class="dashboard-head">
+        <div>
+            <h1>Bảng điều khiển</h1>
+            <p>Truy cập nhanh chức năng, theo dõi thời tiết và trạng thái kho.</p>
+        </div>
+    </section>
 
-    <section class="features" style="margin-top:24px">
-        <div class="features-grid">
-            <a href="/inventory" class="feature-card feature-link">
-                <h3>Stock Management</h3>
-                <p>Inventory Overview, Stock Status, Low Stock Alert.</p>
+    <section class="dashboard-menu">
+        <h2>Menu chức năng</h2>
+        <div class="menu-grid">
+            <a href="/inventory" class="menu-item">
+                <strong>Tồn kho</strong>
+                <span>Xem tồn, cảnh báo thiếu hàng</span>
             </a>
-            <a href="/import" class="feature-card feature-link">
-                <h3>Import Management</h3>
-                <p>Import List &amp; Import Form Creation.</p>
+            <a href="/import" class="menu-item">
+                <strong>Nhập kho</strong>
+                <span>Tạo và quản lý phiếu nhập</span>
             </a>
-            <a href="/export" class="feature-card feature-link">
-                <h3>Export Management</h3>
-                <p>Export List &amp; Export Form Creation.</p>
+            <a href="/export" class="menu-item">
+                <strong>Xuất kho</strong>
+                <span>Tạo và quản lý phiếu xuất</span>
             </a>
-            <a href="/warehouses" class="feature-card feature-link">
-                <h3>Storage Locations</h3>
-                <p>Warehouses &amp; external locations.</p>
+            <a href="/warehouses" class="menu-item">
+                <strong>Vị trí lưu trữ</strong>
+                <span>Khu vực, kệ và vị trí kho</span>
             </a>
-            <a href="/notifications" class="feature-card feature-link">
-                <h3>Low Stock &amp; System Alerts</h3>
-                <p>Low stock alert, weather &amp; system notifications.</p>
+            <a href="/notifications" class="menu-item">
+                <strong>Thông báo</strong>
+                <span>Cảnh báo tồn kho và hệ thống</span>
             </a>
-            <a href="/weather" class="feature-card feature-link">
-                <h3>Weather Conditions</h3>
-                <p>Climate &amp; weather conditions impacting stock.</p>
+            <a href="/weather" class="menu-item">
+                <strong>Thời tiết</strong>
+                <span>Xem điều kiện thời tiết chi tiết</span>
             </a>
-            <a href="/settings" class="feature-card feature-link">
-                <h3>Settings</h3>
-                <p>System configuration &amp; master data.</p>
+            <a href="/profile" class="menu-item">
+                <strong>Hồ sơ cá nhân</strong>
+                <span>Thông tin người dùng và mật khẩu</span>
             </a>
-            <a href="/audit-logs" class="feature-card feature-link"
-               sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')">
-                <h3>Audit Logs</h3>
-                <p>Lịch sử thao tác hệ thống và thay đổi dữ liệu.</p>
+            <a href="/audit-logs" class="menu-item" sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')">
+                <strong>Nhật ký hệ thống</strong>
+                <span>Lịch sử thao tác và thay đổi dữ liệu</span>
             </a>
             <a href="/users" class="feature-card feature-link">
                 <h3>User Management</h3>
                 <p>Create, edit, and manage user accounts.</p>
+            <a href="/settings" class="menu-item" sec:authorize="hasRole('ADMIN')">
+                <strong>Cấu hình</strong>
+                <span>Thiết lập hệ thống và dữ liệu chuẩn</span>
             </a>
         </div>
+    </section>
+
+    <section class="weather-panel">
+        <h2>Thời tiết và bảo quản hàng</h2>
+        <div class="weather-grid" th:if="${weatherAvailable}">
+            <article class="info-box">
+                <span>Nhiệt độ</span>
+                <strong th:text="${#numbers.formatDecimal(temperature,1,1)} + ' °C'">0.0 °C</strong>
+            </article>
+            <article class="info-box">
+                <span>Độ ẩm</span>
+                <strong th:text="${#numbers.formatDecimal(humidity,1,1)} + ' %'">0.0 %</strong>
+            </article>
+            <article class="info-box">
+                <span>Lượng mưa</span>
+                <strong th:text="${#numbers.formatDecimal(rain,1,1)} + ' mm'">0.0 mm</strong>
+            </article>
+            <article class="info-box">
+                <span>Trạng thái</span>
+                <strong th:text="${weatherCondition}">Unknown</strong>
+            </article>
+        </div>
+        <p class="weather-missing" th:unless="${weatherAvailable}">
+            Chưa lấy được dữ liệu thời tiết. Vui lòng thử lại sau.
+        </p>
+        <div class="rain-alert" th:if="${weatherAvailable}">
+            <strong>Cảnh báo mưa:</strong>
+            <span th:text="${rainAlert} ? 'Có nguy cơ mưa/ẩm cao' : 'Không có cảnh báo mưa'"></span>
+        </div>
+        <p class="storage-tip" th:if="${weatherAvailable}" th:text="${storageSuggestion}">
+            Gợi ý bảo quản hàng sẽ hiển thị tại đây.
+        </p>
+    </section>
+
+    <section class="analytics-panel" sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')">
+        <h2>Thống kê nhập xuất</h2>
+        <div class="stats-grid">
+            <article class="stat-card">
+                <span>Tổng lượng nhập trong ngày</span>
+                <strong th:text="${importTotalToday}">0</strong>
+            </article>
+            <article class="stat-card">
+                <span>Tổng lượng nhập trong tháng</span>
+                <strong th:text="${importTotalMonth}">0</strong>
+            </article>
+            <article class="stat-card">
+                <span>Tổng lượng xuất trong ngày</span>
+                <strong th:text="${exportTotalToday}">0</strong>
+            </article>
+            <article class="stat-card">
+                <span>Tổng lượng xuất trong tháng</span>
+                <strong th:text="${exportTotalMonth}">0</strong>
+            </article>
+        </div>
+    </section>
+
+    <section class="staff-note" sec:authorize="hasRole('WAREHOUSE_STAFF')">
+        <p>Bạn đang ở chế độ Staff: chỉ hiển thị menu chức năng và thông tin thời tiết.</p>
     </section>
 </main>
 

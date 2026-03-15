@@ -20,6 +20,10 @@
         <section class="audit-filter">
             <form method="get" th:action="@{/audit-logs}" class="audit-filter-form">
                 <div class="field">
+                    <label>Ngày cụ thể</label>
+                    <input type="date" name="logDate" th:value="${logDate}">
+                </div>
+                <div class="field">
                     <label>Từ ngày</label>
                     <input type="date" name="fromDate" th:value="${fromDate}">
                 </div>
@@ -32,14 +36,26 @@
                     <input type="number" name="userId" placeholder="Ví dụ: 1" th:value="${userId}">
                 </div>
                 <div class="field">
-                    <label>Action</label>
+                    <label>Hành động</label>
                     <input type="text" name="action" placeholder="CREATE / UPDATE / DELETE..." th:value="${action}">
                 </div>
                 <div class="field">
-                    <label>Entity</label>
-                    <input type="text" name="entityName" placeholder="IMPORT_ORDER / NOTIFICATION..." th:value="${entityName}">
+                    <label>Thực thể</label>
+                    <input type="text" name="entityName" placeholder="IMPORT_ORDER / EXPORT_ORDER..." th:value="${entityName}">
                 </div>
-                <button type="submit" class="btn-filter">Lọc dữ liệu</button>
+                <div class="filter-actions">
+                    <div class="field checkbox-field">
+                        <label>
+                            <input type="checkbox" name="warningOnly" value="true" th:checked="${warningOnly}">
+                            Chỉ hiện log có cảnh báo
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-filter">Lọc dữ liệu</button>
+                    <a class="btn-filter"
+                       th:href="@{/audit-logs/export(logDate=${logDate},fromDate=${fromDate},toDate=${toDate},userId=${userId},action=${action},entityName=${entityName},warningOnly=${warningOnly})}">
+                        Xuất Excel
+                    </a>
+                </div>
             </form>
         </section>
 
@@ -58,15 +74,20 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="log : ${auditLogs}">
+                <tr th:each="log : ${auditLogs}"
+                    th:classappend="${(log.newValue != null and #strings.containsIgnoreCase(log.newValue, 'warning=')) or (log.oldValue != null and #strings.containsIgnoreCase(log.oldValue, 'warning='))} ? 'row-warning'">
                     <td th:text="${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')}">01/01/2026 10:00:00</td>
                     <td th:text="${log.userId}">1</td>
-                    <td><span class="chip" th:text="${log.action}">CREATE</span></td>
+                    <td>
+                        <span class="chip"
+                              th:classappend="${(log.newValue != null and #strings.containsIgnoreCase(log.newValue, 'warning=')) or (log.oldValue != null and #strings.containsIgnoreCase(log.oldValue, 'warning='))} ? ' chip-warning'"
+                              th:text="${log.action}">CREATE</span>
+                    </td>
                     <td th:text="${log.entityName}">IMPORT_ORDER</td>
                     <td th:text="${log.entityId}">99</td>
                     <td th:text="${log.ipAddress}">127.0.0.1</td>
-                    <td class="cell-mono" th:text="${log.oldValue}">old</td>
-                    <td class="cell-mono" th:text="${log.newValue}">new</td>
+                    <td class="cell-mono" th:text="${log.oldValue}">cũ</td>
+                    <td class="cell-mono" th:text="${log.newValue}">mới</td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(auditLogs)}">
                     <td colspan="8" class="empty">Không có bản ghi audit phù hợp bộ lọc.</td>

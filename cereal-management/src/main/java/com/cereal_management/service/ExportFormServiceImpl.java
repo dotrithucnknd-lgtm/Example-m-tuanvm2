@@ -80,9 +80,9 @@ public class ExportFormServiceImpl implements ExportFormService {
         validateInput(exportCode, partnerId, warehouseId, exportDate, productIds, quantities);
 
         Partner partner = partnerRepository.findById(partnerId)
-                .orElseThrow(() -> new IllegalArgumentException("Doi tac khong ton tai."));
+                .orElseThrow(() -> new IllegalArgumentException("Partner does not exist."));
         Warehouse warehouse = warehouseRepository.findById(warehouseId)
-                .orElseThrow(() -> new IllegalArgumentException("Kho khong ton tai."));
+                .orElseThrow(() -> new IllegalArgumentException("Warehouse does not exist."));
 
         int totalQuantity = quantities.stream().mapToInt(Integer::intValue).sum();
 
@@ -117,26 +117,26 @@ public class ExportFormServiceImpl implements ExportFormService {
             List<Integer> quantities
     ) {
         if (exportCode == null || exportCode.isBlank()) {
-            throw new IllegalArgumentException("Ma don xuat khong hop le.");
+            throw new IllegalArgumentException("Invalid export code.");
         }
         if (partnerId == null) {
-            throw new IllegalArgumentException("Ban chua chon doi tac.");
+            throw new IllegalArgumentException("Partner is required.");
         }
         if (warehouseId == null) {
-            throw new IllegalArgumentException("Ban chua chon kho.");
+            throw new IllegalArgumentException("Warehouse is required.");
         }
         if (exportDate == null) {
-            throw new IllegalArgumentException("Ban chua chon ngay xuat.");
+            throw new IllegalArgumentException("Export date is required.");
         }
 
         List<Long> safeProductIds = productIds == null ? Collections.emptyList() : productIds;
         List<Integer> safeQuantities = quantities == null ? Collections.emptyList() : quantities;
 
         if (safeProductIds.isEmpty()) {
-            throw new IllegalArgumentException("Don xuat phai co it nhat 1 san pham.");
+            throw new IllegalArgumentException("Export order must contain at least one product.");
         }
         if (safeProductIds.size() != safeQuantities.size()) {
-            throw new IllegalArgumentException("Du lieu san pham khong hop le.");
+            throw new IllegalArgumentException("Product data is invalid.");
         }
 
         Set<Long> existingProductIds = productRepository.findAllById(safeProductIds).stream()
@@ -146,10 +146,10 @@ public class ExportFormServiceImpl implements ExportFormService {
         for (int i = 0; i < safeQuantities.size(); i++) {
             Integer qty = safeQuantities.get(i);
             if (qty == null || qty <= 0) {
-                throw new IllegalArgumentException("So luong san pham phai lon hon 0.");
+                throw new IllegalArgumentException("Product quantity must be greater than 0.");
             }
             if (!existingProductIds.contains(safeProductIds.get(i))) {
-                throw new IllegalArgumentException("San pham khong ton tai.");
+                throw new IllegalArgumentException("Product does not exist.");
             }
         }
     }
