@@ -28,7 +28,6 @@
                        th:value="${search}">
                 <input type="hidden" name="category" th:value="${category}">
                 <input type="hidden" name="status" th:value="${status}">
-                <input type="hidden" name="supplierName" th:value="${supplierName}">
                 <input type="hidden" name="warehouseId" th:value="${warehouseId}">
                 <input type="hidden" name="dateFrom" th:value="${dateFrom}">
                 <input type="hidden" name="dateTo" th:value="${dateTo}">
@@ -90,14 +89,6 @@
                         <input type="date" id="dateTo" name="dateTo" th:value="${dateTo}">
                     </div>
 
-                    <h3>Nhà cung cấp</h3>
-                    <div class="filter-row">
-                        <input type="text"
-                               name="supplierName"
-                               placeholder="Chọn nhà cung cấp"
-                               th:value="${supplierName}">
-                    </div>
-
                     <h3>Kho</h3>
                     <div class="filter-row">
                         <select name="warehouseId">
@@ -123,42 +114,51 @@
                 <div class="toast"
                      th:if="${toastMessage}"
                      th:classappend="${toastType}">
-                    <span th:text="${toastMessage}">Lưu hỏng thành công.</span>
+                    <span th:text="${toastMessage}">Điều chỉnh tồn kho thành công.</span>
                 </div>
                 <div class="inventory-table-wrapper">
                     <table class="inventory-table inventory-grid">
                         <thead>
                             <tr>
                                 <th></th>
+                                <th>Kho</th>
                                 <th>Mã hàng</th>
                                 <th>Tên hàng</th>
-                                <th>Nhập (kg)</th>
-                                <th>Hỏng (kg)</th>
-                                <th>Khách (kg)</th>
+                                <th>Mã batch</th>
                                 <th>Tồn (kg)</th>
+                                <th>Đơn vị</th>
                                 <th>Thời gian nhập</th>
                                 <th>Thời gian hết hạn</th>
-                                <th>Cảnh báo</th>
+                                <th>Vị trí</th>
+                                <th>Điều chỉnh</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="product : ${products}">
+                            <tr th:if="${#lists.isEmpty(rows)}">
+                                <td class="inventory-empty" colspan="11">Không có tồn kho phù hợp bộ lọc hiện tại.</td>
+                            </tr>
+                            <tr th:each="row : ${rows}">
                                 <td class="cell-icon">
                                     <div class="product-avatar">
                                         <i class="fas fa-box"></i>
                                     </div>
                                 </td>
-                                <td th:text="${product.productCode}">CODE</td>
-                                <td th:text="${product.productName}">Tên hàng</td>
-                                <td th:text="${product.importedQuantity}">0</td>
+                                <td th:text="${row.warehouseName}">WH</td>
+                                <td th:text="${row.productCode}">CODE</td>
+                                <td th:text="${row.productName}">Tên hàng</td>
+                                <td th:text="${row.batchCode} ?: '-'">BATCH</td>
+                                <td th:text="${row.quantity}">0</td>
+                                <td th:text="${row.unit} ?: '-'">KG</td>
+                                <td th:text="${row.importDate != null ? row.importDate : '-'}">-</td>
+                                <td th:text="${row.expiryDate != null ? row.expiryDate : '-'}">-</td>
+                                <td th:text="${row.locationId}">-</td>
                                 <td>
-                                    <form class="damage-form" th:action="@{/inventory/damage}" method="post">
-                                        <input type="hidden" name="productId" th:value="${product.productId}">
-                                        <input type="hidden" name="warehouseId" th:value="${warehouseId}">
+                                    <form class="damage-form" th:action="@{/inventory/adjust}" method="post">
+                                        <input type="hidden" name="batchId" th:value="${row.batchId}">
                                         <input type="hidden" name="search" th:value="${search}">
                                         <input type="hidden" name="category" th:value="${category}">
                                         <input type="hidden" name="status" th:value="${status}">
-                                        <input type="hidden" name="supplierName" th:value="${supplierName}">
+                                        <input type="hidden" name="warehouseId" th:value="${warehouseId}">
                                         <input type="hidden" name="dateFrom" th:value="${dateFrom}">
                                         <input type="hidden" name="dateTo" th:value="${dateTo}">
                                         <input type="hidden" name="sortField" th:value="${sortField}">
@@ -167,25 +167,11 @@
                                         <input type="hidden" name="size" th:value="${pageSize}">
                                         <input class="damage-input"
                                                type="number"
-                                               min="0"
-                                               name="damagedQuantity"
-                                               th:value="${product.damagedQuantity}"
-                                               th:disabled="${warehouseId} == null">
-                                        <button class="damage-save"
-                                                type="submit"
-                                                th:disabled="${warehouseId} == null"
-                                                th:title="${warehouseId} == null ? 'Chọn kho để cập nhật' : ''">
-                                            Lưu
-                                        </button>
+                                               name="adjustQuantity"
+                                               step="1"
+                                               placeholder="+/- kg">
+                                        <button class="damage-save" type="submit">Lưu</button>
                                     </form>
-                                </td>
-                                <td th:text="${product.customerQuantity}">0</td>
-                                <td th:text="${product.stockQuantity}">0</td>
-                                <td th:text="${product.importDate != null ? product.importDate : '-'}">-</td>
-                                <td th:text="${product.expiryDate != null ? product.expiryDate : '-'}">-</td>
-                                <td>
-                                    <span class="alert-badge"
-                                          th:text="${product.alertMessage}">-</span>
                                 </td>
                             </tr>
                         </tbody>
@@ -199,14 +185,14 @@
                     <div class="pagination-controls">
                         <a class="pagination-btn"
                            th:if="${currentPage > 0}"
-                           th:href="@{/inventory(page=${currentPage - 1}, size=${pageSize}, search=${search}, category=${category}, status=${status}, supplierName=${supplierName}, warehouseId=${warehouseId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField=${sortField}, sortDir=${sortDir})}">
+                           th:href="@{/inventory(page=${currentPage - 1}, size=${pageSize}, search=${search}, category=${category}, status=${status}, warehouseId=${warehouseId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField=${sortField}, sortDir=${sortDir})}">
                             Previous
                         </a>
                         <span class="pagination-page"
                               th:text="'Page ' + ${currentPage + 1} + ' of ' + ${totalPages}"></span>
                         <a class="pagination-btn"
                            th:if="${currentPage + 1 < totalPages}"
-                           th:href="@{/inventory(page=${currentPage + 1}, size=${pageSize}, search=${search}, category=${category}, status=${status}, supplierName=${supplierName}, warehouseId=${warehouseId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField=${sortField}, sortDir=${sortDir})}">
+                           th:href="@{/inventory(page=${currentPage + 1}, size=${pageSize}, search=${search}, category=${category}, status=${status}, warehouseId=${warehouseId}, dateFrom=${dateFrom}, dateTo=${dateTo}, sortField=${sortField}, sortDir=${sortDir})}">
                             Next
                         </a>
                     </div>
