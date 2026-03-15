@@ -29,4 +29,20 @@ public class SettingService {
     public Setting saveSetting(Setting setting) {
         return settingRepository.save(setting);
     }
+
+    public void deleteSettingById(Long id) {
+        settingRepository.deleteById(id);
+    }
+
+    public Optional<Integer> getActiveIntValue(String keyName) {
+        return settingRepository.findByKeyNameAndStatus(keyName, "ACTIVE")
+                .map(Setting::getValue)
+                .flatMap(value -> {
+                    try {
+                        return Optional.of(Integer.parseInt(value.trim()));
+                    } catch (NumberFormatException ex) {
+                        return Optional.empty();
+                    }
+                });
+    }
 }
