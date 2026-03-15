@@ -30,6 +30,7 @@ public class SettingsController {
     @GetMapping("/settings/create")
     public String createSettingPage(Model model) {
         model.addAttribute("isCreate", true);
+        model.addAttribute("isReadOnly", false);
         Setting setting = new Setting();
         setting.setGroupName("Inventory");
         setting.setDataType("TEXT");
@@ -45,6 +46,19 @@ public class SettingsController {
             return "redirect:/settings";
         }
         model.addAttribute("isCreate", false);
+        model.addAttribute("isReadOnly", false);
+        model.addAttribute("setting", setting);
+        return "setting-detail";
+    }
+
+    @GetMapping("/settings/{id}/view")
+    public String viewSettingPage(@PathVariable Long id, Model model) {
+        Setting setting = settingService.getSettingById(id).orElse(null);
+        if (setting == null) {
+            return "redirect:/settings";
+        }
+        model.addAttribute("isCreate", false);
+        model.addAttribute("isReadOnly", true);
         model.addAttribute("setting", setting);
         return "setting-detail";
     }
@@ -95,6 +109,17 @@ public class SettingsController {
         existing.setDescription(description);
         settingService.saveSetting(existing);
         redirectAttributes.addFlashAttribute("successMessage", "Setting updated: #" + id);
+        return "redirect:/settings";
+    }
+
+    @PostMapping("/settings/{id}/delete")
+    public String deleteSetting(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        if (settingService.getSettingById(id).isPresent()) {
+            settingService.deleteSettingById(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Setting deleted: #" + id);
+        } else {
+            redirectAttributes.addFlashAttribute("successMessage", "Setting not found: #" + id);
+        }
         return "redirect:/settings";
     }
 }
