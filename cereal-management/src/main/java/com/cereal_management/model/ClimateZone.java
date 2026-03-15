@@ -1,4 +1,4 @@
-package com.cereal_management.model;
+package com.cereal_management.model; 
 
 import jakarta.persistence.*;
 

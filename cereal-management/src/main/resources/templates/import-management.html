@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Quan ly nhap kho</title>
+    <title>Quản lý nhập kho</title>
     <link rel="stylesheet" th:href="@{/css/import-management.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
@@ -14,45 +14,45 @@
         <div th:replace="fragments/sidebar :: sidebar"></div>
         <div class="import-management-container">
             <div class="page-header">
-                <h2 class="title">Quan ly nhap kho</h2>
-                <p class="subtitle">Dieu phoi tao phieu, duyet phieu va hoan tat nhap kho theo trang thai</p>
+                <h2 class="title">Quản lý nhập kho</h2>
+                <p class="subtitle">Điều phối tạo phiếu, duyệt phiếu và hoàn tất nhập kho theo trạng thái</p>
             </div>
 
             <section class="kpi-grid">
                 <article class="kpi-card warning">
-                    <p class="kpi-label">Cho duyet</p>
+                    <p class="kpi-label">Chờ duyệt</p>
                     <p class="kpi-value" th:text="${createdCount}">0</p>
                 </article>
                 <article class="kpi-card processing">
-                    <p class="kpi-label">Dang xu ly</p>
+                    <p class="kpi-label">Đang xử lý</p>
                     <p class="kpi-value" th:text="${processingCount}">0</p>
                 </article>
                 <article class="kpi-card success">
-                    <p class="kpi-label">Hoan tat hom nay</p>
+                    <p class="kpi-label">Hoàn tất hôm nay</p>
                     <p class="kpi-value" th:text="${completedTodayCount}">0</p>
                 </article>
                 <article class="kpi-card neutral">
-                    <p class="kpi-label">Tong SL nhap hom nay</p>
+                    <p class="kpi-label">Tổng SL nhập hôm nay</p>
                     <p class="kpi-value" th:text="${totalQtyToday}">0</p>
                 </article>
             </section>
 
             <section class="action-panel">
-                <h3>Tac vu nhanh</h3>
+                <h3>Tác vụ nhanh</h3>
                 <div class="action-grid">
-                    <a th:if="${isManager}" th:href="@{/import/create}" class="btn primary">Tao phieu nhap</a>
-                    <a th:href="@{/import/list}" class="btn">Tra cuu danh sach</a>
-                    <a th:if="${isPartner}" th:href="@{/import/list}" class="btn warning">Duyet phieu cho</a>
-                    <a th:if="${isManager}" th:href="@{/import/list}" class="btn success">Hoan tat nhap kho</a>
+                    <a th:if="${isManager}" th:href="@{/import/create}" class="btn primary">Tạo phiếu nhập</a>
+                    <a th:href="@{/import/list}" class="btn">Tra cứu danh sách</a>
+                    <a th:if="${isPartner}" th:href="@{/import/list}" class="btn warning">Duyệt phiếu chờ</a>
+                    <a th:if="${isManager}" th:href="@{/import/list(status='PROCESSING')}" class="btn success">Hoàn tất nhập kho</a>
                     <a th:href="@{/import/search/date(startDate=${today},endDate=${today})}"
-                       class="btn ghost">Phieu hom nay</a>
+                       class="btn ghost">Phiếu hôm nay</a>
                 </div>
             </section>
 
             <section class="queue-panel">
                 <div class="queue-column">
                     <div class="queue-header">
-                        <h3>CREATED</h3>
+                        <h3>Đã tạo (CREATED)</h3>
                         <span th:text="${createdCount}">0</span>
                     </div>
                     <ul class="queue-list">
@@ -61,17 +61,17 @@
                                 <a th:href="@{/import/{id}(id=${imp.importId})}">
                                     <strong th:text="'#' + ${imp.importId} + ' - ' + ${imp.invoiceNumber}">#1 - INV001</strong>
                                 </a>
-                                <p th:text="${imp.supplierName}">Nha cung cap</p>
+                                <p th:text="${imp.supplierName}">Nhà cung cấp</p>
                             </div>
                             <small th:text="${imp.importDate}">2026-01-01</small>
                         </li>
-                        <li th:if="${#lists.isEmpty(createdImports)}" class="empty">Khong co phieu cho duyet</li>
+                        <li th:if="${#lists.isEmpty(createdImports)}" class="empty">Không có phiếu chờ duyệt</li>
                     </ul>
                 </div>
 
                 <div class="queue-column">
                     <div class="queue-header">
-                        <h3>PROCESSING</h3>
+                        <h3>Đang xử lý (PROCESSING)</h3>
                         <span th:text="${processingCount}">0</span>
                     </div>
                     <ul class="queue-list">
@@ -80,17 +80,17 @@
                                 <a th:href="@{/import/{id}(id=${imp.importId})}">
                                     <strong th:text="'#' + ${imp.importId} + ' - ' + ${imp.invoiceNumber}">#1 - INV001</strong>
                                 </a>
-                                <p th:text="${imp.supplierName}">Nha cung cap</p>
+                                <p th:text="${imp.supplierName}">Nhà cung cấp</p>
                             </div>
                             <small th:text="${imp.receiveDate}">2026-01-01</small>
                         </li>
-                        <li th:if="${#lists.isEmpty(processingImports)}" class="empty">Khong co phieu dang xu ly</li>
+                        <li th:if="${#lists.isEmpty(processingImports)}" class="empty">Không có phiếu đang xử lý</li>
                     </ul>
                 </div>
 
                 <div class="queue-column">
                     <div class="queue-header">
-                        <h3>COMPLETED</h3>
+                        <h3>Hoàn tất (COMPLETED)</h3>
                         <span th:text="${completedCount}">0</span>
                     </div>
                     <ul class="queue-list">
@@ -99,17 +99,17 @@
                                 <a th:href="@{/import/{id}(id=${imp.importId})}">
                                     <strong th:text="'#' + ${imp.importId} + ' - ' + ${imp.invoiceNumber}">#1 - INV001</strong>
                                 </a>
-                                <p th:text="${imp.supplierName}">Nha cung cap</p>
+                                <p th:text="${imp.supplierName}">Nhà cung cấp</p>
                             </div>
                             <small th:text="${imp.receiveDate}">2026-01-01</small>
                         </li>
-                        <li th:if="${#lists.isEmpty(completedImports)}" class="empty">Chua co phieu hoan tat</li>
+                        <li th:if="${#lists.isEmpty(completedImports)}" class="empty">Chưa có phiếu hoàn tất</li>
                     </ul>
                 </div>
             </section>
 
             <div class="footer-link">
-                <a th:href="@{/import/list}" class="btn">Mo danh sach day du</a>
+                <a th:href="@{/import/list}" class="btn">Mở danh sách đầy đủ</a>
             </div>
         </div>
     </div>

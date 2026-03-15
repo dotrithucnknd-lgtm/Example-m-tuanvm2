@@ -445,7 +445,7 @@ public class ExportListController {
             labels.put(status.name(), statusLabel(status));
         }
         return labels;
-    }
+J    }
 
     private boolean hasManagerOrAdmin(Collection<? extends GrantedAuthority> authorities) {
         return authorities.stream().anyMatch(auth ->
