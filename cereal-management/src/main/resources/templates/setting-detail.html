@@ -16,10 +16,10 @@
         <h1 class="page-title" th:text="${isCreate} ? 'Tạo cài đặt' : 'Chi tiết cài đặt'"></h1>
 
         <div class="card">
-            <form th:action="${isCreate} ? @{/settings/create} : @{/settings/{id}(id=${setting.id})}" method="post" class="setting-form" th:attr="data-is-create=${isCreate}">
+            <form th:action="${isCreate} ? @{/settings/create} : @{/settings/{id}(id=${setting.id})}" method="post" class="setting-form" th:attr="data-is-create=${isCreate},data-read-only=${isReadOnly}">
                 <label>
                     Nhóm
-                    <select id="groupName" name="groupName" required>
+                    <select id="groupName" name="groupName" required th:disabled="${isReadOnly}">
                         <option value="Inventory" th:selected="${setting.groupName == 'Inventory'}">Tồn kho</option>
                         <option value="Weather" th:selected="${setting.groupName == 'Weather'}">Thời tiết</option>
                         <option value="Notification" th:selected="${setting.groupName == 'Notification'}">Thông báo</option>
@@ -29,17 +29,17 @@
 
                 <label>
                     Khóa
-                    <input id="keyName" type="text" name="keyName" required placeholder="inventory.low.threshold" th:value="${setting.keyName}">
+                    <input id="keyName" type="text" name="keyName" required placeholder="inventory.low.threshold" th:value="${setting.keyName}" th:readonly="${isReadOnly}">
                 </label>
 
                 <label>
                     Giá trị
-                    <input type="text" name="value" required placeholder="200" th:value="${setting.value}">
+                    <input type="text" name="value" required placeholder="200" th:value="${setting.value}" th:readonly="${isReadOnly}">
                 </label>
 
                 <label>
                     Kiểu dữ liệu
-                    <select name="dataType" required>
+                    <select name="dataType" required th:disabled="${isReadOnly}">
                         <option value="TEXT" th:selected="${setting.dataType == 'TEXT'}">TEXT</option>
                         <option value="NUMBER" th:selected="${setting.dataType == 'NUMBER'}">NUMBER</option>
                         <option value="BOOLEAN" th:selected="${setting.dataType == 'BOOLEAN'}">BOOLEAN</option>
@@ -48,18 +48,18 @@
 
                 <label>
                     Mô tả
-                    <textarea name="description" rows="4" placeholder="Ghi chú (nếu có)" th:text="${setting.description}"></textarea>
+                    <textarea name="description" rows="4" placeholder="Ghi chú (nếu có)" th:text="${setting.description}" th:readonly="${isReadOnly}"></textarea>
                 </label>
 
                 <fieldset>
                     <legend>Trạng thái</legend>
-                    <label class="inline"><input type="radio" name="status" value="ACTIVE" th:checked="${setting.status == 'ACTIVE'}"> Đang dùng</label>
-                    <label class="inline"><input type="radio" name="status" value="INACTIVE" th:checked="${setting.status == 'INACTIVE'}"> Tạm ngưng</label>
+                    <label class="inline"><input type="radio" name="status" value="ACTIVE" th:checked="${setting.status == 'ACTIVE'}" th:disabled="${isReadOnly}"> Đang dùng</label>
+                    <label class="inline"><input type="radio" name="status" value="INACTIVE" th:checked="${setting.status == 'INACTIVE'}" th:disabled="${isReadOnly}"> Tạm ngưng</label>
                 </fieldset>
 
                 <div class="form-actions">
                     <a th:href="@{/settings}" class="btn-secondary">Hủy</a>
-                    <button type="submit" class="btn-primary" th:text="${isCreate} ? 'Tạo cài đặt' : 'Lưu thay đổi'"></button>
+                    <button type="submit" class="btn-primary" th:if="${!isReadOnly}" th:text="${isCreate} ? 'Tạo cài đặt' : 'Lưu thay đổi'"></button>
                 </div>
             </form>
         </div>
@@ -116,4 +116,5 @@
 </script>
 </body>
 </html>
+
 
