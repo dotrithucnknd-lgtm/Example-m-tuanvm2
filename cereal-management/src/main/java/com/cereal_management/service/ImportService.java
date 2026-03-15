@@ -12,8 +12,12 @@ import com.cereal_management.model.Import;
 import com.cereal_management.model.Import.ImportStatus;
 import com.cereal_management.model.ImportDetail;
 import com.cereal_management.model.InventorySnapshot;
+import com.cereal_management.model.Partner;
+import com.cereal_management.model.Product;
+import com.cereal_management.repository.ImportDetailRepository;
 import com.cereal_management.repository.ImportRepository;
 import com.cereal_management.repository.InventorySnapshotRepository;
+import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.service.SettingService;
 
 @Service
@@ -21,6 +25,12 @@ public class ImportService {
     
     @Autowired
     private ImportRepository importRepository;
+
+    @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
+    private ImportDetailRepository importDetailRepository;
 
     @Autowired
     private InventorySnapshotRepository inventorySnapshotRepository;
@@ -36,6 +46,65 @@ public class ImportService {
             throw new IllegalArgumentException("Import record cannot be null");
         }
         return importRepository.save(importRecord);
+    }
+
+    @Transactional
+    public Import saveImportWithDetails(
+            Import importRecord,
+            Partner partner,
+            Long[] productIds,
+            String[] batchCodes,
+            Integer[] quantities,
+            String[] units,
+            String[] manufacturingDates,
+            String[] expiryDates,
+            String[] qualities,
+            String[] notes) {
+        if (importRecord == null) {
+            throw new IllegalArgumentException("Import record cannot be null");
+        }
+
+        Import savedImport = importRepository.save(importRecord);
+        int totalQuantity = sumQuantities(quantities);
+        String generatedInvoiceNumber = buildImportInvoiceNumber(partner, totalQuantity, savedImport.getImportId());
+        savedImport.setInvoiceNumber(generatedInvoiceNumber);
+        savedImport = importRepository.save(savedImport);
+
+        if (productIds == null) {
+            return savedImport;
+        }
+
+        for (int i = 0; i < productIds.length; i++) {
+            try {
+                Product product = productRepository.findById(productIds[i]).orElse(null);
+                if (product == null) {
+                    continue;
+                }
+                ImportDetail detail = new ImportDetail();
+                detail.setImportRecord(savedImport);
+                detail.setProduct(product);
+                detail.setBatchCode(getSafe(batchCodes, i));
+                detail.setQuantity(quantities[i]);
+                detail.setUnit(getSafe(units, i));
+
+                if (manufacturingDates != null && i < manufacturingDates.length
+                        && manufacturingDates[i] != null && !manufacturingDates[i].isBlank()) {
+                    detail.setManufacturingDate(LocalDate.parse(manufacturingDates[i]));
+                }
+                if (expiryDates != null && i < expiryDates.length
+                        && expiryDates[i] != null && !expiryDates[i].isBlank()) {
+                    detail.setExpiryDate(LocalDate.parse(expiryDates[i]));
+                }
+
+                detail.setQuality(getSafe(qualities, i));
+                detail.setNotes(getSafe(notes, i));
+                importDetailRepository.save(detail);
+            } catch (Exception e) {
+                throw new IllegalStateException("Error saving import detail " + i + ": " + e.getMessage(), e);
+            }
+        }
+
+        return savedImport;
     }
     
     /**
@@ -249,6 +318,48 @@ public class ImportService {
     public long getImportCount() {
         return importRepository.count();
     }    
+
+    private String getSafe(String[] arr, int index) {
+        return (arr != null && arr.length > index && arr[index] != null) ? arr[index].trim() : "";
+    }
+
+    private int sumQuantities(Integer[] quantities) {
+        if (quantities == null) {
+            return 0;
+        }
+        int total = 0;
+        for (Integer qty : quantities) {
+            if (qty != null && qty > 0) {
+                total += qty;
+            }
+        }
+        return total;
+    }
+
+    private String buildImportInvoiceNumber(Partner partner, int totalQuantity, Long importId) {
+        String initials = buildPartnerInitials(partner == null ? null : partner.getPartnerName());
+        String quantityPart = String.format("%04d", Math.max(0, totalQuantity));
+        String orderPart = String.format("%05d", importId == null ? 0 : importId);
+        return "IMP-" + initials + "-" + quantityPart + "-" + orderPart;
+    }
+
+    private String buildPartnerInitials(String partnerName) {
+        if (partnerName == null || partnerName.isBlank()) {
+            return "UNK";
+        }
+        StringBuilder initials = new StringBuilder();
+        String[] parts = partnerName.trim().split("\\s+");
+        for (String part : parts) {
+            if (part.isBlank()) {
+                continue;
+            }
+            char first = part.charAt(0);
+            if (Character.isLetterOrDigit(first)) {
+                initials.append(Character.toUpperCase(first));
+            }
+        }
+        return initials.length() == 0 ? "UNK" : initials.toString();
+    }
     
     
 }

@@ -24,11 +24,9 @@ import com.cereal_management.model.Import;
 import com.cereal_management.model.Import.ImportStatus;
 import com.cereal_management.model.ImportDetail;
 import com.cereal_management.model.Partner;
-import com.cereal_management.model.Product;
 import com.cereal_management.model.User;
 import com.cereal_management.model.UserRole;
 import com.cereal_management.model.Warehouse;
-import com.cereal_management.repository.ImportDetailRepository;
 import com.cereal_management.repository.PartnerRepository;
 import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.repository.RoleRepository;
@@ -66,9 +64,6 @@ public class ImportController {
 
     @Autowired
     private ImportService importService;
-
-    @Autowired
-    private ImportDetailRepository importDetailRepository;
 
     @Autowired
     private AuditLogService auditLogService;
@@ -152,7 +147,6 @@ public class ImportController {
             @RequestParam(name = "warehouseId") Long warehouseId,
             @RequestParam(name = "importDate") LocalDate importDate,
             @RequestParam(name = "partnerId") Long partnerId,
-            @RequestParam(name = "invoiceNumber", required = false) String invoiceNumber,
             @RequestParam(name = "zone", required = false) String zone,
             @RequestParam(name = "shelf", required = false) String shelf,
             @RequestParam(name = "position", required = false) String position,
@@ -225,41 +219,18 @@ public class ImportController {
             importRecord.setDescription(description == null ? null : description.trim());
             importRecord.setStatus(ImportStatus.CREATED);
 
-            Import savedImport = importService.saveImport(importRecord);
-            int totalQuantity = sumQuantities(quantities);
-            String generatedInvoiceNumber = buildImportInvoiceNumber(partner, totalQuantity, savedImport.getImportId());
-            savedImport.setInvoiceNumber(generatedInvoiceNumber);
-            savedImport = importService.updateImport(savedImport);
-
-            for (int i = 0; i < productIds.length; i++) {
-                try {
-                    Product product = productRepository.findById(productIds[i]).orElse(null);
-                    if (product == null) {
-                        continue;
-                    }
-                    ImportDetail detail = new ImportDetail();
-                    detail.setImportRecord(savedImport);
-                    detail.setProduct(product);
-                    detail.setBatchCode(getSafe(batchCodes, i));
-                    detail.setQuantity(quantities[i]);
-                    detail.setUnit(getSafe(units, i));
-
-                    if (manufacturingDates != null && i < manufacturingDates.length
-                            && manufacturingDates[i] != null && !manufacturingDates[i].isBlank()) {
-                        detail.setManufacturingDate(LocalDate.parse(manufacturingDates[i]));
-                    }
-                    if (expiryDates != null && i < expiryDates.length
-                            && expiryDates[i] != null && !expiryDates[i].isBlank()) {
-                        detail.setExpiryDate(LocalDate.parse(expiryDates[i]));
-                    }
-
-                    detail.setQuality(getSafe(qualities, i));
-                    detail.setNotes(getSafe(notes, i));
-                    importDetailRepository.save(detail);
-                } catch (Exception e) {
-                    System.err.println("Error saving import detail " + i + ": " + e.getMessage());
-                }
-            }
+            Import savedImport = importService.saveImportWithDetails(
+                    importRecord,
+                    partner,
+                    productIds,
+                    batchCodes,
+                    quantities,
+                    units,
+                    manufacturingDates,
+                    expiryDates,
+                    qualities,
+                    notes
+            );
 
             try {
                 int totalQuantity = calculateTotalQuantity(quantities, productIds.length);
@@ -362,7 +333,6 @@ public class ImportController {
             @RequestParam(name = "warehouseId") Long warehouseId,
             @RequestParam(name = "importDate") LocalDate importDate,
             @RequestParam(name = "partnerId") Long partnerId,
-            @RequestParam(name = "invoiceNumber") String invoiceNumber,
             @RequestParam(name = "receiveDate") LocalDate receiveDate,
             @RequestParam(name = "receivedByUserId", required = false) Long receivedByUserId,
             @RequestParam(name = "description", required = false) String description,
@@ -382,7 +352,7 @@ public class ImportController {
             Warehouse warehouse = warehouseRepository.findById(warehouseId).orElse(null);
             Partner partner = partnerRepository.findById(partnerId).orElse(null);
             if (warehouse == null || partner == null || importDate == null || receiveDate == null
-                    || invoiceNumber == null || invoiceNumber.trim().isEmpty()) {
+                    ) {
                 redirectAttributes.addFlashAttribute("error", "Thong tin cap nhat khong hop le.");
                 return "redirect:/import/" + importId + "/edit";
             }
@@ -405,7 +375,6 @@ public class ImportController {
             existingImport.setWarehouse(warehouse);
             existingImport.setImportDate(importDate);
             existingImport.setSupplierName(partner.getPartnerName() == null ? "" : partner.getPartnerName().trim());
-            existingImport.setInvoiceNumber(invoiceNumber.trim());
             existingImport.setReceiveDate(receiveDate);
             existingImport.setReceivedBy(receiverValue);
             existingImport.setDescription(description == null ? null : description.trim());
@@ -599,48 +568,6 @@ public class ImportController {
     @GetMapping("/search/supplier")
     public String searchBySupplier(@RequestParam(name = "supplierName") String supplierName, Model model) {
         return listImports(null, supplierName, null, null, null, null, model);
-    }
-
-    private String getSafe(String[] arr, int index) {
-        return (arr != null && arr.length > index && arr[index] != null) ? arr[index].trim() : "";
-    }
-
-    private int sumQuantities(Integer[] quantities) {
-        if (quantities == null) {
-            return 0;
-        }
-        int total = 0;
-        for (Integer qty : quantities) {
-            if (qty != null && qty > 0) {
-                total += qty;
-            }
-        }
-        return total;
-    }
-
-    private String buildImportInvoiceNumber(Partner partner, int totalQuantity, Long importId) {
-        String initials = buildPartnerInitials(partner == null ? null : partner.getPartnerName());
-        String quantityPart = String.format("%04d", Math.max(0, totalQuantity));
-        String orderPart = String.format("%05d", importId == null ? 0 : importId);
-        return "IMP-" + initials + "-" + quantityPart + "-" + orderPart;
-    }
-
-    private String buildPartnerInitials(String partnerName) {
-        if (partnerName == null || partnerName.isBlank()) {
-            return "UNK";
-        }
-        StringBuilder initials = new StringBuilder();
-        String[] parts = partnerName.trim().split("\\s+");
-        for (String part : parts) {
-            if (part.isBlank()) {
-                continue;
-            }
-            char first = part.charAt(0);
-            if (Character.isLetterOrDigit(first)) {
-                initials.append(Character.toUpperCase(first));
-            }
-        }
-        return initials.length() == 0 ? "UNK" : initials.toString();
     }
 
     private int calculateTotalQuantity(Integer[] quantities, int itemCount) {
