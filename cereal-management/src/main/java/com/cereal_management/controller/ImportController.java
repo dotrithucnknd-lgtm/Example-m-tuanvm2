@@ -508,12 +508,14 @@ public class ImportController {
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String completeImport(
             @PathVariable Long importId,
+            Authentication authentication,
             HttpServletRequest request,
             RedirectAttributes redirectAttributes
     ) {
         try {
             Import before = importService.getImportById(importId);
-            Import updated = importService.completeImport(importId);
+            String username = authentication == null ? null : authentication.getName();
+            Import updated = importService.completeImport(importId, username);
             redirectAttributes.addFlashAttribute("success", "Hoan tat don nhap va cap nhat ton kho thanh cong.");
             try {
                 auditLogService.createForCurrentUser(
