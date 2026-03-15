@@ -22,7 +22,7 @@
                         <p class="xmg-eyebrow">Bảng điều hành xuất hàng</p>
                         <h1>Quản lý xuất hàng</h1>
                         <p class="xmg-subtitle">
-                            Theo dõi trạng thái workflow, hàng đợi bị chặn và tải xử lý của đội ngũ theo thời gian thực.
+                            Theo dõi nhanh tình trạng đơn xuất và truy cập các thao tác chính.
                         </p>
                     </div>
                     <div class="xmg-header-actions">
@@ -40,54 +40,6 @@
                         <button id="xmgRefreshBtn" class="xmg-btn xmg-btn-ghost" type="button">Làm mới</button>
                     </div>
                     <div id="xmgStatusCards" class="xmg-status-grid"></div>
-                </section>
-
-                <section class="xmg-two-col">
-                    <article class="xmg-panel">
-                        <div class="xmg-panel-head">
-                            <h2>Hàng đợi bị chặn</h2>
-                        </div>
-                        <div class="xmg-table-wrap">
-                            <table class="xmg-table">
-                                <thead>
-                                <tr>
-                                    <th>Đơn xuất</th>
-                                    <th>Lý do</th>
-                                    <th>Người xử lý</th>
-                                    <th>SLA</th>
-                                </tr>
-                                </thead>
-                                <tbody id="xmgBlockedBody"></tbody>
-                            </table>
-                        </div>
-                    </article>
-
-                    <article class="xmg-panel">
-                        <div class="xmg-panel-head">
-                            <h2>Tải xử lý theo người</h2>
-                        </div>
-                        <ul id="xmgWorkloadList" class="xmg-workload-list"></ul>
-                    </article>
-                </section>
-
-                <section class="xmg-panel xmg-panel-tools">
-                    <div class="xmg-panel-head">
-                        <div>
-                            <h2>Bảng thao tác nhanh</h2>
-                            <span class="xmg-note">Khu vực thao tác nội bộ để kiểm thử workflow và ngoại lệ.</span>
-                        </div>
-                    </div>
-                    <form id="xmgWorkflowForm" class="xmg-form">
-                        <label>
-                            ID đơn xuất
-                            <input id="xmgOrderId" type="number" min="1" required>
-                        </label>
-                        <div class="xmg-form-actions">
-                            <button class="xmg-btn xmg-btn-solid" type="submit">Chạy workflow</button>
-                            <button id="xmgShipBtn" class="xmg-btn xmg-btn-ghost" type="button">Bắt đầu xuất</button>
-                        </div>
-                    </form>
-                    <pre id="xmgConsole" class="xmg-console">Sẵn sàng.</pre>
                 </section>
             </main>
         </div>
