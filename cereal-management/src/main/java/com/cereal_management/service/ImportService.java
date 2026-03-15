@@ -12,14 +12,21 @@ import com.cereal_management.model.Import.ImportStatus;
 import com.cereal_management.model.ImportDetail;
 import com.cereal_management.model.InventoryBatch;
 import com.cereal_management.model.InventorySnapshot;
+import com.cereal_management.model.InventoryTransaction;
 import com.cereal_management.model.Partner;
 import com.cereal_management.model.Product;
+import com.cereal_management.model.StorageLocation;
+import com.cereal_management.model.User;
 import com.cereal_management.repository.ImportDetailRepository;
 import com.cereal_management.repository.ImportRepository;
 import com.cereal_management.repository.InventoryBatchRepository;
 import com.cereal_management.repository.InventorySnapshotRepository;
+import com.cereal_management.repository.InventoryTransactionRepository;
 import com.cereal_management.repository.ProductRepository;
+import com.cereal_management.repository.StorageLocationRepository;
+import com.cereal_management.repository.UserRepository;
 import com.cereal_management.service.SettingService;
+import com.cereal_management.service.UnitConversion;
 
 @Service
 public class ImportService {
@@ -34,7 +41,19 @@ public class ImportService {
     private ImportDetailRepository importDetailRepository;
 
     @Autowired
+    private InventoryBatchRepository inventoryBatchRepository;
+
+    @Autowired
+    private StorageLocationRepository storageLocationRepository;
+
+    @Autowired
+    private InventoryTransactionRepository inventoryTransactionRepository;
+
+    @Autowired
     private InventorySnapshotRepository inventorySnapshotRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Autowired
     private SettingService settingService;
@@ -220,20 +239,18 @@ public class ImportService {
                         InventorySnapshot s = new InventorySnapshot();
                         s.setProductId(productId);
                         s.setWarehouseId(warehouseId);
-                        s.setTotalQuantity(0);
                         return s;
                     });
 
-            int currentQty = snapshot.getTotalQuantity() == null ? 0 : snapshot.getTotalQuantity();
             String maxKey = "inventory.max.threshold." + productId;
             settingService.getActiveIntValue(maxKey).ifPresent(maxAllowed -> {
-                if (currentQty + qty > maxAllowed) {
+                if (total > maxAllowed) {
                     throw new IllegalStateException(
                             "Import blocked: product " + productId + " exceeds max threshold (" + maxAllowed + ")."
                     );
                 }
             });
-            snapshot.setTotalQuantity(currentQty + qty);
+            snapshot.setTotalQuantity((int) total);
             snapshot.setSnapshotDate(LocalDate.now());
             inventorySnapshotRepository.save(snapshot);
         }
