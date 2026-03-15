@@ -9,6 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/export-list.css}">
 </head>
 <body class="exl-page">
+<div th:replace="fragments/header :: header"></div>
 <div th:replace="fragments/export-taskbar :: taskbar('/export', 'Danh sách đơn xuất')"></div>
 <div class="dashboard-shell">
     <div th:replace="fragments/sidebar :: sidebar"></div>
@@ -256,5 +257,6 @@
     </div>
 </div>
 <script th:src="@{/js/export-list.js}"></script>
+<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

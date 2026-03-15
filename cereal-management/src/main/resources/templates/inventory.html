@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
@@ -10,6 +10,7 @@
 </head>
 
 <body class="inventory-page inventory-overview">
+    <div th:replace="~{fragments/header :: header}"></div>
     <div class="dashboard-shell">
         <div th:replace="fragments/sidebar :: sidebar"></div>
         <div class="dashboard-content">
@@ -209,6 +210,7 @@
             }, 2800);
         }
     </script>
+    <div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 
 </html>

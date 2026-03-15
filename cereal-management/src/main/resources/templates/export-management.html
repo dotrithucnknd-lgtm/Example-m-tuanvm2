@@ -17,11 +17,6 @@
         <main class="xmg-main">
     <section class="xmg-hero">
         <div class="xmg-hero-text">
-            <p class="xmg-eyebrow">Khu vực nghiệp vụ xuất hàng</p>
-            <h1>Quản lý xuất hàng</h1>
-            <p class="xmg-subtitle">
-                Theo dõi trạng thái workflow, hàng đợi bị chặn và xử lý tác vụ vận hành.
-            </p>
         </div>
         <div class="xmg-hero-actions">
             <a class="xmg-btn xmg-btn-ghost" th:href="@{/exports}">Danh sách đơn xuất</a>
@@ -96,5 +91,6 @@
 </div>
 
 <script th:src="@{/js/export-management.js}"></script>
+<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>
