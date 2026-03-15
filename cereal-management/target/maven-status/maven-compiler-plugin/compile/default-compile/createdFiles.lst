@@ -108,6 +108,7 @@ com\cereal_management\controller\ExportApiController.class
 com\cereal_management\controller\ExportController.class
 com\cereal_management\model\Import$ImportStatus.class
 com\cereal_management\service\ExportListFeatureServiceImpl.class
+com\cereal_management\controller\ExportListController.class
 com\cereal_management\model\ExportOrder.class
 com\cereal_management\dto\ExportComplianceIssueDTO.class
 com\cereal_management\service\CustomUserDetailsService.class

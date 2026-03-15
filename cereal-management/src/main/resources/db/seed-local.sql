@@ -1,5 +1,37 @@
 ﻿/* Local seed data for localhost testing */
 
+/* ========================================
+   MIGRATION: Add Product Approval System (RUN FIRST!)
+   ======================================== */
+
+/* Add new columns to product table for approval workflow */
+IF COL_LENGTH('[product]', 'approval_status') IS NULL
+BEGIN
+    ALTER TABLE [product] 
+    ADD 
+        [approval_status] VARCHAR(20) DEFAULT 'APPROVED',
+        [image_path] NVARCHAR(500),
+        [created_by] BIGINT,
+        [created_date] DATETIME2 DEFAULT GETDATE();
+    
+    PRINT 'Added approval_status, image_path, created_by, created_date columns to product table';
+END;
+
+/* Create index for faster approval status queries */
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'idx_product_approval_status')
+BEGIN
+    CREATE INDEX idx_product_approval_status ON [product]([approval_status]);
+    PRINT 'Created idx_product_approval_status index';
+END;
+
+/* Update existing products to have APPROVED status */
+UPDATE [product]
+SET [approval_status] = 'APPROVED'
+WHERE [approval_status] IS NULL;
+
+PRINT 'Product Approval System migration completed successfully!';
+GO
+
 /* 1) Roles */
 IF NOT EXISTS (SELECT 1 FROM ROLE WHERE role_code = 'ADMIN')
 BEGIN

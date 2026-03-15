@@ -73,4 +73,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             String status,
             Pageable pageable
     );
+
+    // Tìm sản phẩm theo trạng thái duyệt
+    List<Product> findByApprovalStatus(String approvalStatus);
 }

@@ -1,18 +1,83 @@
 ﻿<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+    xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Danh sách Sản phẩm</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" th:href="@{/css/master/publicProduct.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn-add-product {
+            background-color: #28a745;
+            color: white;
+        }
+        .btn-add-product:hover {
+            background-color: #218838;
+            color: white;
+        }
+        .btn-approval {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-approval:hover {
+            background-color: #0056b3;
+            color: white;
+        }
+        .approval-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            background-color: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            font-size: 0.8em;
+        }
+    </style>
 </head>
 <body>
     <div th:replace="fragments/header :: header"></div>
 
     <div class="container mb-5" style="padding:24px">
         <h2 class="text-center mb-5 fw-bold">DANH SÁCH SẢN PHẨM</h2>
+
+        <!-- Action Buttons -->
+        <div class="product-actions">
+            <sec:authorize access="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
+                <a href="/products/add-form" class="action-btn btn-add-product">
+                    <i class="fas fa-plus"></i>
+                    <span>Thêm Sản Phẩm Mới</span>
+                </a>
+            </sec:authorize>
+            
+            <sec:authorize access="hasRole('WAREHOUSE_MANAGER')">
+                <a href="/products/approval" class="action-btn btn-approval">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Duyệt Sản Phẩm</span>
+                    <span class="approval-count" th:if="${pendingCount != null and pendingCount > 0}" th:text="${pendingCount}">0</span>
+                </a>
+            </sec:authorize>
+        </div>
 
         <div th:if="${#lists.isEmpty(listProducts)}" class="alert alert-light text-center shadow-sm">
             Hiện chưa có sản phẩm nào.
@@ -22,8 +87,17 @@
             <div class="col-6 col-md-4 col-lg-3" th:each="product : ${listProducts}">
                 <div class="card h-100 product-card shadow-sm">
                     <div class="image-container">
+                        <!-- Ưu tiên: imagePath từ DB (nếu có) -->
                         <img
                             class="product-image"
+                            th:if="${product.imagePath}"
+                            th:src="${product.imagePath}"
+                            th:alt="${product.productName}">
+                        
+                        <!-- Fallback: Tìm ảnh theo product_code với multiple format -->
+                        <img
+                            class="product-image"
+                            th:unless="${product.imagePath}"
                             th:attr="data-base=@{/images/products/{code}(code=${product.productCode})}"
                             th:src="@{/images/products/{code}.jpg(code=${product.productCode})}"
                             th:alt="${product.productName}"
@@ -32,7 +106,7 @@
                     <div class="product-info">
                         <div class="product-id">Mã SP: #<span th:text="${product.productId}">00</span></div>
                         <div class="product-category">
-                            Phân loại: <span th:text="${#strings.toLowerCase(#strings.substringBefore(product.productCode, '-'))}">rice</span>
+                            Phân loại: <span th:text="${product.category}">category</span>
                         </div>
                         <div class="product-name" th:text="${product.productName}">Tên Ngũ Cốc</div>
                     </div>
