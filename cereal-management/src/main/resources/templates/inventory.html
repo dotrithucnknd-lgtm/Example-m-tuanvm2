@@ -10,7 +10,13 @@
 </head>
 
 <body class="inventory-page inventory-overview">
-    <div class="inventory-shell">
+    <div th:replace="fragments/header :: header"></div>
+
+    <div class="app-shell">
+        <div class="app-layout">
+            <div th:replace="fragments/sidebar :: sidebar"></div>
+            <div class="app-content">
+                <div class="inventory-shell">
         <header class="inventory-topbar">
             <div class="inventory-title">Hàng hóa</div>
 
@@ -206,6 +212,8 @@
                     </div>
                 </div>
             </section>
+                </div>
+            </div>
         </div>
     </div>
     <script>

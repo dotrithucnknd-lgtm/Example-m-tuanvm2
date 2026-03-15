@@ -4,67 +4,73 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chi tiết đơn xuất</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/export-taskbar.css}">
     <link rel="stylesheet" th:href="@{/css/export-detail.css}">
 </head>
 <body class="exd-page">
-<div th:replace="fragments/export-taskbar :: taskbar('/exports', 'Chi tiết xuất hàng')"></div>
+<div th:replace="fragments/header :: header"></div>
 
-<main class="exd-shell">
-    <section class="exd-card">
-        <header class="exd-header">
-            <div class="exd-header-main">
-                <p class="exd-eyebrow">Export Detail</p>
-                <h1 class="exd-title">
-                    Đơn xuất <span class="exd-code" th:text="${exportOrder.exportCode}">EXP-0001</span>
-                </h1>
-                <div class="exd-meta">
-                    <span class="exd-meta-item">
-                        Trạng thái
-                    <span class="exd-badge"
-                              th:classappend="${exportOrder.status.name() == 'DRAFT'} ? ' exd-draft'
-                              : (${exportOrder.status.name() == 'PENDING_APPROVAL'} ? ' exd-pending'
-                              : (${exportOrder.status.name() == 'APPROVED'} ? ' exd-approved'
-                              : (${exportOrder.status.name() == 'READY_TO_SHIP'} ? ' exd-ready'
-                              : (${exportOrder.status.name() == 'IN_TRANSIT'} ? ' exd-intransit'
-                              : (${exportOrder.status.name() == 'COMPLETED'} ? ' exd-completed'
-                              : (${exportOrder.status.name() == 'CANCELLED'} ? ' exd-cancelled' : ' exd-progress'))))))"
-                              th:text="${statusLabel}">
-                            Bản nháp
-                        </span>
-                    </span>
-                    <span class="exd-meta-item">Rủi ro: <strong><span th:text="${kpiRiskScore}">0</span>/100</strong></span>
-                    <span class="exd-meta-item">Phụ trách: <strong th:text="${kpiOwner}">Chưa phân công</strong></span>
-                </div>
-            </div>
-        </header>
+<div class="exp-shell">
+    <div class="exp-layout">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="exp-content">
+            <div th:replace="fragments/export-taskbar :: taskbar('/exports', 'Chi tiết xuất hàng')"></div>
+            <main class="exd-shell">
+                <section class="exd-card">
+                    <header class="exd-header">
+                        <div class="exd-header-main">
+                            <p class="exd-eyebrow">Export Detail</p>
+                            <h1 class="exd-title">
+                                Đơn xuất <span class="exd-code" th:text="${exportOrder.exportCode}">EXP-0001</span>
+                            </h1>
+                            <div class="exd-meta">
+                                <span class="exd-meta-item">
+                                    Trạng thái
+                                <span class="exd-badge"
+                                          th:classappend="${exportOrder.status.name() == 'DRAFT'} ? ' exd-draft'
+                                          : (${exportOrder.status.name() == 'PENDING_APPROVAL'} ? ' exd-pending'
+                                          : (${exportOrder.status.name() == 'APPROVED'} ? ' exd-approved'
+                                          : (${exportOrder.status.name() == 'READY_TO_SHIP'} ? ' exd-ready'
+                                          : (${exportOrder.status.name() == 'IN_TRANSIT'} ? ' exd-intransit'
+                                          : (${exportOrder.status.name() == 'COMPLETED'} ? ' exd-completed'
+                                          : (${exportOrder.status.name() == 'CANCELLED'} ? ' exd-cancelled' : ' exd-progress'))))))"
+                                          th:text="${statusLabel}">
+                                        Bản nháp
+                                    </span>
+                                </span>
+                                <span class="exd-meta-item">Rủi ro: <strong><span th:text="${kpiRiskScore}">0</span>/100</strong></span>
+                                <span class="exd-meta-item">Phụ trách: <strong th:text="${kpiOwner}">Chưa phân công</strong></span>
+                            </div>
+                        </div>
+                    </header>
 
-        <div class="exd-actions">
-            <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-               th:if="${canEdit}" class="exd-btn exd-btn-secondary" th:href="@{/export/create}">Chỉnh sửa</a>
-            <button th:if="${!canEdit}" class="exd-btn exd-btn-disabled" type="button"
-                    title="Đơn đã xử lý không thể chỉnh sửa">Chỉnh sửa</button>
+                    <div class="exd-actions">
+                        <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
+                           th:if="${canEdit}" class="exd-btn exd-btn-secondary" th:href="@{/export/create}">Chỉnh sửa</a>
+                        <button th:if="${!canEdit}" class="exd-btn exd-btn-disabled" type="button"
+                                title="Đơn đã xử lý không thể chỉnh sửa">Chỉnh sửa</button>
 
-            <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                  th:action="@{/exports/{id}/submit-approval(id=${exportOrder.id})}" method="post">
-                <button th:if="${canApprove}" class="exd-btn exd-btn-primary exd-js-confirm" data-action="submit" type="submit">Gửi duyệt</button>
-                <button th:if="${!canApprove}" class="exd-btn exd-btn-disabled" type="button">Gửi duyệt</button>
-            </form>
+                        <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
+                              th:action="@{/exports/{id}/submit-approval(id=${exportOrder.id})}" method="post">
+                            <button th:if="${canApprove}" class="exd-btn exd-btn-primary exd-js-confirm" data-action="submit" type="submit">Gửi duyệt</button>
+                            <button th:if="${!canApprove}" class="exd-btn exd-btn-disabled" type="button">Gửi duyệt</button>
+                        </form>
 
-            <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                  th:action="@{/exports/{id}/complete(id=${exportOrder.id})}" method="post">
-                <button th:if="${canComplete}" class="exd-btn exd-btn-success exd-js-confirm" data-action="complete" type="submit">Hoàn tất</button>
-                <button th:if="${!canComplete}" class="exd-btn exd-btn-disabled" type="button"
-                        th:title="${isCompleted ? 'Đơn hoàn tất chỉ có thể xem' : 'Chỉ đơn đã duyệt mới được hoàn tất'}">Hoàn tất</button>
-            </form>
+                        <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
+                              th:action="@{/exports/{id}/complete(id=${exportOrder.id})}" method="post">
+                            <button th:if="${canComplete}" class="exd-btn exd-btn-success exd-js-confirm" data-action="complete" type="submit">Hoàn tất</button>
+                            <button th:if="${!canComplete}" class="exd-btn exd-btn-disabled" type="button"
+                                    th:title="${isCompleted ? 'Đơn hoàn tất chỉ có thể xem' : 'Chỉ đơn đã duyệt mới được hoàn tất'}">Hoàn tất</button>
+                        </form>
 
-            <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                  th:action="@{/exports/{id}/cancel(id=${exportOrder.id})}" method="post">
-                <button th:if="${canCancel}" class="exd-btn exd-btn-danger exd-js-confirm" data-action="cancel" type="submit">Hủy đơn</button>
-                <button th:if="${!canCancel}" class="exd-btn exd-btn-disabled" type="button"
-                        th:title="${isCompleted ? 'Đơn đã hoàn tất/đã hủy' : 'Chỉ hủy khi đơn chưa xuất kho'}">Hủy đơn</button>
-            </form>
-        </div>
+                        <form sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
+                              th:action="@{/exports/{id}/cancel(id=${exportOrder.id})}" method="post">
+                            <button th:if="${canCancel}" class="exd-btn exd-btn-danger exd-js-confirm" data-action="cancel" type="submit">Hủy đơn</button>
+                            <button th:if="${!canCancel}" class="exd-btn exd-btn-disabled" type="button"
+                                    th:title="${isCompleted ? 'Đơn đã hoàn tất/đã hủy' : 'Chỉ hủy khi đơn chưa xuất kho'}">Hủy đơn</button>
+                        </form>
+                    </div>
 
         <section class="exd-kpi-grid">
             <article class="exd-kpi-card">
@@ -222,6 +228,9 @@
         </section>
     </section>
 </main>
+        </div>
+    </div>
+</div>
 
 <script th:src="@{/js/export-detail.js}"></script>
 </body>
