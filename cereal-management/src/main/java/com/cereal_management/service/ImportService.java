@@ -382,6 +382,23 @@ public class ImportService {
         return importRepository.count();
     }    
 
+    @Transactional
+    public int cancelOverdueImports(int days) {
+        if (days <= 0) {
+            return 0;
+        }
+        LocalDate cutoffDate = LocalDate.now().minusDays(days);
+        List<Import> overdue = importRepository.findByStatusAndImportDateBefore(ImportStatus.CREATED, cutoffDate);
+        if (overdue == null || overdue.isEmpty()) {
+            return 0;
+        }
+        for (Import record : overdue) {
+            record.setStatus(ImportStatus.CANCELLED);
+        }
+        importRepository.saveAll(overdue);
+        return overdue.size();
+    }
+
     private String getSafe(String[] arr, int index) {
         return (arr != null && arr.length > index && arr[index] != null) ? arr[index].trim() : "";
     }
