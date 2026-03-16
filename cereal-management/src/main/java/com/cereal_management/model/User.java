@@ -36,6 +36,9 @@ public class User {
     @Column(name = "status")
     private String status;
 
+    @Column(name = "partner_id")
+    private Long partnerId;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
@@ -84,6 +87,14 @@ public class User {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Long getPartnerId() {
+        return partnerId;
+    }
+
+    public void setPartnerId(Long partnerId) {
+        this.partnerId = partnerId;
     }
 
     public LocalDateTime getCreatedAt() {
