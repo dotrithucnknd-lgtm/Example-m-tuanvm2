@@ -17,8 +17,8 @@
         <div class="dashboard-content">
             <div class="container">
         <section class="noti-head">
-            <h1>Thông báo &amp; Phân việc</h1>
-            <p>Theo dõi cảnh báo hệ thống, điều kiện thời tiết và công việc được giao.</p>
+            <h1>Thông báo</h1>
+            <p>Theo dõi cảnh báo hệ thống và điều kiện thời tiết.</p>
         </section>
 
         <div class="alert success" th:if="${success}" th:text="${success}"></div>
@@ -52,28 +52,9 @@
                     <option th:each="t : ${types}" th:value="${t}" th:text="${t}"
                             th:selected="${type != null and type.name() == t.name()}"></option>
                 </select>
-                <input type="text" name="keyword" placeholder="Tìm theo tiêu đề/nội dung/người nhận"
+                <input type="text" name="keyword" placeholder="Tìm theo tiêu đề/nội dung"
                        th:value="${keyword}">
-                <label class="checkbox">
-                    <input type="checkbox" name="onlyAssignments" value="true" th:checked="${onlyAssignments}">
-                    Chỉ hiển thị phân việc
-                </label>
                 <button type="submit" class="btn-filter"><i class="fas fa-filter"></i> Lọc</button>
-            </form>
-        </section>
-
-        <section class="assign-panel" th:if="${canAssign}">
-            <h3>Giao việc cho cấp dưới</h3>
-            <form method="post" th:action="@{/notifications/assign}" class="assign-form">
-                <select name="receiverUserId" required>
-                    <option value="">Chọn người nhận</option>
-                    <option th:each="u : ${assignableUsers}" th:value="${u.userId}"
-                            th:text="${u.username + ' (' + u.email + ')'}"></option>
-                </select>
-                <input type="text" name="title" required maxlength="255" placeholder="Tiêu đề công việc">
-                <input type="date" name="dueDate">
-                <textarea name="content" rows="3" required placeholder="Mô tả công việc..."></textarea>
-                <button type="submit" class="btn-assign"><i class="fas fa-paper-plane"></i> Gửi phân việc</button>
             </form>
         </section>
 
@@ -87,19 +68,6 @@
                     <span class="chip" th:text="${row.notification.type}">SYSTEM</span>
                 </div>
                 <p class="content" th:text="${row.notification.content}">Nội dung</p>
-
-                <div class="assignment" th:if="${row.assignment != null}">
-                    <span><i class="fas fa-user-tie"></i> Giao bởi:
-                        <strong th:text="${row.senderName}">sender</strong></span>
-                    <span><i class="fas fa-user"></i> Người nhận:
-                        <strong th:text="${row.receiverName}">receiver</strong></span>
-                    <span><i class="fas fa-hourglass-half"></i> Trạng thái:
-                        <strong th:text="${row.assignment.taskStatus}">OPEN</strong></span>
-                    <span th:if="${row.assignment.dueDate != null}">
-                        <i class="fas fa-calendar-day"></i> Hạn:
-                        <strong th:text="${#temporals.format(row.assignment.dueDate, 'dd/MM/yyyy')}"></strong>
-                    </span>
-                </div>
 
                 <small th:text="${#temporals.format(row.notification.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</small>
             </article>

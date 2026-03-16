@@ -53,6 +53,14 @@
             border-radius: 50%;
             font-size: 0.8em;
         }
+        .product-filters {
+            background: linear-gradient(135deg, #ffffff, #fff7ed);
+            border: 1px solid #f2e7d2;
+            border-radius: 18px;
+            padding: 18px 18px 12px;
+            box-shadow: 0 10px 24px rgba(17, 24, 39, 0.08);
+            margin-bottom: 24px;
+        }
     </style>
 </head>
 <body>
@@ -73,6 +81,51 @@
                 <span>Duyệt Sản Phẩm</span>
                 <span class="approval-count" th:if="${pendingCount != null and pendingCount > 0}" th:text="${pendingCount}">0</span>
             </a>
+        </div>
+
+        <div class="product-filters">
+            <form class="row g-2 align-items-end" method="get" th:action="@{/products/public}">
+                <div class="col-12 col-md-5">
+                    <label class="form-label" for="productSearch">Tìm kiếm</label>
+                    <div class="search-input">
+                        <i class="fas fa-search"></i>
+                        <input type="text" class="form-control" id="productSearch" name="search"
+                               placeholder="Mã hoặc tên sản phẩm" th:value="${search}">
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label" for="productCategory">Phân loại</label>
+                    <select class="form-select" id="productCategory" name="category">
+                        <option value="">Tất cả</option>
+                        <option th:each="c : ${categories}"
+                                th:value="${c}"
+                                th:text="${c}"
+                                th:selected="${category != null and category == c}"></option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="productStatus">Trạng thái</label>
+                    <select class="form-select" id="productStatus" name="status">
+                        <option value="">Tất cả</option>
+                        <option th:each="s : ${statuses}"
+                                th:value="${s}"
+                                th:text="${s}"
+                                th:selected="${status != null and status == s}"></option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-2 d-grid">
+                    <button type="submit" class="btn btn-filter">
+                        <i class="fas fa-filter"></i>
+                        Lọc
+                    </button>
+                </div>
+                <div class="col-12 col-md-2 d-grid">
+                    <a class="btn btn-clear" th:href="@{/products/public}">
+                        <i class="fas fa-rotate-left"></i>
+                        Xóa lọc
+                    </a>
+                </div>
+            </form>
         </div>
 
         <div th:if="${#lists.isEmpty(listProducts)}" class="alert alert-light text-center shadow-sm">

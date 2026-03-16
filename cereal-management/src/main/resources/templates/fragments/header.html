@@ -8,17 +8,17 @@
                 <a th:href="@{/home}" class="brand-link">Drygoo</a>
             </div>
             <ul class="navbar-menu">
-                <li><a th:href="@{/home}">Trang Chủ</a></li>
-                <li><a th:href="@{/dashboard}">Bảng Điều Khiển</a></li>
-                <li><a th:href="@{/publicProduct}">Sản Phẩm</a></li>
-                <li><a th:href="@{/about}">Về Chúng Tôi</a></li>
+                <li><a th:href="@{/home}">Trang chủ</a></li>
+                <li><a th:href="@{/dashboard}">Bảng điều khiển</a></li>
+                <li><a th:href="@{/publicProduct}">Sản phẩm</a></li>
+                <li><a th:href="@{/about}">Về chúng tôi</a></li>
             </ul>
 
             <div class="navbar-actions">
                 <div sec:authorize="isAnonymous()">
                     <a href="/login" class="btn-login">
                         <i class="fas fa-sign-in-alt"></i>
-                        <span>Đăng Nhập</span>
+                        <span>Đăng nhập</span>
                     </a>
                 </div>
                 <div sec:authorize="isAuthenticated()" class="user-area">

@@ -1,4 +1,4 @@
-﻿package com.cereal_management.service;
+package com.cereal_management.service;
 
 import java.time.LocalDate;
 import java.util.List;

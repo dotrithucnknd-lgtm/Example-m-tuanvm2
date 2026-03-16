@@ -63,8 +63,7 @@
     color: #173f69;
 }
 
-.noti-panel,
-.assign-panel {
+.noti-panel {
     margin-top: 16px;
     border-radius: 14px;
     background: #fff;
@@ -72,23 +71,15 @@
     box-shadow: 0 8px 24px rgba(17, 55, 96, 0.08);
 }
 
-.filter-form,
-.assign-form {
+.filter-form {
     display: grid;
     gap: 10px;
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     align-items: center;
 }
 
-.assign-form textarea {
-    grid-column: 1 / -1;
-}
-
 .filter-form input,
-.filter-form select,
-.assign-form input,
-.assign-form select,
-.assign-form textarea {
+.filter-form select {
     width: 100%;
     border: 1px solid #cdd9e6;
     border-radius: 10px;
@@ -96,16 +87,7 @@
     font-size: 14px;
 }
 
-.checkbox {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #385775;
-    font-size: 14px;
-}
-
-.btn-filter,
-.btn-assign {
+.btn-filter {
     border: none;
     border-radius: 10px;
     padding: 10px 14px;
@@ -113,10 +95,6 @@
     cursor: pointer;
     color: #fff;
     background: #1d6fbc;
-}
-
-.btn-assign {
-    background: #0f8f63;
 }
 
 .noti-list {
@@ -169,21 +147,6 @@
 .noti-card .content {
     margin: 10px 0;
     color: #3d5a77;
-}
-
-.assignment {
-    display: grid;
-    gap: 6px;
-    border-radius: 10px;
-    background: #f4f8fb;
-    padding: 10px;
-    margin-bottom: 8px;
-    font-size: 14px;
-    color: #2d4e6f;
-}
-
-.assignment i {
-    width: 16px;
 }
 
 .empty {

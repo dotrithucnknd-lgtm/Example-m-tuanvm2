@@ -1,4 +1,4 @@
-﻿package com.cereal_management.service;
+package com.cereal_management.service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

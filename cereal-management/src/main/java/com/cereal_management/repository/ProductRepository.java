@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.cereal_management.dto.InventoryListRowView;
@@ -43,6 +44,23 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("SELECT DISTINCT p.status FROM Product p WHERE p.status IS NOT NULL")
     List<String> findDistinctStatuses();
+
+    @Query("""
+            SELECT p
+            FROM Product p
+            WHERE p.approvalStatus = 'APPROVED'
+              AND (:search IS NULL OR :search = ''
+                   OR LOWER(p.productCode) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(p.productName) LIKE LOWER(CONCAT('%', :search, '%')))
+              AND (:category IS NULL OR :category = '' OR p.category = :category)
+              AND (:status IS NULL OR :status = '' OR p.status = :status)
+            ORDER BY p.productName ASC
+            """)
+    List<Product> searchApprovedProducts(
+            @Param("search") String search,
+            @Param("category") String category,
+            @Param("status") String status
+    );
 
     @Query("""
             SELECT new com.cereal_management.dto.InventoryListRowView(

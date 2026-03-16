@@ -67,8 +67,13 @@ public class ProductController {
      * Hiển thị danh sách sản phẩm công khai (chỉ APPROVED)
      */
     @GetMapping({"/products/public", "/publicProduct"})
-    public String listApprovedProducts(Authentication authentication, Model model) {
-        List<Product> approvedProducts = productRepository.findByApprovalStatus("APPROVED");
+    public String listApprovedProducts(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String status,
+            Authentication authentication,
+            Model model) {
+        List<Product> approvedProducts = productRepository.searchApprovedProducts(search, category, status);
         boolean isManager = hasRole(authentication, "ROLE_WAREHOUSE_MANAGER");
         boolean isStaff = hasRole(authentication, "ROLE_WAREHOUSE_STAFF");
         boolean isAdmin = hasRole(authentication, "ROLE_ADMIN");
@@ -76,6 +81,11 @@ public class ProductController {
         model.addAttribute("title", "Danh Sách Sản Phẩm");
         model.addAttribute("isManager", !isAdmin && isManager);
         model.addAttribute("canAddProduct", !isAdmin && (isManager || isStaff));
+        model.addAttribute("categories", productRepository.findDistinctCategories());
+        model.addAttribute("statuses", productRepository.findDistinctStatuses());
+        model.addAttribute("search", search);
+        model.addAttribute("category", category);
+        model.addAttribute("status", status);
         return "publicProduct";
     }
 

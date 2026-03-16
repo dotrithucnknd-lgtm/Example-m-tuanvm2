@@ -1,4 +1,4 @@
-﻿package com.cereal_management.controller;
+package com.cereal_management.controller;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

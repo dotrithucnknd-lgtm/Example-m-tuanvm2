@@ -27,6 +27,10 @@ public class UserService {
         return userRepository.findByEmailIgnoreCase(email).orElse(null);
     }
 
+    public void save(User user) {
+        userRepository.save(user);
+    }
+
     public boolean authenticate(String username, String password) {
         User u = userRepository.findByUsername(username).orElse(null);
         if (u == null) {

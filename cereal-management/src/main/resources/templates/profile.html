@@ -1,48 +1,209 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Trang cá nhân</title>
+    <title>Hồ sơ cá nhân</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
 </head>
 <body>
-
 <div th:replace="fragments/header :: header"></div>
 
-<main class="container" style="padding:24px">
+<main class="profile-page"
+      th:with="avatarUrl=${(user == null || #strings.isEmpty(user.avatarUrl)) ? '/images/common/avatar-default.svg' : user.avatarUrl}">
     <div class="dashboard-shell">
         <div th:replace="fragments/sidebar :: sidebar"></div>
         <div class="dashboard-content">
-            <h2>Trang cá nhân</h2>
+            <div class="container">
+                <div class="breadcrumb">
+                    <a th:href="@{/dashboard}">Trang chủ</a> / <span>Hồ sơ cá nhân</span>
+                </div>
 
-    <div th:if="${message}" style="color:green">[[${message}]]</div>
-    <div th:if="${error}" style="color:red">[[${error}]]</div>
+                <section class="profile-hero card">
+                    <div class="profile-identity">
+                        <button type="button"
+                                class="profile-avatar avatar-trigger"
+                                aria-haspopup="dialog"
+                                aria-controls="avatarModal">
+                            <img th:src="${avatarUrl}" alt="Ảnh đại diện">
+                            <div class="avatar-hover-actions" aria-hidden="true">
+                                <button type="button" class="avatar-action" data-avatar-action="change">Đổi ảnh</button>
+                                <a class="avatar-action"
+                                   data-avatar-action="view"
+                                   th:href="${avatarUrl}"
+                                   target="_blank"
+                                   rel="noopener">Xem ảnh</a>
+                            </div>
+                        </button>
+                        <div class="profile-text">
+                            <h1 class="page-title">Hồ sơ cá nhân</h1>
+                            <p class="profile-subtitle">Quản lý thông tin tài khoản và bảo mật.</p>
+                            <div class="profile-meta">Ảnh đại diện (tuỳ chọn)</div>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <a class="btn btn-secondary" th:href="@{/dashboard}">Quay lại Dashboard</a>
+                        <a class="btn btn-primary" th:href="@{/change-password}">Đổi mật khẩu</a>
+                        <a class="btn btn-ghost" th:href="@{/logout}">Đăng xuất</a>
+                    </div>
+                </section>
 
-    <div class="profile-box" style="margin-top:12px">
-        <p>
-            Username:
-            <strong th:text="${user.username}"></strong>
-        </p>
-        <p>
-            Email:
-            <strong th:text="${user.email}"></strong>
-        </p>
-    </div>
+                <div class="alert success" th:if="${message}" th:text="${message}"></div>
+                <div class="alert error" th:if="${error}" th:text="${error}"></div>
 
-    <div style="margin-top:16px">
-        <a th:href="@{/dashboard}">← Quay lại Dashboard</a>
-        <span> | </span>
-        <a th:href="@{/change-password}">Đổi mật khẩu</a>
-        <span> | </span>
-        <a th:href="@{/logout}">Đăng xuất</a>
-    </div>
+                <section class="profile-grid">
+                    <div class="card info-card">
+                        <h2>Thông tin cá nhân</h2>
+                        <div class="info-row">
+                            <span>Họ và tên</span>
+                            <strong th:text="${(user == null || #strings.isEmpty(user.fullName)) ? 'Chưa cập nhật' : user.fullName}">-</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Email</span>
+                            <strong th:text="${(user == null || #strings.isEmpty(user.email)) ? 'Chưa cập nhật' : user.email}">-</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Tên đăng nhập</span>
+                            <strong th:text="${(user == null || #strings.isEmpty(user.username)) ? 'Chưa cập nhật' : user.username}">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="card account-card">
+                        <h2>Thông tin tài khoản</h2>
+                        <div class="info-row">
+                            <span>Mã người dùng</span>
+                            <strong th:text="${user == null ? '-' : user.userId}">-</strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Trạng thái</span>
+                            <strong>
+                                <span class="status-pill"
+                                      th:classappend="${(user != null && user.status == 'ACTIVE') ? ' is-active' : ' is-inactive'}"
+                                      th:text="${(user == null || user.status == null) ? 'Chưa cập nhật' : (user.status == 'ACTIVE' ? 'Đang dùng' : 'Tạm ngưng')}">Chưa cập nhật</span>
+                            </strong>
+                        </div>
+                        <div class="info-row">
+                            <span>Ngày tạo</span>
+                            <strong th:text="${(user == null || user.createdAt == null) ? '-' : #temporals.format(user.createdAt, 'dd/MM/yyyy HH:mm')}">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="card security-card">
+                        <h2>Bảo mật</h2>
+                        <p>Đổi mật khẩu định kỳ và không chia sẻ thông tin đăng nhập.</p>
+                        <div class="security-actions">
+                            <a class="btn btn-primary" th:href="@{/change-password}">Đổi mật khẩu</a>
+                            <a class="btn btn-secondary" th:href="@{/logout}">Đăng xuất</a>
+                        </div>
+                    </div>
+                </section>
+            </div>
         </div>
     </div>
 </main>
 
+<div id="avatarModal" class="avatar-modal" aria-hidden="true">
+    <div class="avatar-modal-backdrop" data-close></div>
+    <div class="avatar-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
+        <button type="button" class="modal-close" data-close aria-label="Đóng">×</button>
+        <h2 id="avatarModalTitle">Ảnh đại diện</h2>
+        <p class="modal-note">Tuỳ chọn. Hỗ trợ JPG/PNG/WebP, tối đa 10MB.</p>
+        <div class="modal-preview">
+            <img data-avatar-preview th:src="${avatarUrl}" alt="Xem trước ảnh đại diện">
+        </div>
+        <form class="avatar-form" th:action="@{/profile/avatar}" method="post" enctype="multipart/form-data">
+            <input type="file" id="avatarInput" name="avatar" accept="image/png,image/jpeg,image/webp" hidden>
+            <div class="avatar-form-actions">
+                <button type="button" class="btn btn-secondary" data-avatar-action="select">Đổi ảnh</button>
+                <a class="btn btn-ghost"
+                   data-avatar-action="view"
+                   th:href="${avatarUrl}"
+                   target="_blank"
+                   rel="noopener">Xem ảnh</a>
+                <button type="submit" class="btn btn-primary">Cập nhật</button>
+            </div>
+            <div class="avatar-file-name" id="avatarFileName">Chưa chọn ảnh</div>
+        </form>
+    </div>
+</div>
+
 <div th:replace="fragments/footer :: footer"></div>
 <script th:src="@{/js/script.js}"></script>
+<script>
+    (function () {
+        const modal = document.getElementById('avatarModal');
+        const trigger = document.querySelector('.avatar-trigger');
+        if (!modal || !trigger) {
+            return;
+        }
 
+        const body = document.body;
+        const fileInput = modal.querySelector('#avatarInput');
+        const fileName = modal.querySelector('#avatarFileName');
+        const preview = modal.querySelector('[data-avatar-preview]');
+        const selectButton = modal.querySelector('[data-avatar-action="select"]');
+
+        const setModalOpen = (open) => {
+            modal.classList.toggle('show', open);
+            body.classList.toggle('modal-open', open);
+        };
+
+        trigger.addEventListener('click', (event) => {
+            const action = event.target.closest('[data-avatar-action]');
+            if (action) {
+                if (action.dataset.avatarAction === 'change') {
+                    event.preventDefault();
+                    setModalOpen(true);
+                    if (fileInput) {
+                        fileInput.click();
+                    }
+                }
+                return;
+            }
+            setModalOpen(!modal.classList.contains('show'));
+        });
+
+        if (selectButton) {
+            selectButton.addEventListener('click', () => {
+                if (fileInput) {
+                    fileInput.click();
+                }
+            });
+        }
+
+        modal.addEventListener('click', (event) => {
+            if (event.target && event.target.hasAttribute('data-close')) {
+                setModalOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                setModalOpen(false);
+            }
+        });
+
+        if (fileInput) {
+            fileInput.addEventListener('change', () => {
+                if (!fileInput.files || fileInput.files.length === 0) {
+                    if (fileName) {
+                        fileName.textContent = 'Chưa chọn ảnh';
+                    }
+                    return;
+                }
+                const file = fileInput.files[0];
+                if (fileName) {
+                    fileName.textContent = file.name;
+                }
+                if (preview) {
+                    const objectUrl = URL.createObjectURL(file);
+                    preview.src = objectUrl;
+                    preview.onload = () => URL.revokeObjectURL(objectUrl);
+                }
+            });
+        }
+    })();
+</script>
 </body>
 </html>

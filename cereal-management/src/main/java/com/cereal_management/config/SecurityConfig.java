@@ -33,12 +33,14 @@ public class SecurityConfig {
                         "/publicProduct",
                         "/css/**",
                         "/js/**",
-                        "/images/**"
+                        "/images/**",
+                        "/uploads/**"
                 ).permitAll()
 
                 .requestMatchers(
                         "/dashboard",
                         "/profile",
+                        "/profile/**",
                         "/change-password",
                         "/notifications",
                         "/notifications/**",

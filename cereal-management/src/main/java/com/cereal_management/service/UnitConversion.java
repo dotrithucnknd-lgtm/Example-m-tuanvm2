@@ -1,4 +1,4 @@
-﻿package com.cereal_management.service;
+package com.cereal_management.service;
 
 import java.text.Normalizer;
 import java.util.Locale;
