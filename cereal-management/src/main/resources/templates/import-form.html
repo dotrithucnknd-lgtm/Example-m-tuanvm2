@@ -63,6 +63,13 @@
                     <span>Mô tả</span>
                     <input type="text" name="description" placeholder="Ghi chú (không bắt buộc)">
                 </label>
+                <div class="efc-unit-hint-inline">
+                    <div class="efc-unit-title">Quy đổi đơn vị</div>
+                    <div class="efc-unit-inline-row">
+                        <span>1 bao = 10kg</span>
+                        <span>1 thùng = 100kg</span>
+                    </div>
+                </div>
             </div>
 
             <input type="hidden" name="zone" value="DEFAULT_ZONE">
@@ -102,7 +109,12 @@
                                 <input type="text" name="batchCodes" placeholder="Không bắt buộc">
                             </td>
                             <td>
-                                <input type="text" name="units" placeholder="kg / bao / thùng">
+                                <select name="units" required>
+                                    <option value="">Chọn đơn vị</option>
+                                    <option value="KG">kg</option>
+                                    <option value="BAO">bao</option>
+                                    <option value="THUNG">thùng</option>
+                                </select>
                             </td>
                             <td>
                                 <input type="number" name="quantities" min="1" step="1" required>
@@ -117,8 +129,12 @@
             </section>
 
             <div class="efc-actions">
-                <button type="submit" class="efc-btn efc-btn-primary">Lưu phiếu nhập</button>
-                <a th:href="@{/import}" class="efc-btn efc-btn-secondary">Quay lại quản lý nhập kho</a>
+                <div class="efc-action-primary">
+                    <button type="submit" class="efc-btn efc-btn-primary efc-btn-import-save">Lưu phiếu nhập</button>
+                </div>
+                <div class="efc-action-secondary">
+                    <a th:href="@{/import}" class="efc-btn efc-btn-secondary">Quay lại quản lý nhập kho</a>
+                </div>
             </div>
         </form>
             </section>
@@ -130,3 +146,10 @@
 <script th:src="@{/js/import-form.js}"></script>
 </body>
 </html>
+
+
+
+
+
+
+
