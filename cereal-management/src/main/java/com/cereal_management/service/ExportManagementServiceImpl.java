@@ -69,9 +69,7 @@ public class ExportManagementServiceImpl implements ExportManagementService {
             throw new IllegalStateException("Đơn xuất chưa có dòng hàng.");
         }
 
-        Long warehouseId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy kho tương ứng với đơn xuất."))
-                .getWarehouseId();
+        Long warehouseId = resolveWarehouseId(order);
         inventoryReservationService.reserveForOrder(order, items, warehouseId);
 
         transition(order, ExportStatus.READY_TO_SHIP);
@@ -104,6 +102,18 @@ public class ExportManagementServiceImpl implements ExportManagementService {
     private ExportOrder findOrder(Long exportOrderId) {
         return exportOrderRepository.findById(exportOrderId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn xuất: " + exportOrderId));
+    }
+
+    private Long resolveWarehouseId(ExportOrder order) {
+        if (order == null) {
+            throw new IllegalStateException("Không tìm thấy đơn xuất.");
+        }
+        if (order.getWarehouseId() != null) {
+            return order.getWarehouseId();
+        }
+        return warehouseRepository.findByWarehouseName(order.getWarehouseName())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy kho tương ứng với đơn xuất."))
+                .getWarehouseId();
     }
 
     private void transition(ExportOrder order, ExportStatus toStatus) {
