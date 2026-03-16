@@ -105,6 +105,18 @@
     margin-bottom: 12px;
 }
 
+.exl-filter-simple {
+    grid-template-columns: repeat(4, minmax(160px, 1fr));
+    background: #ffffff;
+}
+
+.exl-filter-simple .exl-field span {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.85rem;
+    color: #516173;
+}
+
 .exl-field {
     display: flex;
     flex-direction: column;
@@ -374,6 +386,10 @@
     .exl-filter-grid {
         grid-template-columns: repeat(4, minmax(120px, 1fr));
     }
+
+    .exl-filter-simple {
+        grid-template-columns: repeat(3, minmax(160px, 1fr));
+    }
 }
 
 @media (max-width: 860px) {
@@ -404,6 +420,10 @@
 
     .exl-filter-grid {
         grid-template-columns: repeat(2, minmax(120px, 1fr));
+    }
+
+    .exl-filter-simple {
+        grid-template-columns: repeat(2, minmax(160px, 1fr));
     }
 }
 

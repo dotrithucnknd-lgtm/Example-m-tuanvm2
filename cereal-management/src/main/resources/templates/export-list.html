@@ -56,7 +56,7 @@
                         <input type="hidden" name="viewRole" th:value="${viewRole}">
                     </form>
 
-                    <section class="exl-filter-grid">
+                    <section class="exl-filter-grid exl-filter-simple">
                         <label class="exl-field">
                             <span>Trạng thái</span>
                             <select class="exl-select" name="status" form="exportFilterForm">
@@ -105,36 +105,6 @@
                             <input type="checkbox" name="overdueSla" value="true" th:checked="${overdueSla}" form="exportFilterForm">
                             Chỉ hiển thị quá hạn SLA
                         </label>
-                    </section>
-
-                    <section class="exl-saved-view">
-                        <form class="exl-view-form" method="post" th:action="@{/exports/saved-views}">
-                            <input type="hidden" name="keyword" th:value="${keyword}">
-                            <input type="hidden" name="status" th:value="${status}">
-                            <input type="hidden" name="riskLevel" th:value="${riskLevel}">
-                            <input type="hidden" name="country" th:value="${country}">
-                            <input type="hidden" name="overdueSla" th:value="${overdueSla}">
-
-                            <label class="exl-field exl-field-inline">
-                                <span>Vai trò xem</span>
-                                <select class="exl-select" name="viewRole" required>
-                                    <option value="COMPLIANCE" th:selected="${viewRole == 'COMPLIANCE'}">Tuân thủ</option>
-                                    <option value="OPS" th:selected="${viewRole == 'OPS'}">Vận hành</option>
-                                    <option value="MANAGER" th:selected="${viewRole == 'MANAGER'}">Quản lý</option>
-                                </select>
-                            </label>
-
-                            <label class="exl-field exl-field-inline">
-                                <span>Chế độ xem đã lưu</span>
-                                <select class="exl-select js-auto-submit" name="savedViewId" form="exportFilterForm">
-                                    <option value="">Chọn bộ lọc đã lưu</option>
-                                    <option th:each="view : ${savedViews}" th:value="${view.id}" th:text="${view.viewName}"></option>
-                                </select>
-                            </label>
-
-                            <input class="exl-input exl-input-view" type="text" name="viewName" placeholder="Lưu bộ lọc hiện tại thành..." required>
-                            <button class="exl-btn exl-btn-secondary" type="submit">Lưu bộ lọc</button>
-                        </form>
                     </section>
 
                     <form id="bulkActionForm" th:action="@{/exports/bulk-action}" method="post">
