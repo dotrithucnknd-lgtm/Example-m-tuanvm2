@@ -610,7 +610,7 @@ public class ImportController {
             return false;
         }
         User user = userRepository.findByUsernameIgnoreCase(authentication.getName()).orElse(null);
-        if (user == null || user.getEmail() == null || user.getEmail().isBlank()) {
+        if (user == null) {
             return false;
         }
         Partner partner = partnerRepository.findByPartnerName(importRecord.getSupplierName()).orElse(null);
@@ -626,7 +626,15 @@ public class ImportController {
                 }
             }
         }
-        if (partner == null || partner.getContactInfo() == null) {
+        if (partner == null) {
+            return false;
+        }
+
+        if (user.getPartnerId() != null) {
+            return user.getPartnerId().equals(partner.getPartnerId());
+        }
+
+        if (user.getEmail() == null || user.getEmail().isBlank() || partner.getContactInfo() == null) {
             return false;
         }
         return partner.getContactInfo().trim().equalsIgnoreCase(user.getEmail().trim());
