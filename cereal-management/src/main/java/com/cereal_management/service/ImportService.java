@@ -211,6 +211,7 @@ public class ImportService {
             InventoryBatch batch = new InventoryBatch();
             batch.setProductId(productId);
             batch.setLocationId(location.getLocationId());
+            batch.setImportDetailId(detail.getImportDetailId());
             batch.setBatchCode(detail.getBatchCode());
             batch.setQuantity(normalizedQty);
             LocalDate baseDate = importRecord.getReceiveDate() == null ? importRecord.getImportDate() : importRecord.getReceiveDate();
