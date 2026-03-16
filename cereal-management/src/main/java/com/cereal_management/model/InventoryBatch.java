@@ -24,6 +24,9 @@ public class InventoryBatch {
     @Column(name = "location_id", nullable = false)
     private Long locationId;
 
+    @Column(name = "import_detail_id")
+    private Long importDetailId;
+
     @Column(name = "batch_code", length = 50)
     private String batchCode;
 
@@ -64,6 +67,14 @@ public class InventoryBatch {
 
     public void setLocationId(Long locationId) {
         this.locationId = locationId;
+    }
+
+    public Long getImportDetailId() {
+        return importDetailId;
+    }
+
+    public void setImportDetailId(Long importDetailId) {
+        this.importDetailId = importDetailId;
     }
 
     public String getBatchCode() {
