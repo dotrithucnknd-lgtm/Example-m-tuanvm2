@@ -15,39 +15,19 @@
     <div th:replace="fragments/sidebar :: sidebar"></div>
     <div class="dashboard-content">
         <main class="exl-shell">
-    <section class="exl-card">
-        <header class="exl-header">
-            <div>
-                <h1 class="exl-title">Bảng vận hành xuất hàng</h1>
-                <p class="exl-subtitle">Quản lý đơn xuất theo rủi ro, ngoại lệ và thao tác xử lý</p>
-            </div>
-            <div class="exl-header-actions">
-                <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER')"
-                   class="exl-btn exl-btn-primary" th:href="@{/export/create}">
-                    Tạo đơn xuất
-                </a>
-            </div>
-        </header>
-
-<div class="exp-shell">
-    <div class="exp-layout">
-        <div th:replace="fragments/sidebar :: sidebar"></div>
-        <div class="exp-content">
-            <div th:replace="fragments/export-taskbar :: taskbar('/export', 'Danh sách đơn xuất')"></div>
-            <main class="exl-shell">
-                <section class="exl-card">
-                    <header class="exl-header">
-                        <div class="exl-header-text">
-                            <h1 class="exl-title">Bảng vận hành xuất hàng</h1>
-                            <p class="exl-subtitle">Quản lý đơn xuất theo rủi ro, ngoại lệ và thao tác xử lý</p>
-                        </div>
-                        <div class="exl-header-actions">
-                            <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','WAREHOUSE_STAFF')"
-                               class="exl-btn exl-btn-primary" th:href="@{/export/create}">
-                                Tạo đơn xuất
-                            </a>
-                        </div>
-                    </header>
+            <section class="exl-card">
+                <header class="exl-header">
+                    <div class="exl-header-text">
+                        <h1 class="exl-title">Bảng vận hành xuất hàng</h1>
+                        <p class="exl-subtitle">Quản lý đơn xuất theo rủi ro, ngoại lệ và thao tác xử lý</p>
+                    </div>
+                    <div class="exl-header-actions">
+                        <a sec:authorize="hasAnyAuthority('ROLE_WAREHOUSE_MANAGER','WAREHOUSE_MANAGER','ROLE_WAREHOUSE_STAFF','WAREHOUSE_STAFF')"
+                           class="exl-btn exl-btn-primary" th:href="@{/export/create}">
+                            Tạo đơn xuất
+                        </a>
+                    </div>
+                </header>
 
                     <div class="exl-alert exl-alert-ok" th:if="${successMessage}" th:text="${successMessage}"></div>
                     <div class="exl-alert exl-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
@@ -249,10 +229,7 @@
                             Sau
                         </a>
                     </div>
-                </section>
-            </main>
-        </div>
-    </section>
+            </section>
         </main>
     </div>
 </div>
