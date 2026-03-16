@@ -927,6 +927,10 @@ body.inventory-page {
     gap: 0.6rem;
 }
 
+.inventory-sync-form {
+    margin: 0;
+}
+
 .action-btn {
     border: 1px solid #d7def0;
     background: var(--white);

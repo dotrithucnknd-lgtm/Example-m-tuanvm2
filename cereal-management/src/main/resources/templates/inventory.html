@@ -47,6 +47,15 @@
                     <i class="fas fa-file-export"></i>
                     Xuất kho
                 </a>
+                <form class="inventory-sync-form"
+                      th:action="@{/inventory/sync}"
+                      method="post"
+                      sec:authorize="hasRole('WAREHOUSE_MANAGER')">
+                    <button class="action-btn" type="submit">
+                        <i class="fas fa-arrows-rotate"></i>
+                        Đồng bộ tồn kho
+                    </button>
+                </form>
             </div>
         </header>
 

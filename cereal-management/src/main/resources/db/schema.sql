@@ -371,7 +371,16 @@ CREATE TABLE NOTIFICATION (
     title NVARCHAR(255) NOT NULL,
     content NVARCHAR(MAX) NOT NULL,
     type VARCHAR(20) NOT NULL, -- SYSTEM / MANAGEMENT / CRITICAL
-    created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+    created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    status VARCHAR(20) NOT NULL DEFAULT 'OPEN',
+    target_role VARCHAR(30),
+    read_by BIGINT NULL,
+    read_at DATETIME2 NULL,
+    processed_by BIGINT NULL,
+    processed_at DATETIME2 NULL,
+    digest_key VARCHAR(120),
+    source_type VARCHAR(50),
+    source_id BIGINT
 );
 
 CREATE TABLE WEATHER_DATA (
@@ -421,5 +430,9 @@ CREATE TABLE audit_log (
     new_value NVARCHAR(MAX),
     ip_address NVARCHAR(45),
     created_at DATETIME2 DEFAULT SYSDATETIME(),
-    CONSTRAINT FK_AUDIT_USER FOREIGN KEY (user_id) REFERENCES [USER](user_id)
+    warning_ignored BIT NOT NULL DEFAULT 0,
+    warning_ignored_by BIGINT NULL,
+    warning_ignored_at DATETIME2 NULL,
+    CONSTRAINT FK_AUDIT_USER FOREIGN KEY (user_id) REFERENCES [USER](user_id),
+    CONSTRAINT FK_AUDIT_WARNING_IGNORED_BY FOREIGN KEY (warning_ignored_by) REFERENCES [USER](user_id)
 );

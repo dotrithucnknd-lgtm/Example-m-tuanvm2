@@ -36,6 +36,7 @@ import com.cereal_management.repository.UserRoleRepository;
 import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ImportService;
+import com.cereal_management.service.NotificationService;
 import com.cereal_management.service.TransactionAnomalyService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -68,6 +69,9 @@ public class ImportController {
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private NotificationService notificationService;
 
     @Autowired
     private TransactionAnomalyService transactionAnomalyService;
@@ -476,8 +480,22 @@ public class ImportController {
             }
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "IMPORT_APPROVE",
+                    "Duyệt đơn nhập thất bại (ID " + importId + "): " + ex.getMessage(),
+                    "WAREHOUSE_STAFF",
+                    "IMPORT_ORDER",
+                    importId
+            );
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("error", "Loi khi duyet don nhap: " + ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "IMPORT_APPROVE",
+                    "Duyệt đơn nhập thất bại (ID " + importId + "): " + ex.getMessage(),
+                    "WAREHOUSE_STAFF",
+                    "IMPORT_ORDER",
+                    importId
+            );
         }
         return "redirect:/import/" + importId;
     }
@@ -508,8 +526,22 @@ public class ImportController {
             }
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "IMPORT_COMPLETE",
+                    "Hoàn tất nhập thất bại (ID " + importId + "): " + ex.getMessage(),
+                    "WAREHOUSE_STAFF",
+                    "IMPORT_ORDER",
+                    importId
+            );
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("error", "Loi khi hoan tat don nhap: " + ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "IMPORT_COMPLETE",
+                    "Hoàn tất nhập thất bại (ID " + importId + "): " + ex.getMessage(),
+                    "WAREHOUSE_STAFF",
+                    "IMPORT_ORDER",
+                    importId
+            );
         }
         return "redirect:/import/" + importId;
     }

@@ -31,6 +31,7 @@ import com.cereal_management.repository.UserRepository;
 import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ExportListFeatureService;
 import com.cereal_management.service.ExportOrderService;
+import com.cereal_management.service.NotificationService;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -57,19 +58,22 @@ public class ExportListController {
     private final ExportSavedViewRepository exportSavedViewRepository;
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
+    private final NotificationService notificationService;
 
     public ExportListController(
             ExportOrderService exportOrderService,
             ExportListFeatureService exportListFeatureService,
             ExportSavedViewRepository exportSavedViewRepository,
             UserRepository userRepository,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            NotificationService notificationService
     ) {
         this.exportOrderService = exportOrderService;
         this.exportListFeatureService = exportListFeatureService;
         this.exportSavedViewRepository = exportSavedViewRepository;
         this.userRepository = userRepository;
         this.auditLogService = auditLogService;
+        this.notificationService = notificationService;
     }
 
     @GetMapping
@@ -219,6 +223,13 @@ public class ExportListController {
             }
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "EXPORT_SUBMIT",
+                    "Gửi duyệt đơn xuất thất bại (ID " + id + "): " + ex.getMessage(),
+                    "WAREHOUSE_STAFF",
+                    "EXPORT_ORDER",
+                    id
+            );
         }
         return "redirect:/exports/" + id;
     }
@@ -249,6 +260,13 @@ public class ExportListController {
             }
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "EXPORT_COMPLETE",
+                    "Hoàn tất đơn xuất thất bại (ID " + id + "): " + ex.getMessage(),
+                    "WAREHOUSE_MANAGER",
+                    "EXPORT_ORDER",
+                    id
+            );
         }
         return "redirect:/exports";
     }
@@ -274,6 +292,13 @@ public class ExportListController {
             }
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "EXPORT_CANCEL",
+                    "Hủy đơn xuất thất bại (ID " + id + "): " + ex.getMessage(),
+                    "WAREHOUSE_MANAGER",
+                    "EXPORT_ORDER",
+                    id
+            );
         }
         return "redirect:/exports/" + id;
     }
@@ -388,6 +413,13 @@ public class ExportListController {
             }
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "EXPORT_APPROVE",
+                    "Duyệt đơn xuất thất bại (ID " + id + "): " + ex.getMessage(),
+                    "WAREHOUSE_MANAGER",
+                    "EXPORT_ORDER",
+                    id
+            );
         }
         return "redirect:/exports";
     }

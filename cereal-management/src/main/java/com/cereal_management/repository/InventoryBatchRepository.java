@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.cereal_management.dto.InventoryBatchRowView;
+import com.cereal_management.dto.InventorySnapshotAggregate;
 import com.cereal_management.model.InventoryBatch;
 
 public interface InventoryBatchRepository extends JpaRepository<InventoryBatch, Long> {
@@ -103,4 +104,17 @@ public interface InventoryBatchRepository extends JpaRepository<InventoryBatch, 
             @Param("dateTo") java.time.LocalDate dateTo,
             Pageable pageable
     );
+
+    @Query(
+            value = """
+                    SELECT b.product_id AS productId,
+                           l.warehouse_id AS warehouseId,
+                           COALESCE(SUM(b.quantity), 0) AS totalQuantity
+                    FROM INVENTORY_BATCH b
+                    INNER JOIN STORAGE_LOCATION l ON l.location_id = b.location_id
+                    GROUP BY b.product_id, l.warehouse_id
+                    """,
+            nativeQuery = true
+    )
+    List<InventorySnapshotAggregate> aggregateQuantityByProductAndWarehouse();
 }

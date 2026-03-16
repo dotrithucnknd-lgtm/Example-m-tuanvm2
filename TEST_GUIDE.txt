@@ -1,0 +1,119 @@
+TEST GUIDE - CEREAL MANAGEMENT (LOCAL)
+======================================
+
+0) PREP
+- Database: SQL Server (DB_VERSION2 or your configured DB).
+- Run seed file:
+  cereal-management/src/main/resources/db/seed-local.sql
+
+1) LOGIN (GMAIL ONLY)
+- manager@gmail.com / manager123  (ROLE_WAREHOUSE_MANAGER)
+- admin@gmail.com and staff@gmail.com exist in seed.
+  If you do NOT know their password, reset to a known value:
+
+  -- Example reset to password123 (bcrypt):
+  UPDATE [USER]
+  SET password = '$2a$10$slYQmyNdGzin7olVN3p5Be7DlH.PKZbv5H8KnzzVgXXbVxzy7KLKA'
+  WHERE email IN ('admin@gmail.com', 'staff@gmail.com');
+
+  Then login with password123.
+
+2) PUBLIC PRODUCT LIST (NO LOGIN)
+- URL: /products/public
+- Filters:
+  - search: RICE, CORN, WHEAT
+  - category: Grain, Flour, Noodle, Dry, Other
+  - status: ACTIVE
+- Expected: many products from seed (RICE-01..RICE-10, CORN-01, WHEAT-01, etc).
+
+3) PRODUCT CREATE + APPROVAL
+- Login as staff@gmail.com (ROLE_WAREHOUSE_STAFF)
+- URL: /add-form (or /products/add-form)
+- Create a new product with an image.
+  - Staff -> status PENDING
+- Login as manager@gmail.com
+- URL: /products/approval
+- Approve the product -> it should appear in /products/public.
+
+4) INVENTORY LIST + ADJUST + SYNC
+- Login as manager@gmail.com or staff@gmail.com
+- URL: /inventory
+- You should see batches:
+  - BATCH-RICE-001, BATCH-RICE-002, BATCH-CORN-001, BATCH-WHEAT-001
+- Test adjust:
+  - enter +10 or -10 in "Dieu chinh" and save.
+- Manager only: click "Dong bo ton kho".
+  - It recalculates INVENTORY_SNAPSHOT from INVENTORY_BATCH.
+
+5) IMPORT ORDERS
+- URL: /import
+- Seeded invoices (many statuses):
+  - INV-IMPORT-001 (CREATED)
+  - INV-IMPORT-002 (PROCESSING)
+  - INV-IMPORT-003 (PROCESSING)
+  - INV-IMPORT-004 (COMPLETED)
+  - plus IMP-TST-001..IMP-TST-006 and more
+- Create a new import order and complete it to test snapshot updates.
+
+6) EXPORT ORDERS
+- URL: /export
+- Seeded export codes:
+  - EXP-DRAFT-001
+  - EXP-APPROVED-001
+  - EXP-PROGRESS-001
+  - EXP-COMPLETED-001
+- Try submit/approve flows as manager/staff.
+
+7) EXPORT RESERVATION (DB SEED)
+- EXPORT_RESERVATION created for:
+  - EXP-APPROVED-001 (RICE + CORN)
+  - EXP-DRAFT-001 (RICE)
+- Verify with SQL:
+  SELECT * FROM EXPORT_RESERVATION;
+
+8) EXPORT COMPLIANCE ISSUE (DB SEED)
+- Issues created for:
+  - EXP-APPROVED-001 (DOC_MISSING)
+  - EXP-DRAFT-001 (HS_CODE)
+- Verify with SQL:
+  SELECT * FROM EXPORT_COMPLIANCE_ISSUE;
+
+9) AUDIT LOG
+- URL: /audit-logs
+- There are seeded audit rows + runtime logs from actions.
+- Warning badge appears when "warning=" exists in old/new value.
+- Manager can click "Bo qua" (ignore warning).
+
+10) NOTIFICATIONS
+- URL: /notifications
+- Seeded system notification exists.
+- You can also call: /notifications/test-create
+
+11) SETTINGS (ADMIN ONLY)
+- URL: /settings
+- Seeded settings:
+  - inventory.max.threshold.<productId> for RICE-01 / CORN-01 / WHEAT-01
+- Test rule:
+  - Try importing quantity that makes total exceed the max threshold.
+  - ImportService should block with error.
+
+12) WEATHER + SYSTEM ALERTS (DB SEED)
+- /weather uses API (not seed data).
+- Seeded WEATHER_DATA + SYSTEM_ALERT for testing DB:
+  SELECT * FROM WEATHER_DATA;
+  SELECT * FROM SYSTEM_ALERT;
+
+13) QUALITY CHECK + INVENTORY DAMAGE (DB SEED)
+- QUALITY_CHECK sample rows for:
+  - BATCH-RICE-001 (Passed)
+  - BATCH-CORN-001 (Rejected)
+- INVENTORY_DAMAGE sample rows for:
+  - RICE-01 @ Kho Ha Noi A
+  - CORN-01 @ Kho Ha Noi B
+- Verify with SQL:
+  SELECT * FROM QUALITY_CHECK;
+  SELECT * FROM INVENTORY_DAMAGE;
+
+NOTES
+- Login requires Gmail accounts.
+- If UI for some tables is missing, use SQL queries above to verify.

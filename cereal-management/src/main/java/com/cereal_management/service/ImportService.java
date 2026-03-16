@@ -214,6 +214,7 @@ public class ImportService {
             batch.setImportDetailId(detail.getImportDetailId());
             batch.setBatchCode(detail.getBatchCode());
             batch.setQuantity(normalizedQty);
+            batch.setReservedQuantity(0);
             LocalDate baseDate = importRecord.getReceiveDate() == null ? importRecord.getImportDate() : importRecord.getReceiveDate();
             batch.setImportDate(baseDate);
             batch.setExpiryDate(detail.getExpiryDate());

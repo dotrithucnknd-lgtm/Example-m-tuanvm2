@@ -2,6 +2,7 @@ package com.cereal_management.repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -10,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.cereal_management.model.ExportOrder;
+import com.cereal_management.model.ExportStatus;
 
 @Repository
 public interface ExportOrderRepository extends JpaRepository<ExportOrder, Long>, JpaSpecificationExecutor<ExportOrder> {
@@ -43,5 +45,14 @@ public interface ExportOrderRepository extends JpaRepository<ExportOrder, Long>,
     Long findTotalExportedQuantityBetween(
             @Param("startDateTime") LocalDateTime startDateTime,
             @Param("endDateTimeExclusive") LocalDateTime endDateTimeExclusive
+    );
+
+    List<ExportOrder> findTop8ByStatusInOrderByCreatedDateDesc(List<ExportStatus> statuses);
+
+    List<ExportOrder> findTop8ByStatusOrderByCreatedDateDesc(ExportStatus status);
+
+    List<ExportOrder> findTop8ByCreatedDateBetweenOrderByCreatedDateDesc(
+            LocalDateTime startDateTime,
+            LocalDateTime endDateTimeExclusive
     );
 }

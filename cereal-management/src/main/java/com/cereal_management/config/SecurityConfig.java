@@ -31,6 +31,7 @@ public class SecurityConfig {
                         "/login-old",
                         "/about",
                         "/publicProduct",
+                        "/products/public",
                         "/css/**",
                         "/js/**",
                         "/images/**",

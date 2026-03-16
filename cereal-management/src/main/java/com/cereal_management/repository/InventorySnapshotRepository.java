@@ -3,7 +3,9 @@ package com.cereal_management.repository;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
+import com.cereal_management.dto.InventorySnapshotPairView;
 import com.cereal_management.model.InventorySnapshot;
 
 /**
@@ -18,4 +20,12 @@ public interface InventorySnapshotRepository extends JpaRepository<InventorySnap
             Long productId,
             Long warehouseId
     );
+
+    @Query("""
+            SELECT s.productId AS productId,
+                   s.warehouseId AS warehouseId
+            FROM InventorySnapshot s
+            GROUP BY s.productId, s.warehouseId
+            """)
+    java.util.List<InventorySnapshotPairView> findDistinctProductWarehousePairs();
 }

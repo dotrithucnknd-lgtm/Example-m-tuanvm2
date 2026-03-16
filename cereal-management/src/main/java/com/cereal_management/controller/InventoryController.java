@@ -34,6 +34,7 @@ import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.repository.StorageLocationRepository;
 import com.cereal_management.repository.UserRepository;
 import com.cereal_management.repository.WarehouseRepository;
+import com.cereal_management.service.InventorySyncService;
 
 /**
  * InventoryController - Xu ly trang quan ly hang ton kho.
@@ -63,6 +64,9 @@ public class InventoryController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private InventorySyncService inventorySyncService;
 
     /**
      * Hien thi ton kho theo warehouse/product/batch.
@@ -246,6 +250,24 @@ public class InventoryController {
 
         redirectAttributes.addFlashAttribute("toastType", "success");
         redirectAttributes.addFlashAttribute("toastMessage", "Điều chỉnh tồn kho thành công.");
+        return "redirect:/inventory";
+    }
+
+    /**
+     * Dong bo snapshot ton kho theo batch (manager only).
+     */
+    @PostMapping("/sync")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public String syncInventorySnapshots(RedirectAttributes redirectAttributes) {
+        InventorySyncService.InventorySyncResult result = inventorySyncService.syncSnapshotsFromBatches();
+        String message = String.format(
+                "Đã đồng bộ tồn kho: tạo mới %d, cập nhật %d, đặt về 0: %d.",
+                result.created(),
+                result.updated(),
+                result.zeroed()
+        );
+        redirectAttributes.addFlashAttribute("toastType", "success");
+        redirectAttributes.addFlashAttribute("toastMessage", message);
         return "redirect:/inventory";
     }
 

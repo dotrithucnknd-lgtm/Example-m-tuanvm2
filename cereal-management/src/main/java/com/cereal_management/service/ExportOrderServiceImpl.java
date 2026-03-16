@@ -42,6 +42,7 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
     private final InventoryReservationService inventoryReservationService;
+    private final NotificationService notificationService;
 
     public ExportOrderServiceImpl(
             ExportOrderRepository exportOrderRepository,
@@ -52,7 +53,8 @@ public class ExportOrderServiceImpl implements ExportOrderService {
             WarehouseRepository warehouseRepository,
             ProductRepository productRepository,
             UserRepository userRepository,
-            InventoryReservationService inventoryReservationService
+            InventoryReservationService inventoryReservationService,
+            NotificationService notificationService
     ) {
         this.exportOrderRepository = exportOrderRepository;
         this.exportOrderItemRepository = exportOrderItemRepository;
@@ -63,6 +65,7 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.inventoryReservationService = inventoryReservationService;
+        this.notificationService = notificationService;
     }
 
     @Override
@@ -200,6 +203,13 @@ public class ExportOrderServiceImpl implements ExportOrderService {
                     })
                     .sum();
             if (available < required) {
+                notificationService.createExportShortageAlert(
+                        order.getExportCode(),
+                        item.getProductId(),
+                        product == null ? null : product.getProductName(),
+                        required,
+                        available
+                );
                 throw new IllegalStateException("Tồn kho không đủ cho sản phẩm ID: " + item.getProductId());
             }
         }
@@ -235,6 +245,13 @@ public class ExportOrderServiceImpl implements ExportOrderService {
                 remaining -= deduct;
             }
             if (remaining > 0) {
+                notificationService.createExportShortageAlert(
+                        order.getExportCode(),
+                        item.getProductId(),
+                        product == null ? null : product.getProductName(),
+                        remaining,
+                        0
+                );
                 throw new IllegalStateException("Tồn kho không đủ cho sản phẩm ID: " + item.getProductId());
             }
         }

@@ -42,6 +42,15 @@ public class AuditLog {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    @Column(name = "warning_ignored")
+    private Boolean warningIgnored;
+
+    @Column(name = "warning_ignored_by")
+    private Long warningIgnoredBy;
+
+    @Column(name = "warning_ignored_at")
+    private LocalDateTime warningIgnoredAt;
+
     protected AuditLog() {
     }
 
@@ -62,6 +71,7 @@ public class AuditLog {
         this.newValue = newValue;
         this.ipAddress = ipAddress;
         this.createdAt = LocalDateTime.now();
+        this.warningIgnored = Boolean.FALSE;
     }
 
     public Long getAuditId() {
@@ -134,5 +144,29 @@ public class AuditLog {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Boolean getWarningIgnored() {
+        return warningIgnored;
+    }
+
+    public void setWarningIgnored(Boolean warningIgnored) {
+        this.warningIgnored = warningIgnored;
+    }
+
+    public Long getWarningIgnoredBy() {
+        return warningIgnoredBy;
+    }
+
+    public void setWarningIgnoredBy(Long warningIgnoredBy) {
+        this.warningIgnoredBy = warningIgnoredBy;
+    }
+
+    public LocalDateTime getWarningIgnoredAt() {
+        return warningIgnoredAt;
+    }
+
+    public void setWarningIgnoredAt(LocalDateTime warningIgnoredAt) {
+        this.warningIgnoredAt = warningIgnoredAt;
     }
 }

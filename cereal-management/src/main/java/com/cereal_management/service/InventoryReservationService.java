@@ -33,6 +33,7 @@ public class InventoryReservationService {
     private final InventorySnapshotRepository inventorySnapshotRepository;
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public InventoryReservationService(
             InventoryBatchRepository inventoryBatchRepository,
@@ -40,7 +41,8 @@ public class InventoryReservationService {
             InventoryTransactionRepository inventoryTransactionRepository,
             InventorySnapshotRepository inventorySnapshotRepository,
             ProductRepository productRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            NotificationService notificationService
     ) {
         this.inventoryBatchRepository = inventoryBatchRepository;
         this.exportReservationRepository = exportReservationRepository;
@@ -48,6 +50,7 @@ public class InventoryReservationService {
         this.inventorySnapshotRepository = inventorySnapshotRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -85,6 +88,13 @@ public class InventoryReservationService {
                     .mapToLong(Integer::longValue)
                     .sum();
             if (available < required) {
+                notificationService.createExportShortageAlert(
+                        order.getExportCode(),
+                        item.getProductId(),
+                        product == null ? null : product.getProductName(),
+                        required,
+                        available
+                );
                 throw new IllegalStateException("Tồn kho khả dụng không đủ cho sản phẩm ID: " + item.getProductId());
             }
         }
@@ -121,6 +131,13 @@ public class InventoryReservationService {
                 remaining -= reserveQty;
             }
             if (remaining > 0) {
+                notificationService.createExportShortageAlert(
+                        order.getExportCode(),
+                        item.getProductId(),
+                        product == null ? null : product.getProductName(),
+                        remaining,
+                        0
+                );
                 throw new IllegalStateException("Tồn kho khả dụng không đủ cho sản phẩm ID: " + item.getProductId());
             }
         }
@@ -173,6 +190,16 @@ public class InventoryReservationService {
             int currentQty = batch.getQuantity() == null ? 0 : batch.getQuantity();
             int currentReserved = batch.getReservedQuantity() == null ? 0 : batch.getReservedQuantity();
             if (currentQty < qty) {
+                String productName = productRepository.findById(reservation.getProductId())
+                        .map(Product::getProductName)
+                        .orElse(null);
+                notificationService.createExportShortageAlert(
+                        order.getExportCode(),
+                        reservation.getProductId(),
+                        productName,
+                        qty,
+                        currentQty
+                );
                 throw new IllegalStateException("Tồn batch không đủ để hoàn tất.");
             }
             batch.setQuantity(currentQty - qty);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,8 +16,17 @@
         <div class="dashboard-content">
             <div class="container">
         <section class="audit-head">
-            <h1>Nhật ký hoạt động (Audit Log)</h1>
+            <h1>Nhật ký hệ thống (Audit Log)</h1>
             <p>Theo dõi thao tác người dùng, thực thể bị tác động và dữ liệu trước/sau khi thay đổi.</p>
+        </section>
+
+        <section class="audit-warning" th:if="${warningCount > 0}">
+            <div class="audit-warning-card">
+                <div class="audit-warning-title">
+                    Hiện tại có <span th:text="${warningCount}">0</span> cảnh báo.
+                </div>
+                <div class="audit-warning-sub">Quản lý có thể bỏ qua cảnh báo tại từng dòng trong bảng.</div>
+            </div>
         </section>
 
         <section class="audit-filter">
@@ -74,16 +83,19 @@
                     <th>IP</th>
                     <th>Giá trị cũ</th>
                     <th>Giá trị mới</th>
+                    <th>Cảnh báo</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="log : ${auditLogs}"
-                    th:classappend="${(log.newValue != null and #strings.containsIgnoreCase(log.newValue, 'warning=')) or (log.oldValue != null and #strings.containsIgnoreCase(log.oldValue, 'warning='))} ? 'row-warning'">
+                    th:with="hasWarning=${(log.newValue != null and #strings.containsIgnoreCase(log.newValue, 'warning=')) or (log.oldValue != null and #strings.containsIgnoreCase(log.oldValue, 'warning='))},
+                             activeWarning=${hasWarning and !(log.warningIgnored == true)}"
+                    th:classappend="${activeWarning} ? 'row-warning'">
                     <td th:text="${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')}">01/01/2026 10:00:00</td>
                     <td th:text="${log.userId}">1</td>
                     <td>
                         <span class="chip"
-                              th:classappend="${(log.newValue != null and #strings.containsIgnoreCase(log.newValue, 'warning=')) or (log.oldValue != null and #strings.containsIgnoreCase(log.oldValue, 'warning='))} ? ' chip-warning'"
+                              th:classappend="${activeWarning} ? ' chip-warning'"
                               th:text="${log.action}">CREATE</span>
                     </td>
                     <td th:text="${log.entityName}">IMPORT_ORDER</td>
@@ -91,9 +103,21 @@
                     <td th:text="${log.ipAddress}">127.0.0.1</td>
                     <td class="cell-mono" th:text="${log.oldValue}">cũ</td>
                     <td class="cell-mono" th:text="${log.newValue}">mới</td>
+                    <td class="warning-cell">
+                        <span th:if="${!hasWarning}" class="warning-none">-</span>
+                        <span th:if="${activeWarning}" class="chip chip-warning">Cảnh báo</span>
+                        <span th:if="${hasWarning and !activeWarning}" class="chip chip-muted">Đã bỏ qua</span>
+                        <form th:if="${activeWarning}" sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')"
+                              method="post" class="warning-action-form"
+                              th:action="@{/audit-logs/{auditId}/ignore(auditId=${log.auditId})}">
+                            <input type="hidden" name="redirectTo"
+                                   th:value="${currentUrl}">
+                            <button type="submit" class="btn-ignore">Bỏ qua</button>
+                        </form>
+                    </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(auditLogs)}">
-                    <td colspan="8" class="empty">Không có bản ghi audit phù hợp bộ lọc.</td>
+                    <td colspan="9" class="empty">Không có bản ghi audit phù hợp bộ lọc.</td>
                 </tr>
                 </tbody>
             </table>

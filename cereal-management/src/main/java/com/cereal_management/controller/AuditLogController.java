@@ -19,7 +19,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import com.cereal_management.model.AuditLog;
 import com.cereal_management.service.AuditLogService;
@@ -43,12 +47,22 @@ public class AuditLogController {
             @RequestParam(required = false) String action,
             @RequestParam(required = false) String entityName,
             @RequestParam(defaultValue = "false") boolean warningOnly,
-            Model model
+            Model model,
+            HttpServletRequest request
     ) {
-        model.addAttribute(
-                "auditLogs",
-                auditLogService.getAuditLogs(logDate, fromDate, toDate, userId, action, entityName, warningOnly)
+        List<AuditLog> auditLogs = auditLogService.getAuditLogs(
+                logDate,
+                fromDate,
+                toDate,
+                userId,
+                action,
+                entityName,
+                warningOnly
         );
+        long warningCount = auditLogs.stream().filter(this::isWarningActive).count();
+
+        model.addAttribute("auditLogs", auditLogs);
+        model.addAttribute("warningCount", warningCount);
         model.addAttribute("logDate", logDate);
         model.addAttribute("fromDate", fromDate);
         model.addAttribute("toDate", toDate);
@@ -56,7 +70,17 @@ public class AuditLogController {
         model.addAttribute("action", action);
         model.addAttribute("entityName", entityName);
         model.addAttribute("warningOnly", warningOnly);
+        model.addAttribute("currentUrl", buildCurrentUrl(request));
         return "audit-logs";
+    }
+
+    @PostMapping({"/audit-logs/{auditId}/ignore", "/settings/audit-logs/{auditId}/ignore"})
+    public String ignoreWarning(
+            @PathVariable("auditId") Long auditId,
+            @RequestParam(value = "redirectTo", required = false) String redirectTo
+    ) {
+        auditLogService.ignoreWarningForCurrentUser(auditId);
+        return "redirect:" + safeRedirect(redirectTo);
     }
 
     @GetMapping({"/audit-logs/export", "/settings/audit-logs/export"})
@@ -108,7 +132,7 @@ public class AuditLogController {
                 row.createCell(6).setCellValue(safe(log.getIpAddress()));
                 row.createCell(7).setCellValue(safe(log.getOldValue()));
                 row.createCell(8).setCellValue(safe(log.getNewValue()));
-                row.createCell(9).setCellValue(hasWarning(log) ? "YES" : "NO");
+                row.createCell(9).setCellValue(warningLabel(log));
                 rowIndex++;
             }
 
@@ -131,6 +155,17 @@ public class AuditLogController {
         String oldValue = log.getOldValue() == null ? "" : log.getOldValue().toLowerCase();
         String newValue = log.getNewValue() == null ? "" : log.getNewValue().toLowerCase();
         return oldValue.contains("warning=") || newValue.contains("warning=");
+    }
+
+    private boolean isWarningActive(AuditLog log) {
+        return hasWarning(log) && !Boolean.TRUE.equals(log.getWarningIgnored());
+    }
+
+    private String warningLabel(AuditLog log) {
+        if (!hasWarning(log)) {
+            return "NO";
+        }
+        return Boolean.TRUE.equals(log.getWarningIgnored()) ? "IGNORED" : "YES";
     }
 
     private String safe(String value) {
@@ -156,5 +191,28 @@ public class AuditLogController {
             return "audit-log-" + from + "-to-" + to + ".xlsx";
         }
         return "audit-log-all.xlsx";
+    }
+
+    private String buildCurrentUrl(HttpServletRequest request) {
+        if (request == null) {
+            return "/audit-logs";
+        }
+        String uri = request.getRequestURI();
+        String query = request.getQueryString();
+        if (query == null || query.isBlank()) {
+            return uri;
+        }
+        return uri + "?" + query;
+    }
+
+    private String safeRedirect(String redirectTo) {
+        if (redirectTo == null || redirectTo.isBlank()) {
+            return "/audit-logs";
+        }
+        String trimmed = redirectTo.trim();
+        if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+            return "/audit-logs";
+        }
+        return trimmed;
     }
 }

@@ -25,11 +25,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import jakarta.servlet.http.HttpServletRequest;
 
 import com.cereal_management.model.Product;
 import com.cereal_management.model.User;
 import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.repository.UserRepository;
+import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.CountryService;
 
 @Controller
@@ -43,6 +45,9 @@ public class ProductController {
 
     @Autowired
     private CountryService countryService;
+
+    @Autowired
+    private AuditLogService auditLogService;
 
     private static final String UPLOAD_DIR = "public/images/products/";
     private static final Map<String, String> CATEGORY_OPTIONS = buildCategoryOptions();
@@ -135,6 +140,7 @@ public class ProductController {
             @RequestParam String unit,
             @RequestParam String origin,
             @RequestParam(required = false) MultipartFile productImage,
+            HttpServletRequest request,
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
 
@@ -211,6 +217,25 @@ public class ProductController {
             // Lưu sản phẩm
             productRepository.save(product);
 
+            try {
+                String newValue = "code=" + product.getProductCode()
+                        + "; name=" + product.getProductName()
+                        + "; category=" + product.getCategory()
+                        + "; unit=" + product.getUnit()
+                        + "; origin=" + product.getOrigin()
+                        + "; approvalStatus=" + product.getApprovalStatus();
+                auditLogService.createForCurrentUser(
+                        "CREATE_PRODUCT",
+                        "PRODUCT",
+                        product.getProductId(),
+                        null,
+                        newValue,
+                        request == null ? null : request.getRemoteAddr()
+                );
+            } catch (Exception ex) {
+                // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.
+            }
+
             // Thông báo thành công
             if (isManager) {
                 redirectAttributes.addFlashAttribute("success",
@@ -261,12 +286,27 @@ public class ProductController {
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String approveProduct(
             @PathVariable Long id,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
         try {
             Product product = productRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("Product not found"));
+            String oldStatus = product.getApprovalStatus();
             product.setApprovalStatus("APPROVED");
             productRepository.save(product);
+
+            try {
+                auditLogService.createForCurrentUser(
+                        "APPROVE_PRODUCT",
+                        "PRODUCT",
+                        id,
+                        "approval_status=" + oldStatus,
+                        "approval_status=APPROVED",
+                        request == null ? null : request.getRemoteAddr()
+                );
+            } catch (Exception ex) {
+                // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.
+            }
 
             redirectAttributes.addFlashAttribute("success",
                     "Sản phẩm '" + product.getProductName() + "' được duyệt thành công!");
@@ -284,12 +324,27 @@ public class ProductController {
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String rejectProduct(
             @PathVariable Long id,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
         try {
             Product product = productRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("Product not found"));
+            String oldStatus = product.getApprovalStatus();
             product.setApprovalStatus("REJECTED");
             productRepository.save(product);
+
+            try {
+                auditLogService.createForCurrentUser(
+                        "REJECT_PRODUCT",
+                        "PRODUCT",
+                        id,
+                        "approval_status=" + oldStatus,
+                        "approval_status=REJECTED",
+                        request == null ? null : request.getRemoteAddr()
+                );
+            } catch (Exception ex) {
+                // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.
+            }
 
             redirectAttributes.addFlashAttribute("success",
                     "Sản phẩm '" + product.getProductName() + "' bị từ chối!");

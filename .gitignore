@@ -1,6 +1,10 @@
 # Maven
 cereal-management/target/
 
+# Runtime data / logs
+uploads/
+cereal-management/boot-run.err.log
+
 # IDE
 .vscode/
 .idea/

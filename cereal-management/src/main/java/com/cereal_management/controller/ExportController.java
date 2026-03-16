@@ -31,6 +31,7 @@ import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ExportFormService;
 import com.cereal_management.service.ExportOrderService;
 import com.cereal_management.service.InventoryReservationService;
+import com.cereal_management.service.NotificationService;
 import com.cereal_management.service.TransactionAnomalyService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -51,6 +52,7 @@ public class ExportController {
     private final InventoryReservationService inventoryReservationService;
     private final AuditLogService auditLogService;
     private final TransactionAnomalyService transactionAnomalyService;
+    private final NotificationService notificationService;
 
     public ExportController(
             ExportFormService exportFormService,
@@ -61,7 +63,8 @@ public class ExportController {
             ProductRepository productRepository,
             InventoryReservationService inventoryReservationService,
             AuditLogService auditLogService,
-            TransactionAnomalyService transactionAnomalyService
+            TransactionAnomalyService transactionAnomalyService,
+            NotificationService notificationService
     ) {
         this.exportFormService = exportFormService;
         this.exportOrderService = exportOrderService;
@@ -72,6 +75,7 @@ public class ExportController {
         this.inventoryReservationService = inventoryReservationService;
         this.auditLogService = auditLogService;
         this.transactionAnomalyService = transactionAnomalyService;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -167,6 +171,7 @@ public class ExportController {
             Authentication authentication,
             HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
+        String targetRole = hasManagerOrAdmin(authentication) ? "WAREHOUSE_MANAGER" : "WAREHOUSE_STAFF";
         try {
             ExportOrder order;
             if (orderId != null) {
@@ -228,6 +233,22 @@ public class ExportController {
             redirectAttributes.addFlashAttribute("successMessage", message);
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "EXPORT_DRAFT",
+                    "Lưu bản nháp đơn xuất thất bại (" + exportCode + "): " + ex.getMessage(),
+                    targetRole,
+                    "EXPORT_ORDER",
+                    orderId
+            );
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Lỗi khi lưu bản nháp: " + ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "EXPORT_DRAFT",
+                    "Lưu bản nháp đơn xuất thất bại (" + exportCode + "): " + ex.getMessage(),
+                    targetRole,
+                    "EXPORT_ORDER",
+                    orderId
+            );
         }
         return "redirect:/export";
     }
@@ -251,8 +272,10 @@ public class ExportController {
             Authentication authentication,
             HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
+        boolean managerOrAdmin = hasManagerOrAdmin(authentication);
+        String targetRole = managerOrAdmin ? "WAREHOUSE_MANAGER" : "WAREHOUSE_STAFF";
         try {
-            ExportStatus initialStatus = hasManagerOrAdmin(authentication)
+            ExportStatus initialStatus = managerOrAdmin
                     ? ExportStatus.APPROVED
                     : ExportStatus.PENDING_APPROVAL;
             ExportOrder order;
@@ -320,6 +343,22 @@ public class ExportController {
             redirectAttributes.addFlashAttribute("successMessage", msg);
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "EXPORT_SUBMIT",
+                    "Gửi duyệt đơn xuất thất bại (" + exportCode + "): " + ex.getMessage(),
+                    targetRole,
+                    "EXPORT_ORDER",
+                    orderId
+            );
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Lỗi khi gửi duyệt: " + ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "EXPORT_SUBMIT",
+                    "Gửi duyệt đơn xuất thất bại (" + exportCode + "): " + ex.getMessage(),
+                    targetRole,
+                    "EXPORT_ORDER",
+                    orderId
+            );
         }
         return "redirect:/export";
     }

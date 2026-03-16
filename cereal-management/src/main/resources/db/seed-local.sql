@@ -1035,3 +1035,228 @@ BEGIN
     WHERE e.export_code = 'EXP-COMPLETED-001' AND p.product_code = 'CORN-01';
 END;
 
+/* ========================================
+   17) SYSTEM SETTING (INVENTORY THRESHOLDS)
+   ======================================== */
+DECLARE @InventorySettingSeed TABLE (
+    product_code VARCHAR(50),
+    max_value INT,
+    description NVARCHAR(255)
+);
+
+INSERT INTO @InventorySettingSeed(product_code, max_value, description)
+VALUES
+    ('RICE-01', 5000, N'Ngưỡng tồn tối đa cho Gạo ST25'),
+    ('CORN-01', 4000, N'Ngưỡng tồn tối đa cho Bắp hạt khô'),
+    ('WHEAT-01', 3500, N'Ngưỡng tồn tối đa cho Lúa mì');
+
+INSERT INTO SYSTEM_SETTING(group_name, key_name, setting_value, data_type, status, description)
+SELECT
+    'Inventory',
+    'inventory.max.threshold.' + CAST(p.product_id AS VARCHAR(20)),
+    CAST(s.max_value AS VARCHAR(20)),
+    'INT',
+    'ACTIVE',
+    s.description
+FROM @InventorySettingSeed s
+JOIN PRODUCT p ON p.product_code = s.product_code
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM SYSTEM_SETTING st
+    WHERE st.key_name = 'inventory.max.threshold.' + CAST(p.product_id AS VARCHAR(20))
+);
+
+/* ========================================
+   18) WEATHER DATA (FOR ALERTS)
+   ======================================== */
+IF NOT EXISTS (
+    SELECT 1
+    FROM WEATHER_DATA w
+    JOIN CLIMATE_ZONE cz ON w.climate_zone_id = cz.climate_zone_id
+    WHERE cz.zone_code = 'HN' AND w.weather_condition = N'Nắng nóng'
+)
+BEGIN
+    INSERT INTO WEATHER_DATA(climate_zone_id, temperature, humidity, weather_condition, data_source, recorded_at)
+    SELECT cz.climate_zone_id, 35.2, 62.5, N'Nắng nóng', 'Manual', DATEADD(HOUR, -6, GETDATE())
+    FROM CLIMATE_ZONE cz
+    WHERE cz.zone_code = 'HN';
+END;
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM WEATHER_DATA w
+    JOIN CLIMATE_ZONE cz ON w.climate_zone_id = cz.climate_zone_id
+    WHERE cz.zone_code = 'HN' AND w.weather_condition = N'Mưa lớn'
+)
+BEGIN
+    INSERT INTO WEATHER_DATA(climate_zone_id, temperature, humidity, weather_condition, data_source, recorded_at)
+    SELECT cz.climate_zone_id, 28.4, 88.0, N'Mưa lớn', 'Manual', DATEADD(HOUR, -2, GETDATE())
+    FROM CLIMATE_ZONE cz
+    WHERE cz.zone_code = 'HN';
+END;
+
+/* ========================================
+   19) QUALITY CHECK SAMPLES
+   ======================================== */
+DECLARE @QcBatchRice BIGINT = (SELECT TOP 1 batch_id FROM INVENTORY_BATCH WHERE batch_code = 'BATCH-RICE-001');
+DECLARE @QcBatchCorn BIGINT = (SELECT TOP 1 batch_id FROM INVENTORY_BATCH WHERE batch_code = 'BATCH-CORN-001');
+DECLARE @QcUserManager BIGINT = (SELECT TOP 1 user_id FROM [USER] WHERE username = 'manager');
+DECLARE @QcUserStaff BIGINT = (SELECT TOP 1 user_id FROM [USER] WHERE username = 'staff');
+
+IF @QcBatchRice IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM QUALITY_CHECK WHERE batch_id = @QcBatchRice AND check_result = 'Passed'
+)
+BEGIN
+    INSERT INTO QUALITY_CHECK(batch_id, moisture_percent, pest_status, check_result, checked_by, checked_at, note)
+    VALUES (@QcBatchRice, 12.4, 'None', 'Passed', @QcUserManager, DATEADD(DAY, -2, GETDATE()), N'Đạt tiêu chuẩn kho khô');
+END;
+
+IF @QcBatchCorn IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM QUALITY_CHECK WHERE batch_id = @QcBatchCorn AND check_result = 'Rejected'
+)
+BEGIN
+    INSERT INTO QUALITY_CHECK(batch_id, moisture_percent, pest_status, check_result, checked_by, checked_at, note)
+    VALUES (@QcBatchCorn, 16.8, 'Suspected', 'Rejected', @QcUserStaff, DATEADD(DAY, -1, GETDATE()), N'Độ ẩm cao, nghi ngờ sâu hại');
+END;
+
+/* ========================================
+   20) INVENTORY DAMAGE SAMPLES
+   ======================================== */
+DECLARE @DamageRiceId BIGINT = (SELECT TOP 1 product_id FROM PRODUCT WHERE product_code = 'RICE-01');
+DECLARE @DamageCornId BIGINT = (SELECT TOP 1 product_id FROM PRODUCT WHERE product_code = 'CORN-01');
+DECLARE @WhA BIGINT = (SELECT TOP 1 warehouse_id FROM WAREHOUSE WHERE warehouse_name = N'Kho Ha Noi A');
+DECLARE @WhB BIGINT = (SELECT TOP 1 warehouse_id FROM WAREHOUSE WHERE warehouse_name = N'Kho Ha Noi B');
+
+IF @DamageRiceId IS NOT NULL AND @WhA IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM INVENTORY_DAMAGE WHERE product_id = @DamageRiceId AND warehouse_id = @WhA
+)
+BEGIN
+    INSERT INTO INVENTORY_DAMAGE(product_id, warehouse_id, damaged_quantity, updated_at)
+    VALUES (@DamageRiceId, @WhA, 25, DATEADD(DAY, -3, GETDATE()));
+END;
+
+IF @DamageCornId IS NOT NULL AND @WhB IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM INVENTORY_DAMAGE WHERE product_id = @DamageCornId AND warehouse_id = @WhB
+)
+BEGIN
+    INSERT INTO INVENTORY_DAMAGE(product_id, warehouse_id, damaged_quantity, updated_at)
+    VALUES (@DamageCornId, @WhB, 12, DATEADD(DAY, -1, GETDATE()));
+END;
+
+/* ========================================
+   21) EXPORT RESERVATION SAMPLES
+   ======================================== */
+DECLARE @ExpApprovedId BIGINT = (SELECT TOP 1 id FROM EXPORT_ORDER WHERE export_code = 'EXP-APPROVED-001');
+DECLARE @ExpDraftId BIGINT = (SELECT TOP 1 id FROM EXPORT_ORDER WHERE export_code = 'EXP-DRAFT-001');
+DECLARE @BatchRiceId BIGINT = (SELECT TOP 1 batch_id FROM INVENTORY_BATCH WHERE batch_code = 'BATCH-RICE-001');
+DECLARE @BatchCornId BIGINT = (SELECT TOP 1 batch_id FROM INVENTORY_BATCH WHERE batch_code = 'BATCH-CORN-001');
+DECLARE @RiceId BIGINT = (SELECT TOP 1 product_id FROM PRODUCT WHERE product_code = 'RICE-01');
+DECLARE @CornId BIGINT = (SELECT TOP 1 product_id FROM PRODUCT WHERE product_code = 'CORN-01');
+
+IF @ExpApprovedId IS NOT NULL AND @BatchRiceId IS NOT NULL AND @RiceId IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM EXPORT_RESERVATION WHERE export_order_id = @ExpApprovedId AND batch_id = @BatchRiceId
+)
+BEGIN
+    INSERT INTO EXPORT_RESERVATION(export_order_id, batch_id, product_id, reserved_quantity, created_at)
+    VALUES (@ExpApprovedId, @BatchRiceId, @RiceId, 120, DATEADD(HOUR, -5, SYSDATETIME()));
+END;
+
+IF @ExpApprovedId IS NOT NULL AND @BatchCornId IS NOT NULL AND @CornId IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM EXPORT_RESERVATION WHERE export_order_id = @ExpApprovedId AND batch_id = @BatchCornId
+)
+BEGIN
+    INSERT INTO EXPORT_RESERVATION(export_order_id, batch_id, product_id, reserved_quantity, created_at)
+    VALUES (@ExpApprovedId, @BatchCornId, @CornId, 80, DATEADD(HOUR, -5, SYSDATETIME()));
+END;
+
+IF @ExpDraftId IS NOT NULL AND @BatchRiceId IS NOT NULL AND @RiceId IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM EXPORT_RESERVATION WHERE export_order_id = @ExpDraftId AND batch_id = @BatchRiceId
+)
+BEGIN
+    INSERT INTO EXPORT_RESERVATION(export_order_id, batch_id, product_id, reserved_quantity, created_at)
+    VALUES (@ExpDraftId, @BatchRiceId, @RiceId, 50, DATEADD(HOUR, -3, SYSDATETIME()));
+END;
+
+/* ========================================
+   22) EXPORT COMPLIANCE ISSUE SAMPLES
+   ======================================== */
+DECLARE @AssigneeManager BIGINT = (SELECT TOP 1 user_id FROM [USER] WHERE username = 'manager');
+IF @ExpApprovedId IS NOT NULL AND @AssigneeManager IS NOT NULL AND NOT EXISTS (
+    SELECT 1
+    FROM EXPORT_COMPLIANCE_ISSUE
+    WHERE export_order_id = @ExpApprovedId AND reason_code = 'DOC_MISSING'
+)
+BEGIN
+    INSERT INTO EXPORT_COMPLIANCE_ISSUE(
+        export_order_id, check_type, reason_code, reason_message, assignee_user_id, sla_due_at, status, created_at
+    )
+    VALUES (
+        @ExpApprovedId,
+        'DOCUMENT',
+        'DOC_MISSING',
+        N'Thiếu chứng từ CO cho lô hàng.',
+        @AssigneeManager,
+        DATEADD(HOUR, 12, SYSDATETIME()),
+        'OPEN',
+        DATEADD(HOUR, -1, SYSDATETIME())
+    );
+END;
+
+IF @ExpDraftId IS NOT NULL AND @AssigneeManager IS NOT NULL AND NOT EXISTS (
+    SELECT 1
+    FROM EXPORT_COMPLIANCE_ISSUE
+    WHERE export_order_id = @ExpDraftId AND reason_code = 'HS_CODE'
+)
+BEGIN
+    INSERT INTO EXPORT_COMPLIANCE_ISSUE(
+        export_order_id, check_type, reason_code, reason_message, assignee_user_id, sla_due_at, status, created_at
+    )
+    VALUES (
+        @ExpDraftId,
+        'CUSTOMS',
+        'HS_CODE',
+        N'Mã HS chưa được xác thực.',
+        @AssigneeManager,
+        DATEADD(HOUR, 24, SYSDATETIME()),
+        'OPEN',
+        DATEADD(HOUR, -2, SYSDATETIME())
+    );
+END;
+
+/* ========================================
+   23) SYSTEM ALERT SAMPLES
+   ======================================== */
+DECLARE @ZoneHN BIGINT = (SELECT TOP 1 climate_zone_id FROM CLIMATE_ZONE WHERE zone_code = 'HN');
+DECLARE @AlertBatch BIGINT = (SELECT TOP 1 batch_id FROM INVENTORY_BATCH WHERE batch_code = 'BATCH-CORN-001');
+DECLARE @AlertQc BIGINT = (SELECT TOP 1 qc_id FROM QUALITY_CHECK WHERE batch_id = @QcBatchCorn);
+
+IF @ZoneHN IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM SYSTEM_ALERT
+    WHERE alert_type = 'WEATHER' AND reference_table = 'CLIMATE_ZONE' AND reference_id = @ZoneHN
+          AND message = N'Độ ẩm cao vượt ngưỡng tại khu vực HN'
+)
+BEGIN
+    INSERT INTO SYSTEM_ALERT(alert_type, reference_table, reference_id, message, severity, status, created_at)
+    VALUES ('WEATHER', 'CLIMATE_ZONE', @ZoneHN, N'Độ ẩm cao vượt ngưỡng tại khu vực HN', 'HIGH', 'OPEN', DATEADD(HOUR, -2, GETDATE()));
+END;
+
+IF @AlertBatch IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM SYSTEM_ALERT
+    WHERE alert_type = 'INVENTORY' AND reference_table = 'INVENTORY_BATCH' AND reference_id = @AlertBatch
+          AND message = N'Tồn kho batch thấp hơn mức tối thiểu'
+)
+BEGIN
+    INSERT INTO SYSTEM_ALERT(alert_type, reference_table, reference_id, message, severity, status, created_at)
+    VALUES ('INVENTORY', 'INVENTORY_BATCH', @AlertBatch, N'Tồn kho batch thấp hơn mức tối thiểu', 'MEDIUM', 'OPEN', DATEADD(HOUR, -4, GETDATE()));
+END;
+
+IF @AlertQc IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM SYSTEM_ALERT
+    WHERE alert_type = 'QUALITY' AND reference_table = 'QUALITY_CHECK' AND reference_id = @AlertQc
+          AND message = N'Kết quả QC bị từ chối cần xử lý'
+)
+BEGIN
+    INSERT INTO SYSTEM_ALERT(alert_type, reference_table, reference_id, message, severity, status, created_at, processed_by, processed_at)
+    VALUES ('QUALITY', 'QUALITY_CHECK', @AlertQc, N'Kết quả QC bị từ chối cần xử lý', 'HIGH', 'ACKNOWLEDGED', DATEADD(HOUR, -6, GETDATE()), @AssigneeManager, DATEADD(HOUR, -5, GETDATE()));
+END;
+

@@ -20,8 +20,9 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
               AND (:action IS NULL OR LOWER(a.action) LIKE LOWER(CONCAT('%', :action, '%')))
               AND (:entityName IS NULL OR LOWER(a.entityName) LIKE LOWER(CONCAT('%', :entityName, '%')))
               AND (:warningOnly = false
-                   OR LOWER(COALESCE(a.oldValue, '')) LIKE '%warning=%'
-                   OR LOWER(COALESCE(a.newValue, '')) LIKE '%warning=%')
+                   OR ((LOWER(COALESCE(a.oldValue, '')) LIKE '%warning=%'
+                        OR LOWER(COALESCE(a.newValue, '')) LIKE '%warning=%')
+                       AND (a.warningIgnored = false OR a.warningIgnored IS NULL)))
             ORDER BY a.createdAt DESC
             """)
     List<AuditLog> filter(
@@ -35,4 +36,12 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     );
 
     List<AuditLog> findTop100ByEntityNameAndEntityIdOrderByCreatedAtDesc(String entityName, Long entityId);
+
+    @Query("""
+            SELECT COUNT(a) FROM AuditLog a
+            WHERE (LOWER(COALESCE(a.oldValue, '')) LIKE '%warning=%'
+               OR LOWER(COALESCE(a.newValue, '')) LIKE '%warning=%')
+              AND (a.warningIgnored = false OR a.warningIgnored IS NULL)
+            """)
+    long countActiveWarnings();
 }
