@@ -16,6 +16,12 @@ public class Partner {
     @Column(name = "partner_name")
     private String partnerName;
 
+    @Column(name = "contact_info")
+    private String contactInfo;
+
+    @Column(name = "partner_type")
+    private String partnerType;
+
     @Column(name = "status")
     private String status;
 
@@ -33,6 +39,22 @@ public class Partner {
 
     public void setPartnerName(String partnerName) {
         this.partnerName = partnerName;
+    }
+
+    public String getContactInfo() {
+        return contactInfo;
+    }
+
+    public void setContactInfo(String contactInfo) {
+        this.contactInfo = contactInfo;
+    }
+
+    public String getPartnerType() {
+        return partnerType;
+    }
+
+    public void setPartnerType(String partnerType) {
+        this.partnerType = partnerType;
     }
 
     public String getStatus() {
