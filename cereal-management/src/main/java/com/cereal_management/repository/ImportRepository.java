@@ -44,6 +44,8 @@ public interface ImportRepository extends JpaRepository<Import, Long> {
      */
     List<Import> findByZoneAndShelf(String zone, String shelf);
 
+    List<Import> findByStatusAndImportDateBefore(Import.ImportStatus status, LocalDate cutoffDate);
+
     /**
      * Custom query to find imports by warehouse and date range
      */
