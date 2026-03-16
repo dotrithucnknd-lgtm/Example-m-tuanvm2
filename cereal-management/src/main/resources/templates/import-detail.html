@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -14,102 +14,152 @@
         <div th:replace="fragments/sidebar :: sidebar"></div>
         <div class="dashboard-content">
             <div class="container import-detail-page">
-        <h1>Chi tiết đơn nhập</h1>
+                <h1>Chi tiết đơn nhập</h1>
 
-        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
-        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+                <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+                <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
-        <div class="tabs">
-            <a th:href="@{/import/{id}(id=${import.importId}, tab='process')}" th:classappend="${tab == 'process'} ? 'active'">
-                Trạng thái xử lý nhập hàng
-            </a>
-            <a th:href="@{/import/{id}(id=${import.importId}, tab='quality')}" th:classappend="${tab == 'quality'} ? 'active'">
-                Kiểm tra chất lượng
-            </a>
-        </div>
-
-        <div th:if="${tab == 'process'}">
-            <div class="card">
-                <h3>Thông tin cơ bản</h3>
-                <p><b>ID:</b> <span th:text="${import.importId}"></span></p>
-                <p><b>Kho:</b> <span th:text="${import.warehouse.warehouseName}"></span></p>
-                <p><b>Nhà cung cấp:</b> <span th:text="${import.supplierName}"></span></p>
-                <p><b>Ngày nhập:</b> <span th:text="${import.importDate}"></span></p>
-                <p><b>Ngày nhận:</b> <span th:text="${import.receiveDate}"></span></p>
-                <p><b>Trạng thái:</b> <span th:text="${import.status}"></span></p>
-            </div>
-
-            <div class="card" th:if="${canApprove or canComplete}">
-                <h3>Hành động</h3>
-                <form th:if="${canApprove}" th:action="@{/import/{id}/approve(id=${import.importId})}" method="post" style="display:inline-block; margin-right: 8px;">
-                    <button type="submit">Duyệt</button>
-                </form>
-                <form th:if="${canComplete}" th:action="@{/import/{id}/complete(id=${import.importId})}" method="post" style="display:inline-block;">
-                    <button type="submit">Hoàn tất</button>
-                </form>
-            </div>
-
-            <h3>Trạng thái nhập hàng</h3>
-            <div class="timeline">
-                <div class="step" th:classappend="${import.status == 'CREATED' or import.status == 'PROCESSING' or import.status == 'COMPLETED'} ? ' completed'">
-                    <div class="circle"></div>
-                    <p>Tạo đơn</p>
+                <div class="tabs">
+                    <a th:href="@{/import/{id}(id=${import.importId}, tab='process')}" th:classappend="${tab == 'process'} ? 'active'">
+                        Trạng thái xử lý nhập hàng
+                    </a>
+                    <a th:href="@{/import/{id}(id=${import.importId}, tab='quality')}" th:classappend="${tab == 'quality'} ? 'active'">
+                        Kiểm tra chất lượng
+                    </a>
                 </div>
-                <div class="line"></div>
-                <div class="step" th:classappend="${import.status == 'PROCESSING' or import.status == 'COMPLETED'} ? ' completed'">
-                    <div class="circle"></div>
-                    <p>Đã duyệt</p>
-                </div>
-                <div class="line"></div>
-                <div class="step" th:classappend="${import.status == 'COMPLETED'} ? ' completed'">
-                    <div class="circle"></div>
-                    <p>Hoàn tất</p>
-                </div>
-            </div>
-        </div>
 
-        <div th:if="${tab == 'quality'}">
-            <h3>Thống kê kiểm tra chất lượng</h3>
-            <div class="card quality-summary">
-                <div>
-                    <p>Tổng số lượng</p>
-                    <h4 th:text="${totalQuantity}">0</h4>
-                </div>
-                <div>
-                    <p>Đạt chuẩn</p>
-                    <h4 class="success" th:text="${passedQuantity}">0</h4>
-                </div>
-                <div>
-                    <p>Không đạt</p>
-                    <h4 class="danger" th:text="${failedQuantity}">0</h4>
-                </div>
-            </div>
+                <div th:if="${tab == 'process'}">
+                    <div class="card">
+                        <h3>Thông tin cơ bản</h3>
+                        <p><b>ID:</b> <span th:text="${import.importId}"></span></p>
+                        <p><b>Kho:</b> <span th:text="${import.warehouse.warehouseName}"></span></p>
+                        <p><b>Nhà cung cấp:</b> <span th:text="${import.supplierName}"></span></p>
+                        <p><b>Ngày nhập:</b> <span th:text="${import.importDate}"></span></p>
+                        <p><b>Ngày nhận:</b> <span th:text="${import.receiveDate}"></span></p>
+                        <p>
+                            <b>Trạng thái:</b>
+                            <span class="status-badge"
+                                  th:classappend="' status-' + ${#strings.toLowerCase(import.status)}"
+                                  th:text="${import.status}">
+                            </span>
+                        </p>
+                    </div>
 
-            <h3>Danh sách sản phẩm chưa đạt chuẩn</h3>
-            <table class="table">
-                <thead>
-                <tr>
-                    <th>Mã SP</th>
-                    <th>Tên sản phẩm</th>
-                    <th>Lý do</th>
-                    <th>Số lượng</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="detail : ${details}" th:if="${detail.quality != 'PASS'}">
-                    <td th:text="${detail.product.productCode}"></td>
-                    <td th:text="${detail.product.productName}"></td>
-                    <td th:text="${detail.quality}"></td>
-                    <td th:text="${detail.quantity}"></td>
-                </tr>
-                <tr th:if="${failedQuantity == 0}">
-                    <td colspan="4" class="empty">Không có sản phẩm lỗi</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
+                    <div class="card" th:if="${canApprove or canComplete}">
+                        <h3>Hành động</h3>
+                        <form th:if="${canApprove}" th:action="@{/import/{id}/approve(id=${import.importId})}" method="post" style="display:inline-block; margin-right: 8px;">
+                            <button type="submit">Duyệt</button>
+                        </form>
+                        <form th:if="${canComplete}" th:action="@{/import/{id}/complete(id=${import.importId})}" method="post" style="display:inline-block;">
+                            <button type="submit">Hoàn tất</button>
+                        </form>
+                    </div>
 
-        <a th:href="@{/import/list}" class="btn-back">Quay lại</a>
+                    <h3>Trạng thái nhập hàng</h3>
+                    <div class="status-progress">
+                        <div class="progress-track">
+                            <div class="progress-fill"
+                                 th:style="${import.status == 'COMPLETED'} ? 'width: 100%' : (${import.status == 'PROCESSING'} ? 'width: 66%' : 'width: 33%')">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline">
+                        <div class="step" th:classappend="${import.status == 'CREATED' or import.status == 'PROCESSING' or import.status == 'COMPLETED'} ? ' completed'">
+                            <div class="circle"></div>
+                            <p>Tạo đơn</p>
+                        </div>
+                        <div class="line"></div>
+                        <div class="step" th:classappend="${import.status == 'PROCESSING' or import.status == 'COMPLETED'} ? ' completed'">
+                            <div class="circle"></div>
+                            <p>Đã duyệt</p>
+                        </div>
+                        <div class="line"></div>
+                        <div class="step" th:classappend="${import.status == 'COMPLETED'} ? ' completed'">
+                            <div class="circle"></div>
+                            <p>Hoàn tất</p>
+                        </div>
+                    </div>
+
+                    <h3>Danh sách sản phẩm nhập</h3>
+                    <table class="table table-products">
+                        <thead>
+                        <tr>
+                            <th>Ảnh</th>
+                            <th>Mã SP</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Số lượng</th>
+                            <th>Đơn vị</th>
+                            <th>Mã lô</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="detail : ${details}">
+                            <td>
+                                <img class="product-thumb"
+                                     th:src="${detail.product.imagePath != null and !#strings.isEmpty(detail.product.imagePath)} ? ${detail.product.imagePath} : '/images/products/default.svg'"
+                                     th:alt="${detail.product.productName}">
+                            </td>
+                            <td th:text="${detail.product.productCode}"></td>
+                            <td th:text="${detail.product.productName}"></td>
+                            <td th:text="${detail.quantity}"></td>
+                            <td th:text="${detail.unit}"></td>
+                            <td th:text="${detail.batchCode}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(details)}">
+                            <td colspan="6" class="empty">Chưa có sản phẩm</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${tab == 'quality'}">
+                    <h3>Thống kê kiểm tra chất lượng</h3>
+                    <div class="card quality-summary">
+                        <div>
+                            <p>Tổng số lượng</p>
+                            <h4 th:text="${totalQuantity}">0</h4>
+                        </div>
+                        <div>
+                            <p>Đạt chuẩn</p>
+                            <h4 class="success" th:text="${passedQuantity}">0</h4>
+                        </div>
+                        <div>
+                            <p>Không đạt</p>
+                            <h4 class="danger" th:text="${failedQuantity}">0</h4>
+                        </div>
+                    </div>
+
+                    <h3>Danh sách sản phẩm chưa đạt chuẩn</h3>
+                    <table class="table table-products">
+                        <thead>
+                        <tr>
+                            <th>Ảnh</th>
+                            <th>Mã SP</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Lý do</th>
+                            <th>Số lượng</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="detail : ${details}" th:if="${detail.quality != 'PASS'}">
+                            <td>
+                                <img class="product-thumb"
+                                     th:src="${detail.product.imagePath != null and !#strings.isEmpty(detail.product.imagePath)} ? ${detail.product.imagePath} : '/images/products/default.svg'"
+                                     th:alt="${detail.product.productName}">
+                            </td>
+                            <td th:text="${detail.product.productCode}"></td>
+                            <td th:text="${detail.product.productName}"></td>
+                            <td th:text="${detail.quality}"></td>
+                            <td th:text="${detail.quantity}"></td>
+                        </tr>
+                        <tr th:if="${failedQuantity == 0}">
+                            <td colspan="5" class="empty">Không có sản phẩm lỗi</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <a th:href="@{/import/list}" class="btn-back">Quay lại</a>
             </div>
         </div>
     </div>
@@ -118,3 +168,5 @@
 <div th:replace="fragments/footer :: footer"></div>
 </body>
 </html>
+
+
