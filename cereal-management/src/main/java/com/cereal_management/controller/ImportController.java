@@ -438,7 +438,8 @@ public class ImportController {
             model.addAttribute("tab", tab);
             boolean isPartner = hasRole(authentication, "ROLE_PARTNER");
             boolean isManager = hasRole(authentication, "ROLE_WAREHOUSE_MANAGER");
-            model.addAttribute("canApprove", importRecord.getStatus() == ImportStatus.CREATED && isPartner);
+            boolean partnerMatches = isPartnerAssignedToImport(authentication, importRecord);
+            model.addAttribute("canApprove", importRecord.getStatus() == ImportStatus.CREATED && isPartner && partnerMatches);
             model.addAttribute("canComplete", importRecord.getStatus() == ImportStatus.PROCESSING && isManager);
             return "import-detail";
         } catch (Exception e) {
@@ -456,6 +457,10 @@ public class ImportController {
     ) {
         try {
             Import before = importService.getImportById(importId);
+            if (!isPartnerAssignedToImport(getCurrentAuthentication(), before)) {
+                redirectAttributes.addFlashAttribute("error", "Ban khong duoc phep duyet don nhap cua doi tac nay.");
+                return "redirect:/import/" + importId;
+            }
             Import updated = importService.approveImport(importId);
             redirectAttributes.addFlashAttribute("success", "Duyet don nhap thanh cong.");
             try {
@@ -594,6 +599,37 @@ public class ImportController {
         }
         return authentication.getAuthorities().stream()
                 .anyMatch(a -> role.equals(a.getAuthority()));
+    }
+
+    private Authentication getCurrentAuthentication() {
+        return org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+    }
+
+    private boolean isPartnerAssignedToImport(Authentication authentication, Import importRecord) {
+        if (authentication == null || importRecord == null || importRecord.getSupplierName() == null) {
+            return false;
+        }
+        User user = userRepository.findByUsernameIgnoreCase(authentication.getName()).orElse(null);
+        if (user == null || user.getEmail() == null || user.getEmail().isBlank()) {
+            return false;
+        }
+        Partner partner = partnerRepository.findByPartnerName(importRecord.getSupplierName()).orElse(null);
+        if (partner == null) {
+            String supplierName = importRecord.getSupplierName().trim().toLowerCase();
+            List<Partner> partners = partnerRepository.findByStatusIgnoreCaseOrderByPartnerNameAsc("ACTIVE");
+            if (partners != null) {
+                for (Partner p : partners) {
+                    if (p.getPartnerName() != null && p.getPartnerName().trim().toLowerCase().equals(supplierName)) {
+                        partner = p;
+                        break;
+                    }
+                }
+            }
+        }
+        if (partner == null || partner.getContactInfo() == null) {
+            return false;
+        }
+        return partner.getContactInfo().trim().equalsIgnoreCase(user.getEmail().trim());
     }
 
     private List<Partner> getActivePartners() {
