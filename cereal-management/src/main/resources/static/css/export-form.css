@@ -148,6 +148,10 @@
     background: #fff;
 }
 
+.efc-table select[name="units"] {
+    min-width: 130px;
+}
+
 .efc-aside {
     display: grid;
     gap: 12px;
@@ -201,6 +205,30 @@
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     background: #fff;
+}
+
+.efc-unit-hint-inline {
+    align-self: end;
+    padding: 8px 10px;
+    border: 1px solid #dbe6f5;
+    border-radius: 10px;
+    background: #f5f9ff;
+    display: grid;
+    gap: 6px;
+}
+
+.efc-unit-title {
+    font-weight: 700;
+    color: #1e3a8a;
+    font-size: 0.85rem;
+}
+
+.efc-unit-inline-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: #334155;
 }
 
 .efc-table {
@@ -367,6 +395,17 @@
 
 .efc-btn-primary:hover {
     background: var(--kv-primary-strong);
+}
+
+.efc-btn-import-save {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+    font-weight: 600;
+}
+
+.efc-btn-import-save:hover {
+    background: #1d4ed8;
 }
 
 .efc-btn-accent {
