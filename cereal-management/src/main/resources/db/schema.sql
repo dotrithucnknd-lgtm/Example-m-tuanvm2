@@ -9,6 +9,7 @@ CREATE TABLE [USER] (
     email VARCHAR(100),
     full_name NVARCHAR(100),
     status VARCHAR(20),
+    partner_id BIGINT NULL,
     created_at DATETIME DEFAULT GETDATE()
 );
 
@@ -206,6 +207,10 @@ CREATE TABLE PARTNER (
     contact_info NVARCHAR(255),
     status VARCHAR(20)
 );
+
+ALTER TABLE [USER]
+ADD CONSTRAINT FK_USER_PARTNER
+FOREIGN KEY (partner_id) REFERENCES PARTNER(partner_id);
 
 CREATE TABLE IMPORT_EXPORT_ORDER (
     order_id BIGINT IDENTITY PRIMARY KEY,
