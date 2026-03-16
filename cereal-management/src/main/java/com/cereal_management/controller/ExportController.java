@@ -118,9 +118,12 @@ public class ExportController {
         Long selectedPartnerId = partnerRepository.findByPartnerName(order.getPartnerName())
                 .map(Partner::getPartnerId)
                 .orElse(null);
-        Long selectedWarehouseId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
-                .map(Warehouse::getWarehouseId)
-                .orElse(null);
+        Long selectedWarehouseId = order.getWarehouseId();
+        if (selectedWarehouseId == null) {
+            selectedWarehouseId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
+                    .map(Warehouse::getWarehouseId)
+                    .orElse(null);
+        }
         model.addAttribute("selectedPartnerId", selectedPartnerId);
         model.addAttribute("selectedWarehouseId", selectedWarehouseId);
 

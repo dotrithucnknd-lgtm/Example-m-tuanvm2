@@ -30,6 +30,9 @@ public class ExportOrder {
     @Column(name = "warehouse_name", length = 100)
     private String warehouseName;
 
+    @Column(name = "warehouse_id")
+    private Long warehouseId;
+
     @Column(name = "destination_country", length = 2)
     private String destinationCountry;
 
@@ -91,6 +94,14 @@ public class ExportOrder {
 
     public void setWarehouseName(String warehouseName) {
         this.warehouseName = warehouseName;
+    }
+
+    public Long getWarehouseId() {
+        return warehouseId;
+    }
+
+    public void setWarehouseId(Long warehouseId) {
+        this.warehouseId = warehouseId;
     }
 
     public Integer getTotalQuantity() {

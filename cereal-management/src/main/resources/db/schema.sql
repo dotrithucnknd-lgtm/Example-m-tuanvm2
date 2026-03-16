@@ -9,6 +9,7 @@ CREATE TABLE [USER] (
     email VARCHAR(100),
     full_name NVARCHAR(100),
     status VARCHAR(20),
+    partner_id BIGINT NULL,
     created_at DATETIME DEFAULT GETDATE()
 );
 
@@ -63,6 +64,17 @@ CREATE TABLE PRODUCT_RULE (
     shelf_life_level VARCHAR(20), -- Minimal / Strict
     fefo_warning_days INT,
     CONSTRAINT FK_DRY_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id)
+);
+
+CREATE TABLE SYSTEM_SETTING (
+    setting_id BIGINT IDENTITY PRIMARY KEY,
+    group_name NVARCHAR(50) NOT NULL,
+    key_name VARCHAR(100) NOT NULL,
+    setting_value NVARCHAR(255) NOT NULL,
+    data_type VARCHAR(20) NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    description NVARCHAR(255),
+    CONSTRAINT UQ_SYSTEM_SETTING_GROUP_KEY UNIQUE (group_name, key_name)
 );
 
 /* =========================
@@ -120,6 +132,7 @@ CREATE TABLE INVENTORY_BATCH (
     batch_id BIGINT IDENTITY PRIMARY KEY,
     product_id BIGINT NOT NULL,
     location_id BIGINT NOT NULL,
+    import_detail_id BIGINT NULL,
     batch_code VARCHAR(50),
     quantity INT NOT NULL,
     reserved_quantity INT DEFAULT 0,
@@ -195,6 +208,10 @@ CREATE TABLE PARTNER (
     status VARCHAR(20)
 );
 
+ALTER TABLE [USER]
+ADD CONSTRAINT FK_USER_PARTNER
+FOREIGN KEY (partner_id) REFERENCES PARTNER(partner_id);
+
 CREATE TABLE IMPORT_EXPORT_ORDER (
     order_id BIGINT IDENTITY PRIMARY KEY,
     partner_id BIGINT NOT NULL,
@@ -221,6 +238,7 @@ CREATE TABLE EXPORT_ORDER (
     export_code VARCHAR(50) NOT NULL,
     partner_name NVARCHAR(100),
     warehouse_name NVARCHAR(100),
+    warehouse_id BIGINT NULL,
     destination_country VARCHAR(2),
     transport_mode VARCHAR(20),
     incoterm VARCHAR(10),
@@ -230,7 +248,8 @@ CREATE TABLE EXPORT_ORDER (
     status VARCHAR(20) NOT NULL,
     created_date DATETIME2 NOT NULL,
     created_by NVARCHAR(100),
-    CONSTRAINT FK_EXPORT_ORDER_ASSIGNEE FOREIGN KEY (assigned_to) REFERENCES [USER](user_id)
+    CONSTRAINT FK_EXPORT_ORDER_ASSIGNEE FOREIGN KEY (assigned_to) REFERENCES [USER](user_id),
+    CONSTRAINT FK_EXPORT_ORDER_WAREHOUSE FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSE(warehouse_id)
 );
 
 CREATE TABLE EXPORT_ORDER_ITEM (
@@ -312,6 +331,10 @@ CREATE TABLE IMPORT_DETAIL (
     CONSTRAINT FK_IMPORT_DETAIL_IMPORT FOREIGN KEY (import_id) REFERENCES IMPORT_ORDER(import_id),
     CONSTRAINT FK_IMPORT_DETAIL_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id)
 );
+
+ALTER TABLE INVENTORY_BATCH
+ADD CONSTRAINT FK_BATCH_IMPORT_DETAIL
+FOREIGN KEY (import_detail_id) REFERENCES IMPORT_DETAIL(import_detail_id);
 
 /* =========================
    7. KITTING

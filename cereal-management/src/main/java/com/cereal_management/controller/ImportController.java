@@ -28,7 +28,6 @@ import com.cereal_management.model.Product;
 import com.cereal_management.model.User;
 import com.cereal_management.model.UserRole;
 import com.cereal_management.model.Warehouse;
-import com.cereal_management.repository.ImportDetailRepository;
 import com.cereal_management.repository.PartnerRepository;
 import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.repository.RoleRepository;
@@ -66,9 +65,6 @@ public class ImportController {
 
     @Autowired
     private ImportService importService;
-
-    @Autowired
-    private ImportDetailRepository importDetailRepository;
 
     @Autowired
     private AuditLogService auditLogService;
@@ -152,7 +148,6 @@ public class ImportController {
             @RequestParam(name = "warehouseId") Long warehouseId,
             @RequestParam(name = "importDate") LocalDate importDate,
             @RequestParam(name = "partnerId") Long partnerId,
-            @RequestParam(name = "invoiceNumber") String invoiceNumber,
             @RequestParam(name = "zone", required = false) String zone,
             @RequestParam(name = "shelf", required = false) String shelf,
             @RequestParam(name = "position", required = false) String position,
@@ -171,8 +166,7 @@ public class ImportController {
             RedirectAttributes redirectAttributes) {
 
         try {
-            if (warehouseId == null || importDate == null || partnerId == null
-                    || invoiceNumber == null || invoiceNumber.trim().isEmpty()) {
+            if (warehouseId == null || importDate == null || partnerId == null) {
                 redirectAttributes.addFlashAttribute("error", "Vui long dien day du thong tin bat buoc.");
                 return "redirect:/import";
             }
@@ -217,7 +211,7 @@ public class ImportController {
             importRecord.setWarehouse(warehouse);
             importRecord.setImportDate(importDate);
             importRecord.setSupplierName(partner.getPartnerName() == null ? "" : partner.getPartnerName().trim());
-            importRecord.setInvoiceNumber(invoiceNumber.trim());
+            importRecord.setInvoiceNumber("TEMP");
             importRecord.setZone((zone == null || zone.isBlank()) ? "DEFAULT_ZONE" : zone.trim());
             importRecord.setShelf((shelf == null || shelf.isBlank()) ? "DEFAULT_SHELF" : shelf.trim());
             importRecord.setPosition((position == null || position.isBlank()) ? "DEFAULT_POSITION" : position.trim());
@@ -226,37 +220,18 @@ public class ImportController {
             importRecord.setDescription(description == null ? null : description.trim());
             importRecord.setStatus(ImportStatus.CREATED);
 
-            Import savedImport = importService.saveImport(importRecord);
-
-            for (int i = 0; i < productIds.length; i++) {
-                try {
-                    Product product = productRepository.findById(productIds[i]).orElse(null);
-                    if (product == null) {
-                        continue;
-                    }
-                    ImportDetail detail = new ImportDetail();
-                    detail.setImportRecord(savedImport);
-                    detail.setProduct(product);
-                    detail.setBatchCode(getSafe(batchCodes, i));
-                    detail.setQuantity(quantities[i]);
-                    detail.setUnit(getSafe(units, i));
-
-                    if (manufacturingDates != null && i < manufacturingDates.length
-                            && manufacturingDates[i] != null && !manufacturingDates[i].isBlank()) {
-                        detail.setManufacturingDate(LocalDate.parse(manufacturingDates[i]));
-                    }
-                    if (expiryDates != null && i < expiryDates.length
-                            && expiryDates[i] != null && !expiryDates[i].isBlank()) {
-                        detail.setExpiryDate(LocalDate.parse(expiryDates[i]));
-                    }
-
-                    detail.setQuality(getSafe(qualities, i));
-                    detail.setNotes(getSafe(notes, i));
-                    importDetailRepository.save(detail);
-                } catch (Exception e) {
-                    System.err.println("Error saving import detail " + i + ": " + e.getMessage());
-                }
-            }
+            Import savedImport = importService.saveImportWithDetails(
+                    importRecord,
+                    partner,
+                    productIds,
+                    batchCodes,
+                    quantities,
+                    units,
+                    manufacturingDates,
+                    expiryDates,
+                    qualities,
+                    notes
+            );
 
             try {
                 int totalQuantity = calculateTotalQuantity(quantities, productIds.length);
@@ -359,7 +334,6 @@ public class ImportController {
             @RequestParam(name = "warehouseId") Long warehouseId,
             @RequestParam(name = "importDate") LocalDate importDate,
             @RequestParam(name = "partnerId") Long partnerId,
-            @RequestParam(name = "invoiceNumber") String invoiceNumber,
             @RequestParam(name = "receiveDate") LocalDate receiveDate,
             @RequestParam(name = "receivedByUserId", required = false) Long receivedByUserId,
             @RequestParam(name = "description", required = false) String description,
@@ -379,7 +353,7 @@ public class ImportController {
             Warehouse warehouse = warehouseRepository.findById(warehouseId).orElse(null);
             Partner partner = partnerRepository.findById(partnerId).orElse(null);
             if (warehouse == null || partner == null || importDate == null || receiveDate == null
-                    || invoiceNumber == null || invoiceNumber.trim().isEmpty()) {
+                    ) {
                 redirectAttributes.addFlashAttribute("error", "Thong tin cap nhat khong hop le.");
                 return "redirect:/import/" + importId + "/edit";
             }
@@ -402,7 +376,6 @@ public class ImportController {
             existingImport.setWarehouse(warehouse);
             existingImport.setImportDate(importDate);
             existingImport.setSupplierName(partner.getPartnerName() == null ? "" : partner.getPartnerName().trim());
-            existingImport.setInvoiceNumber(invoiceNumber.trim());
             existingImport.setReceiveDate(receiveDate);
             existingImport.setReceivedBy(receiverValue);
             existingImport.setDescription(description == null ? null : description.trim());
@@ -465,7 +438,8 @@ public class ImportController {
             model.addAttribute("tab", tab);
             boolean isPartner = hasRole(authentication, "ROLE_PARTNER");
             boolean isManager = hasRole(authentication, "ROLE_WAREHOUSE_MANAGER");
-            model.addAttribute("canApprove", importRecord.getStatus() == ImportStatus.CREATED && isPartner);
+            boolean partnerMatches = isPartnerAssignedToImport(authentication, importRecord);
+            model.addAttribute("canApprove", importRecord.getStatus() == ImportStatus.CREATED && isPartner && partnerMatches);
             model.addAttribute("canComplete", importRecord.getStatus() == ImportStatus.PROCESSING && isManager);
             return "import-detail";
         } catch (Exception e) {
@@ -483,6 +457,10 @@ public class ImportController {
     ) {
         try {
             Import before = importService.getImportById(importId);
+            if (!isPartnerAssignedToImport(getCurrentAuthentication(), before)) {
+                redirectAttributes.addFlashAttribute("error", "Ban khong duoc phep duyet don nhap cua doi tac nay.");
+                return "redirect:/import/" + importId;
+            }
             Import updated = importService.approveImport(importId);
             redirectAttributes.addFlashAttribute("success", "Duyet don nhap thanh cong.");
             try {
@@ -600,10 +578,6 @@ public class ImportController {
         return listImports(null, supplierName, null, null, null, null, model);
     }
 
-    private String getSafe(String[] arr, int index) {
-        return (arr != null && arr.length > index && arr[index] != null) ? arr[index].trim() : "";
-    }
-
     private int calculateTotalQuantity(Integer[] quantities, int itemCount) {
         if (quantities == null || itemCount <= 0) {
             return 0;
@@ -625,6 +599,45 @@ public class ImportController {
         }
         return authentication.getAuthorities().stream()
                 .anyMatch(a -> role.equals(a.getAuthority()));
+    }
+
+    private Authentication getCurrentAuthentication() {
+        return org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+    }
+
+    private boolean isPartnerAssignedToImport(Authentication authentication, Import importRecord) {
+        if (authentication == null || importRecord == null || importRecord.getSupplierName() == null) {
+            return false;
+        }
+        User user = userRepository.findByUsernameIgnoreCase(authentication.getName()).orElse(null);
+        if (user == null) {
+            return false;
+        }
+        Partner partner = partnerRepository.findByPartnerName(importRecord.getSupplierName()).orElse(null);
+        if (partner == null) {
+            String supplierName = importRecord.getSupplierName().trim().toLowerCase();
+            List<Partner> partners = partnerRepository.findByStatusIgnoreCaseOrderByPartnerNameAsc("ACTIVE");
+            if (partners != null) {
+                for (Partner p : partners) {
+                    if (p.getPartnerName() != null && p.getPartnerName().trim().toLowerCase().equals(supplierName)) {
+                        partner = p;
+                        break;
+                    }
+                }
+            }
+        }
+        if (partner == null) {
+            return false;
+        }
+
+        if (user.getPartnerId() != null) {
+            return user.getPartnerId().equals(partner.getPartnerId());
+        }
+
+        if (user.getEmail() == null || user.getEmail().isBlank() || partner.getContactInfo() == null) {
+            return false;
+        }
+        return partner.getContactInfo().trim().equalsIgnoreCase(user.getEmail().trim());
     }
 
     private List<Partner> getActivePartners() {

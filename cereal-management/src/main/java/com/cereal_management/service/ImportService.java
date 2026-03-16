@@ -13,14 +13,20 @@ import com.cereal_management.model.ImportDetail;
 import com.cereal_management.model.InventoryBatch;
 import com.cereal_management.model.InventorySnapshot;
 import com.cereal_management.model.InventoryTransaction;
+import com.cereal_management.model.Partner;
+import com.cereal_management.model.Product;
 import com.cereal_management.model.StorageLocation;
 import com.cereal_management.model.User;
+import com.cereal_management.repository.ImportDetailRepository;
 import com.cereal_management.repository.ImportRepository;
 import com.cereal_management.repository.InventoryBatchRepository;
 import com.cereal_management.repository.InventorySnapshotRepository;
 import com.cereal_management.repository.InventoryTransactionRepository;
+import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.repository.StorageLocationRepository;
 import com.cereal_management.repository.UserRepository;
+import com.cereal_management.service.SettingService;
+import com.cereal_management.service.UnitConversion;
 
 @Service
 public class ImportService {
@@ -29,19 +35,28 @@ public class ImportService {
     private ImportRepository importRepository;
 
     @Autowired
-    private InventorySnapshotRepository inventorySnapshotRepository;
+    private ProductRepository productRepository;
+
+    @Autowired
+    private ImportDetailRepository importDetailRepository;
 
     @Autowired
     private InventoryBatchRepository inventoryBatchRepository;
 
     @Autowired
-    private InventoryTransactionRepository inventoryTransactionRepository;
-
-    @Autowired
     private StorageLocationRepository storageLocationRepository;
 
     @Autowired
+    private InventoryTransactionRepository inventoryTransactionRepository;
+
+    @Autowired
+    private InventorySnapshotRepository inventorySnapshotRepository;
+
+    @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private SettingService settingService;
     
     /**
      * Save a new import record
@@ -51,6 +66,65 @@ public class ImportService {
             throw new IllegalArgumentException("Import record cannot be null");
         }
         return importRepository.save(importRecord);
+    }
+
+    @Transactional
+    public Import saveImportWithDetails(
+            Import importRecord,
+            Partner partner,
+            Long[] productIds,
+            String[] batchCodes,
+            Integer[] quantities,
+            String[] units,
+            String[] manufacturingDates,
+            String[] expiryDates,
+            String[] qualities,
+            String[] notes) {
+        if (importRecord == null) {
+            throw new IllegalArgumentException("Import record cannot be null");
+        }
+
+        Import savedImport = importRepository.save(importRecord);
+        int totalQuantity = sumQuantities(quantities);
+        String generatedInvoiceNumber = buildImportInvoiceNumber(partner, totalQuantity, savedImport.getImportId());
+        savedImport.setInvoiceNumber(generatedInvoiceNumber);
+        savedImport = importRepository.save(savedImport);
+
+        if (productIds == null) {
+            return savedImport;
+        }
+
+        for (int i = 0; i < productIds.length; i++) {
+            try {
+                Product product = productRepository.findById(productIds[i]).orElse(null);
+                if (product == null) {
+                    continue;
+                }
+                ImportDetail detail = new ImportDetail();
+                detail.setImportRecord(savedImport);
+                detail.setProduct(product);
+                detail.setBatchCode(getSafe(batchCodes, i));
+                detail.setQuantity(quantities[i]);
+                detail.setUnit(getSafe(units, i));
+
+                if (manufacturingDates != null && i < manufacturingDates.length
+                        && manufacturingDates[i] != null && !manufacturingDates[i].isBlank()) {
+                    detail.setManufacturingDate(LocalDate.parse(manufacturingDates[i]));
+                }
+                if (expiryDates != null && i < expiryDates.length
+                        && expiryDates[i] != null && !expiryDates[i].isBlank()) {
+                    detail.setExpiryDate(LocalDate.parse(expiryDates[i]));
+                }
+
+                detail.setQuality(getSafe(qualities, i));
+                detail.setNotes(getSafe(notes, i));
+                importDetailRepository.save(detail);
+            } catch (Exception e) {
+                throw new IllegalStateException("Error saving import detail " + i + ": " + e.getMessage(), e);
+            }
+        }
+
+        return savedImport;
     }
     
     /**
@@ -137,6 +211,7 @@ public class ImportService {
             InventoryBatch batch = new InventoryBatch();
             batch.setProductId(productId);
             batch.setLocationId(location.getLocationId());
+            batch.setImportDetailId(detail.getImportDetailId());
             batch.setBatchCode(detail.getBatchCode());
             batch.setQuantity(normalizedQty);
             LocalDate baseDate = importRecord.getReceiveDate() == null ? importRecord.getImportDate() : importRecord.getReceiveDate();
@@ -165,9 +240,17 @@ public class ImportService {
                         InventorySnapshot s = new InventorySnapshot();
                         s.setProductId(productId);
                         s.setWarehouseId(warehouseId);
-                        s.setTotalQuantity(0);
                         return s;
                     });
+
+            String maxKey = "inventory.max.threshold." + productId;
+            settingService.getActiveIntValue(maxKey).ifPresent(maxAllowed -> {
+                if (total > maxAllowed) {
+                    throw new IllegalStateException(
+                            "Import blocked: product " + productId + " exceeds max threshold (" + maxAllowed + ")."
+                    );
+                }
+            });
             snapshot.setTotalQuantity((int) total);
             snapshot.setSnapshotDate(LocalDate.now());
             inventorySnapshotRepository.save(snapshot);
@@ -298,6 +381,65 @@ public class ImportService {
     public long getImportCount() {
         return importRepository.count();
     }    
+
+    @Transactional
+    public int cancelOverdueImports(int days) {
+        if (days <= 0) {
+            return 0;
+        }
+        LocalDate cutoffDate = LocalDate.now().minusDays(days);
+        List<Import> overdue = importRepository.findByStatusAndImportDateBefore(ImportStatus.CREATED, cutoffDate);
+        if (overdue == null || overdue.isEmpty()) {
+            return 0;
+        }
+        for (Import record : overdue) {
+            record.setStatus(ImportStatus.CANCELLED);
+        }
+        importRepository.saveAll(overdue);
+        return overdue.size();
+    }
+
+    private String getSafe(String[] arr, int index) {
+        return (arr != null && arr.length > index && arr[index] != null) ? arr[index].trim() : "";
+    }
+
+    private int sumQuantities(Integer[] quantities) {
+        if (quantities == null) {
+            return 0;
+        }
+        int total = 0;
+        for (Integer qty : quantities) {
+            if (qty != null && qty > 0) {
+                total += qty;
+            }
+        }
+        return total;
+    }
+
+    private String buildImportInvoiceNumber(Partner partner, int totalQuantity, Long importId) {
+        String initials = buildPartnerInitials(partner == null ? null : partner.getPartnerName());
+        String quantityPart = String.format("%04d", Math.max(0, totalQuantity));
+        String orderPart = String.format("%05d", importId == null ? 0 : importId);
+        return "IMP-" + initials + "-" + quantityPart + "-" + orderPart;
+    }
+
+    private String buildPartnerInitials(String partnerName) {
+        if (partnerName == null || partnerName.isBlank()) {
+            return "UNK";
+        }
+        StringBuilder initials = new StringBuilder();
+        String[] parts = partnerName.trim().split("\\s+");
+        for (String part : parts) {
+            if (part.isBlank()) {
+                continue;
+            }
+            char first = part.charAt(0);
+            if (Character.isLetterOrDigit(first)) {
+                initials.append(Character.toUpperCase(first));
+            }
+        }
+        return initials.length() == 0 ? "UNK" : initials.toString();
+    }
     
     
 }

@@ -35,7 +35,8 @@ public interface ExportOrderItemRepository extends JpaRepository<ExportOrderItem
                     FROM EXPORT_ORDER_ITEM e
                     INNER JOIN EXPORT_ORDER o ON o.id = e.export_order_id
                     INNER JOIN PRODUCT p ON p.product_id = e.product_id
-                    LEFT JOIN WAREHOUSE w ON w.warehouse_name = o.warehouse_name
+                    LEFT JOIN WAREHOUSE w ON w.warehouse_id = o.warehouse_id
+                        OR (o.warehouse_id IS NULL AND w.warehouse_name = o.warehouse_name)
                     WHERE e.product_id IN (:productIds)
                       AND o.status IN ('APPROVED','READY_TO_SHIP','IN_TRANSIT','COMPLETED')
                       AND (:warehouseId IS NULL OR w.warehouse_id = :warehouseId)
@@ -54,7 +55,8 @@ public interface ExportOrderItemRepository extends JpaRepository<ExportOrderItem
                            MAX(o.created_date) AS lastExportedAt
                     FROM EXPORT_ORDER_ITEM e
                     INNER JOIN EXPORT_ORDER o ON o.id = e.export_order_id
-                    LEFT JOIN WAREHOUSE w ON w.warehouse_name = o.warehouse_name
+                    LEFT JOIN WAREHOUSE w ON w.warehouse_id = o.warehouse_id
+                        OR (o.warehouse_id IS NULL AND w.warehouse_name = o.warehouse_name)
                     WHERE e.product_id IN (:productIds)
                       AND o.status IN ('APPROVED','READY_TO_SHIP','IN_TRANSIT','COMPLETED')
                       AND (:warehouseId IS NULL OR w.warehouse_id = :warehouseId)
@@ -79,7 +81,8 @@ public interface ExportOrderItemRepository extends JpaRepository<ExportOrderItem
                     FROM EXPORT_ORDER_ITEM e
                     INNER JOIN EXPORT_ORDER o ON o.id = e.export_order_id
                     INNER JOIN PRODUCT p ON p.product_id = e.product_id
-                    LEFT JOIN WAREHOUSE w ON w.warehouse_name = o.warehouse_name
+                    LEFT JOIN WAREHOUSE w ON w.warehouse_id = o.warehouse_id
+                        OR (o.warehouse_id IS NULL AND w.warehouse_name = o.warehouse_name)
                     WHERE e.product_id = :productId
                       AND o.status IN ('APPROVED','READY_TO_SHIP','IN_TRANSIT','COMPLETED')
                       AND (:warehouseId IS NULL OR w.warehouse_id = :warehouseId)

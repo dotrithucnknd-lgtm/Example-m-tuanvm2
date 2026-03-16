@@ -22,6 +22,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.cereal_management.model.Role;
 import com.cereal_management.model.User;
 import com.cereal_management.model.UserRole;
+import com.cereal_management.repository.PartnerRepository;
 import com.cereal_management.repository.RoleRepository;
 import com.cereal_management.repository.UserRepository;
 import com.cereal_management.repository.UserRoleRepository;
@@ -34,6 +35,7 @@ public class UserManagementController {
     private final UserRoleRepository userRoleRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PartnerRepository partnerRepository;
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
@@ -41,12 +43,14 @@ public class UserManagementController {
             UserRepository userRepository,
             UserRoleRepository userRoleRepository,
             RoleRepository roleRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            PartnerRepository partnerRepository
     ) {
         this.userRepository = userRepository;
         this.userRoleRepository = userRoleRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.partnerRepository = partnerRepository;
     }
 
     @GetMapping("/users")
@@ -73,7 +77,8 @@ public class UserManagementController {
     public String createUserPage(Model model) {
         model.addAttribute("isCreate", true);
         String today = LocalDateTime.now().format(DATE_FORMAT);
-        model.addAttribute("userForm", new UserView(null, "", "", "", "WAREHOUSE_STAFF", "ACTIVE", today));
+        model.addAttribute("userForm", new UserView(null, "", "", "", "WAREHOUSE_STAFF", "ACTIVE", today, null));
+        model.addAttribute("partners", partnerRepository.findByStatusIgnoreCaseOrderByPartnerNameAsc("ACTIVE"));
         return "user-detail";
     }
 
@@ -83,7 +88,8 @@ public class UserManagementController {
         if (user.isEmpty()) {
             model.addAttribute("errorMessage", "User not found.");
             model.addAttribute("isCreate", false);
-            model.addAttribute("userForm", new UserView(id, "", "", "", "WAREHOUSE_STAFF", "ACTIVE", ""));
+            model.addAttribute("userForm", new UserView(id, "", "", "", "WAREHOUSE_STAFF", "ACTIVE", "", null));
+            model.addAttribute("partners", partnerRepository.findByStatusIgnoreCaseOrderByPartnerNameAsc("ACTIVE"));
             return "user-detail";
         }
 
@@ -100,6 +106,7 @@ public class UserManagementController {
         UserView view = toView(user.get(), userRoles, roleById);
         model.addAttribute("isCreate", false);
         model.addAttribute("userForm", view);
+        model.addAttribute("partners", partnerRepository.findByStatusIgnoreCaseOrderByPartnerNameAsc("ACTIVE"));
         return "user-detail";
     }
 
@@ -111,6 +118,7 @@ public class UserManagementController {
             @RequestParam String role,
             @RequestParam String status,
             @RequestParam(required = false) String createdAt,
+            @RequestParam(required = false) Long partnerId,
             @RequestParam String password,
             RedirectAttributes redirectAttributes
     ) {
@@ -127,6 +135,15 @@ public class UserManagementController {
         user.setFullName(fullName);
         user.setStatus(status);
         user.setCreatedAt(parseCreatedAt(createdAt));
+        if ("PARTNER".equalsIgnoreCase(role)) {
+            if (partnerId == null || partnerRepository.findById(partnerId).isEmpty()) {
+                redirectAttributes.addFlashAttribute("errorMessage", "Please select a valid partner for partner account.");
+                return "redirect:/users/create";
+            }
+            user.setPartnerId(partnerId);
+        } else {
+            user.setPartnerId(null);
+        }
         userRepository.save(user);
 
         assignRole(user.getUserId(), role);
@@ -144,6 +161,7 @@ public class UserManagementController {
             @RequestParam String role,
             @RequestParam String status,
             @RequestParam(required = false) String createdAt,
+            @RequestParam(required = false) Long partnerId,
             RedirectAttributes redirectAttributes
     ) {
         Optional<User> userOpt = userRepository.findByUserId(id);
@@ -162,6 +180,15 @@ public class UserManagementController {
         user.setFullName(fullName);
         user.setStatus(status);
         user.setCreatedAt(parseCreatedAt(createdAt));
+        if ("PARTNER".equalsIgnoreCase(role)) {
+            if (partnerId == null || partnerRepository.findById(partnerId).isEmpty()) {
+                redirectAttributes.addFlashAttribute("errorMessage", "Please select a valid partner for partner account.");
+                return "redirect:/users/" + id;
+            }
+            user.setPartnerId(partnerId);
+        } else {
+            user.setPartnerId(null);
+        }
         userRepository.save(user);
 
         assignRole(id, role);
@@ -232,7 +259,8 @@ public class UserManagementController {
                 fullName,
                 roleCode,
                 status,
-                createdAt
+                createdAt,
+                user.getPartnerId()
         );
     }
 
@@ -251,8 +279,9 @@ public class UserManagementController {
         private final String role;
         private final String status;
         private final String createdAt;
+        private final Long partnerId;
 
-        public UserView(Long id, String username, String email, String fullName, String role, String status, String createdAt) {
+        public UserView(Long id, String username, String email, String fullName, String role, String status, String createdAt, Long partnerId) {
             this.id = id;
             this.username = username;
             this.email = email;
@@ -260,6 +289,7 @@ public class UserManagementController {
             this.role = role;
             this.status = status;
             this.createdAt = createdAt;
+            this.partnerId = partnerId;
         }
 
         public Long getId() {
@@ -288,6 +318,10 @@ public class UserManagementController {
 
         public String getCreatedAt() {
             return createdAt;
+        }
+
+        public Long getPartnerId() {
+            return partnerId;
         }
     }
 }

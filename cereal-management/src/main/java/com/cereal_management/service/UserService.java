@@ -13,13 +13,6 @@ public class UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    //FOR TESTING ONLY - IN MEMORY STORE
-    // private final Map<String, User> users = new ConcurrentHashMap<>();
-    // public UserService() {
-    //     // Default user for testing
-    //     users.put("admin", new User("admin", "password", "admin@example.com"));
-    //     users.put("minh", new User("minh", "1234", "minh@example.com"));
-    // }
     private final UserRepository userRepository;
 
     public UserService(UserRepository userRepository) {

@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -50,6 +50,18 @@
                         <option value="WAREHOUSE_MANAGER" th:selected="${userForm.role == 'WAREHOUSE_MANAGER'}">WAREHOUSE_MANAGER</option>
                         <option value="WAREHOUSE_STAFF" th:selected="${userForm.role == 'WAREHOUSE_STAFF'}">WAREHOUSE_STAFF</option>
                         <option value="PARTNER" th:selected="${userForm.role == 'PARTNER'}">PARTNER</option>
+                    </select>
+                </label>
+
+                <label>
+                    Nhà cung cấp gắn kèm
+                    <select name="partnerId">
+                        <option value="">-- Chọn nhà cung cấp --</option>
+                        <option th:each="p : ${partners}"
+                                th:value="${p.partnerId}"
+                                th:text="${p.partnerName}"
+                                th:selected="${userForm.partnerId != null and userForm.partnerId == p.partnerId}">
+                        </option>
                     </select>
                 </label>
 

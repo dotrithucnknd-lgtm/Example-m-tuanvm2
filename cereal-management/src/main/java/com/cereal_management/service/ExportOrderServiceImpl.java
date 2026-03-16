@@ -164,9 +164,7 @@ public class ExportOrderServiceImpl implements ExportOrderService {
             throw new IllegalStateException("Chỉ đơn Đã duyệt/Chờ xuất kho/Đang xuất mới được hoàn tất.");
         }
 
-        Long warehouseId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy kho tương ứng với đơn xuất."))
-                .getWarehouseId();
+        Long warehouseId = resolveWarehouseId(order);
 
         List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(order.getId());
         if (items.isEmpty()) {
@@ -289,10 +287,20 @@ public class ExportOrderServiceImpl implements ExportOrderService {
     }
 
     private void reserveForOrder(ExportOrder order) {
-        Long warehouseId = warehouseRepository.findByWarehouseName(order.getWarehouseName())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy kho tương ứng với đơn xuất."))
-                .getWarehouseId();
+        Long warehouseId = resolveWarehouseId(order);
         List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(order.getId());
         inventoryReservationService.reserveForOrder(order, items, warehouseId);
+    }
+
+    private Long resolveWarehouseId(ExportOrder order) {
+        if (order == null) {
+            throw new IllegalStateException("Không tìm thấy đơn xuất.");
+        }
+        if (order.getWarehouseId() != null) {
+            return order.getWarehouseId();
+        }
+        return warehouseRepository.findByWarehouseName(order.getWarehouseName())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy kho tương ứng với đơn xuất."))
+                .getWarehouseId();
     }
 }

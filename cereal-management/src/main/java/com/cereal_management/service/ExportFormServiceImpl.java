@@ -116,6 +116,7 @@ public class ExportFormServiceImpl implements ExportFormService {
         order.setExportCode(exportCode);
         order.setPartnerName(partner.getPartnerName());
         order.setWarehouseName(warehouse.getWarehouseName());
+        order.setWarehouseId(warehouse.getWarehouseId());
         order.setDestinationCountry(normalizeCountry(destinationCountry));
         order.setTransportMode(normalizeValue(transportMode));
         order.setIncoterm(normalizeValue(incoterm));
@@ -172,6 +173,7 @@ public class ExportFormServiceImpl implements ExportFormService {
 
         order.setPartnerName(partner.getPartnerName());
         order.setWarehouseName(warehouse.getWarehouseName());
+        order.setWarehouseId(warehouse.getWarehouseId());
         order.setDestinationCountry(normalizeCountry(destinationCountry));
         order.setTransportMode(normalizeValue(transportMode));
         order.setIncoterm(normalizeValue(incoterm));

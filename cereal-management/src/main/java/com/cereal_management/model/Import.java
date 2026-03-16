@@ -155,7 +155,8 @@ public class Import {
     public enum ImportStatus {
         CREATED,
         PROCESSING,
-        COMPLETED
+        COMPLETED,
+        CANCELLED
     }
 
     @Enumerated(EnumType.STRING)
