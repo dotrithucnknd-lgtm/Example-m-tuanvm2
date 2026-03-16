@@ -73,6 +73,11 @@ body {
     color: #1f7a45;
 }
 
+.status-badge.status-cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
 /* ===== Status progress ===== */
 .status-progress {
     max-width: 520px;
