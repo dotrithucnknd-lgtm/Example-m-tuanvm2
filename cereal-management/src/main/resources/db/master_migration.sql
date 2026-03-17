@@ -5,27 +5,58 @@
    1) Product approval migration
 ========================= */
 -- Migration: Add approval and image support to Product table
-ALTER TABLE [product] 
-ADD 
-    [image_path] NVARCHAR(500),
-    [approval_status] VARCHAR(20) DEFAULT 'APPROVED',
-    [created_by] BIGINT,
-    [created_date] DATETIME2 DEFAULT GETDATE();
+IF COL_LENGTH('[product]', 'image_path') IS NULL
+BEGIN
+    ALTER TABLE [product] ADD [image_path] NVARCHAR(500);
+END;
 
-CREATE INDEX idx_product_approval_status ON [product]([approval_status]);
+IF COL_LENGTH('[product]', 'approval_status') IS NULL
+BEGIN
+    ALTER TABLE [product] ADD [approval_status] VARCHAR(20) DEFAULT 'APPROVED';
+END;
+
+IF COL_LENGTH('[product]', 'created_by') IS NULL
+BEGIN
+    ALTER TABLE [product] ADD [created_by] BIGINT;
+END;
+
+IF COL_LENGTH('[product]', 'created_date') IS NULL
+BEGIN
+    ALTER TABLE [product] ADD [created_date] DATETIME2 DEFAULT GETDATE();
+END;
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.indexes
+    WHERE name = 'idx_product_approval_status'
+      AND object_id = OBJECT_ID('[product]')
+)
+BEGIN
+    CREATE INDEX idx_product_approval_status ON [product]([approval_status]);
+END;
 
 IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = '[USER]')
+    AND NOT EXISTS (
+        SELECT 1
+        FROM sys.foreign_keys
+        WHERE name = 'fk_product_created_by'
+    )
 BEGIN
     ALTER TABLE [product]
-    ADD CONSTRAINT fk_product_created_by 
-    FOREIGN KEY ([created_by]) 
+    ADD CONSTRAINT fk_product_created_by
+    FOREIGN KEY ([created_by])
     REFERENCES [user]([user_id]);
-END
+END;
 
 /* =========================
    2) Export order warehouse_id migration
 ========================= */
 -- Migration: Add warehouse_id to EXPORT_ORDER if missing
+IF COL_LENGTH('EXPORT_ORDER', 'export_date') IS NULL
+BEGIN
+    ALTER TABLE EXPORT_ORDER ADD export_date DATE NULL;
+END;
+
 IF COL_LENGTH('EXPORT_ORDER', 'warehouse_id') IS NULL
 BEGIN
     EXEC('ALTER TABLE EXPORT_ORDER ADD warehouse_id BIGINT NULL;');
