@@ -52,6 +52,21 @@ END;
    2) Export order warehouse_id migration
 ========================= */
 -- Migration: Add warehouse_id to EXPORT_ORDER if missing
+IF COL_LENGTH('EXPORT_ORDER', 'destination_country') IS NULL
+BEGIN
+    ALTER TABLE EXPORT_ORDER ADD destination_country VARCHAR(2) NULL;
+END;
+
+IF COL_LENGTH('EXPORT_ORDER', 'transport_mode') IS NULL
+BEGIN
+    ALTER TABLE EXPORT_ORDER ADD transport_mode VARCHAR(20) NULL;
+END;
+
+IF COL_LENGTH('EXPORT_ORDER', 'incoterm') IS NULL
+BEGIN
+    ALTER TABLE EXPORT_ORDER ADD incoterm VARCHAR(10) NULL;
+END;
+
 IF COL_LENGTH('EXPORT_ORDER', 'export_date') IS NULL
 BEGIN
     ALTER TABLE EXPORT_ORDER ADD export_date DATE NULL;
