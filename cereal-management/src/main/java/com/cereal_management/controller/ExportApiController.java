@@ -53,7 +53,7 @@ public class ExportApiController {
     }
 
     @GetMapping("/management/summary")
-    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public ExportManagementSummaryDTO getManagementSummary() {
         return exportManagementService.getManagementSummary();
     }

@@ -161,9 +161,8 @@
                                     <td>
                                         <span class="exl-badge exl-badge-draft" th:if="${item.status.name() == 'DRAFT'}">Bản nháp</span>
                                         <span class="exl-badge exl-badge-pending" th:if="${item.status.name() == 'PENDING_APPROVAL'}">Chờ duyệt</span>
-                                        <span class="exl-badge exl-badge-approved" th:if="${item.status.name() == 'APPROVED'}">Đã duyệt</span>
-                                        <span class="exl-badge exl-badge-ready" th:if="${item.status.name() == 'READY_TO_SHIP'}">Chờ xuất kho</span>
-                                        <span class="exl-badge exl-badge-intransit" th:if="${item.status.name() == 'IN_TRANSIT'}">Đang xuất</span>
+                                        <span class="exl-badge exl-badge-approved"
+                                              th:if="${item.status.name() == 'APPROVED' or item.status.name() == 'READY_TO_SHIP' or item.status.name() == 'IN_TRANSIT'}">Chờ xuất kho</span>
                                         <span class="exl-badge exl-badge-completed" th:if="${item.status.name() == 'COMPLETED'}">Hoàn tất</span>
                                         <span class="exl-badge exl-badge-cancelled" th:if="${item.status.name() == 'CANCELLED'}">Đã hủy</span>
                                     </td>

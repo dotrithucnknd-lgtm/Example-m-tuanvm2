@@ -24,8 +24,18 @@ public final class ExportOrderSpecifications {
     }
 
     public static Specification<ExportOrder> hasStatus(ExportStatus status) {
-        return (root, query, cb) -> status == null
-                ? cb.conjunction()
-                : cb.equal(root.get("status"), status);
+        return (root, query, cb) -> {
+            if (status == null) {
+                return cb.conjunction();
+            }
+            if (status == ExportStatus.APPROVED) {
+                return root.get("status").in(
+                        ExportStatus.APPROVED,
+                        ExportStatus.READY_TO_SHIP,
+                        ExportStatus.IN_TRANSIT
+                );
+            }
+            return cb.equal(root.get("status"), status);
+        };
     }
 }

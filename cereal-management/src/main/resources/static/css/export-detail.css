@@ -348,6 +348,30 @@
     flex-wrap: wrap;
 }
 
+.exd-alert {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+}
+
+.exd-alert-ok {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.exd-alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.exd-loading {
+    margin-top: 8px;
+    font-size: 0.9rem;
+    color: #475569;
+    min-height: 18px;
+}
+
 .exd-btn {
     border: 1px solid transparent;
     border-radius: 10px;
@@ -375,6 +399,7 @@
 .exd-btn-secondary { background: #f3f4f6; color: #111827; border-color: #e5e7eb; }
 .exd-btn-secondary:hover { border-color: var(--kv-primary); color: var(--kv-primary-strong); background: var(--kv-primary-soft); }
 .exd-btn-disabled { background: #cbd5e1; color: #475569; cursor: not-allowed; }
+.exd-btn[disabled] { background: #cbd5e1; color: #475569; cursor: not-allowed; }
 
 @keyframes exdFadeUp {
     from {

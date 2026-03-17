@@ -1,11 +1,15 @@
-document.addEventListener("DOMContentLoaded", function () {
+﻿document.addEventListener("DOMContentLoaded", function () {
     var statusCardsEl = document.getElementById("xmgStatusCards");
     var refreshBtn = document.getElementById("xmgRefreshBtn");
+    var createdBody = document.getElementById("xmgCreatedBody");
+    var processingBody = document.getElementById("xmgProcessingBody");
+    var completedBody = document.getElementById("xmgCompletedBody");
+    var todayBody = document.getElementById("xmgTodayBody");
 
     var statusOrder = [
         "DRAFT",
         "PENDING_APPROVAL",
-        "READY_TO_SHIP",
+        "APPROVED",
         "COMPLETED"
     ];
 
@@ -24,6 +28,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .then(handleFetch)
             .then(function (data) {
                 renderStatusCards(data.statusCounts || {});
+                renderOrderLists(data || {});
             })
             .catch(function (error) {
                 console.error("Loi tai tong quan:", error);
@@ -57,13 +62,74 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    function renderOrderLists(data) {
+        renderOrderTable(createdBody, data.createdOrders, "Chưa có đơn đã tạo.");
+        renderOrderTable(processingBody, data.processingOrders, "Chưa có đơn đang xử lý.");
+        renderOrderTable(completedBody, data.completedOrders, "Chưa có đơn hoàn tất.");
+        renderOrderTable(todayBody, data.todayOrders, "Hôm nay chưa có đơn.");
+    }
+
+    function renderOrderTable(bodyEl, orders, emptyText) {
+        if (!bodyEl) {
+            return;
+        }
+        if (!orders || !orders.length) {
+            bodyEl.innerHTML = "<tr><td class='xmg-empty' colspan='4'>" + escapeHtml(emptyText) + "</td></tr>";
+            return;
+        }
+
+        var rows = orders.map(function (order) {
+            var code = escapeHtml(order.exportCode || ("#" + order.id));
+            var partner = escapeHtml(order.partner || "-");
+            var status = statusLabel(order.status);
+            var createdAt = formatDateTime(order.createdDate);
+            var link = "/exports/" + encodeURIComponent(order.id);
+            return "<tr>" +
+                "<td><a href='" + link + "'>" + code + "</a></td>" +
+                "<td>" + partner + "</td>" +
+                "<td>" + escapeHtml(status) + "</td>" +
+                "<td>" + escapeHtml(createdAt) + "</td>" +
+                "</tr>";
+        });
+        bodyEl.innerHTML = rows.join("");
+    }
+
     function statusLabel(status) {
         var labels = {
             DRAFT: "Bản nháp",
             PENDING_APPROVAL: "Chờ duyệt",
+            APPROVED: "Chờ xuất kho",
             READY_TO_SHIP: "Chờ xuất kho",
-            COMPLETED: "Hoàn tất"
+            IN_TRANSIT: "Chờ xuất kho",
+            COMPLETED: "Hoàn tất",
+            CANCELLED: "Đã hủy"
         };
         return labels[status] || status;
+    }
+
+    function formatDateTime(value) {
+        if (!value) {
+            return "-";
+        }
+        var date = new Date(value);
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+        return date.toLocaleString("vi-VN", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/\"/g, "&quot;")
+            .replace(/'/g, "&#39;");
     }
 });

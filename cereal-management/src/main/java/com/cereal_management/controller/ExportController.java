@@ -1,7 +1,9 @@
 package com.cereal_management.controller;
 
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,6 +31,7 @@ import com.cereal_management.repository.ProductRepository;
 import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ExportFormService;
+import com.cereal_management.service.ExportManagementService;
 import com.cereal_management.service.ExportOrderService;
 import com.cereal_management.service.InventoryReservationService;
 import com.cereal_management.service.NotificationService;
@@ -53,6 +56,7 @@ public class ExportController {
     private final AuditLogService auditLogService;
     private final TransactionAnomalyService transactionAnomalyService;
     private final NotificationService notificationService;
+    private final ExportManagementService exportManagementService;
 
     public ExportController(
             ExportFormService exportFormService,
@@ -64,7 +68,8 @@ public class ExportController {
             InventoryReservationService inventoryReservationService,
             AuditLogService auditLogService,
             TransactionAnomalyService transactionAnomalyService,
-            NotificationService notificationService
+            NotificationService notificationService,
+            ExportManagementService exportManagementService
     ) {
         this.exportFormService = exportFormService;
         this.exportOrderService = exportOrderService;
@@ -76,14 +81,17 @@ public class ExportController {
         this.auditLogService = auditLogService;
         this.transactionAnomalyService = transactionAnomalyService;
         this.notificationService = notificationService;
+        this.exportManagementService = exportManagementService;
     }
 
     /**
      * Mo trang quan ly don xuat.
      */
     @GetMapping
-    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
-    public String exportManagement() {
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    public String exportManagement(Model model) {
+        model.addAttribute("summary", exportManagementService.getManagementSummary());
+        model.addAttribute("statusLabels", buildStatusLabels());
         return "export-management";
     }
 
@@ -275,9 +283,7 @@ public class ExportController {
         boolean managerOrAdmin = hasManagerOrAdmin(authentication);
         String targetRole = managerOrAdmin ? "WAREHOUSE_MANAGER" : "WAREHOUSE_STAFF";
         try {
-            ExportStatus initialStatus = managerOrAdmin
-                    ? ExportStatus.APPROVED
-                    : ExportStatus.PENDING_APPROVAL;
+            ExportStatus initialStatus = ExportStatus.PENDING_APPROVAL;
             ExportOrder order;
             if (orderId != null) {
                 order = exportFormService.updateExportOrder(
@@ -320,12 +326,7 @@ public class ExportController {
                         totalQuantity,
                         warning == null ? "" : "; warning=" + warning
                 );
-                String action;
-                if (initialStatus == ExportStatus.APPROVED) {
-                    action = orderId == null ? "APPROVE" : "UPDATE_APPROVE";
-                } else {
-                    action = orderId == null ? "SUBMIT_APPROVAL" : "UPDATE_SUBMIT";
-                }
+                String action = orderId == null ? "SUBMIT_APPROVAL" : "UPDATE_SUBMIT";
                 auditLogService.createForCurrentUser(
                         action,
                         "EXPORT_ORDER",
@@ -337,9 +338,7 @@ public class ExportController {
             } catch (Exception ignored) {
                 // Do not block business flow when audit logging fails.
             }
-            String msg = initialStatus == ExportStatus.APPROVED
-                    ? "Đơn xuất đã được duyệt: " + order.getExportCode()
-                    : "Đã gửi duyệt: " + order.getExportCode();
+            String msg = "Đã gửi duyệt: " + order.getExportCode();
             redirectAttributes.addFlashAttribute("successMessage", msg);
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -388,5 +387,17 @@ public class ExportController {
             }
         }
         return false;
+    }
+
+    private Map<String, String> buildStatusLabels() {
+        Map<String, String> labels = new LinkedHashMap<>();
+        labels.put(ExportStatus.DRAFT.name(), "Bản nháp");
+        labels.put(ExportStatus.PENDING_APPROVAL.name(), "Chờ duyệt");
+        labels.put(ExportStatus.APPROVED.name(), "Chờ xuất kho");
+        labels.put(ExportStatus.READY_TO_SHIP.name(), "Chờ xuất kho");
+        labels.put(ExportStatus.IN_TRANSIT.name(), "Chờ xuất kho");
+        labels.put(ExportStatus.COMPLETED.name(), "Hoàn tất");
+        labels.put(ExportStatus.CANCELLED.name(), "Đã hủy");
+        return labels;
     }
 }

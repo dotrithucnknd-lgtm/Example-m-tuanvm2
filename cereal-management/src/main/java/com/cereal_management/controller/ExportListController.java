@@ -133,7 +133,7 @@ public class ExportListController {
         model.addAttribute("country", country);
         model.addAttribute("missingDoc", missingDoc);
         model.addAttribute("overdueSla", overdueSla);
-        model.addAttribute("statuses", ExportStatus.values());
+        model.addAttribute("statuses", allowedStatuses());
         model.addAttribute("statusLabels", buildStatusLabels());
         model.addAttribute("sortField", safeSortField);
         model.addAttribute("sortDir", sortDir);
@@ -148,7 +148,7 @@ public class ExportListController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
-    public String viewDetails(@PathVariable Long id, Model model) {
+    public String viewDetails(@PathVariable Long id, Authentication authentication, Model model) {
         ExportOrder exportOrder = exportOrderService.findById(id);
 
         String ownerName = exportOrder.getAssignedTo() == null
@@ -166,25 +166,25 @@ public class ExportListController {
         model.addAttribute("statusLabel", statusLabel(exportOrder.getStatus()));
         model.addAttribute("timelineItems", buildTimeline(exportOrder));
         model.addAttribute("auditLogs", auditLogs);
-        model.addAttribute("canApprove", exportOrder.getStatus() == ExportStatus.DRAFT || exportOrder.getStatus() == ExportStatus.PENDING_APPROVAL);
-        model.addAttribute(
-                "canComplete",
-                exportOrder.getStatus() == ExportStatus.APPROVED
-                        || exportOrder.getStatus() == ExportStatus.READY_TO_SHIP
-                        || exportOrder.getStatus() == ExportStatus.IN_TRANSIT
-        );
-        model.addAttribute("canEdit", exportOrder.getStatus() == ExportStatus.DRAFT);
-        model.addAttribute(
-                "canCancel",
-                exportOrder.getStatus() == ExportStatus.DRAFT
-                        || exportOrder.getStatus() == ExportStatus.PENDING_APPROVAL
-                        || exportOrder.getStatus() == ExportStatus.APPROVED
-                        || exportOrder.getStatus() == ExportStatus.READY_TO_SHIP
-        );
-        model.addAttribute(
-                "isCompleted",
-                exportOrder.getStatus() == ExportStatus.COMPLETED || exportOrder.getStatus() == ExportStatus.CANCELLED
-        );
+        boolean isManager = hasRole(authentication, "WAREHOUSE_MANAGER") || hasRole(authentication, "ADMIN");
+        boolean isStaff = hasRole(authentication, "WAREHOUSE_STAFF");
+        boolean isDraft = exportOrder.getStatus() == ExportStatus.DRAFT;
+        boolean isPending = exportOrder.getStatus() == ExportStatus.PENDING_APPROVAL;
+        boolean isApproved = exportOrder.getStatus() == ExportStatus.APPROVED;
+        boolean isCompleted = exportOrder.getStatus() == ExportStatus.COMPLETED
+                || exportOrder.getStatus() == ExportStatus.CANCELLED;
+
+        boolean showSubmit = isDraft && (isStaff || isManager);
+        boolean showApprove = isPending && isManager;
+        boolean showReject = isPending && isManager;
+        boolean showComplete = isApproved && (isManager || isStaff);
+
+        model.addAttribute("showSubmit", showSubmit);
+        model.addAttribute("showApprove", showApprove);
+        model.addAttribute("showReject", showReject);
+        model.addAttribute("showComplete", showComplete);
+        model.addAttribute("showActions", !isCompleted && (showSubmit || showApprove || showReject || showComplete));
+        model.addAttribute("isCompleted", isCompleted);
         return "export-detail";
     }
 
@@ -200,14 +200,10 @@ public class ExportListController {
             RedirectAttributes redirectAttributes) {
         try {
             ExportOrder beforeOrder = exportOrderService.findById(id);
-            boolean canApproveImmediately = hasManagerOrAdmin(authentication.getAuthorities());
-            ExportOrder updatedOrder = exportOrderService.submitForApproval(id, canApproveImmediately);
-            String message = canApproveImmediately
-                    ? "Đơn xuất đã được duyệt."
-                    : "Đơn xuất đã gửi cho quản lý duyệt.";
-            redirectAttributes.addFlashAttribute("successMessage", message);
+            ExportOrder updatedOrder = exportOrderService.submitForApproval(id, false);
+            redirectAttributes.addFlashAttribute("successMessage", "Đơn xuất đã gửi cho quản lý duyệt.");
             try {
-                String action = canApproveImmediately ? "APPROVE" : "SUBMIT_APPROVAL";
+                String action = "SUBMIT_APPROVAL";
                 String oldValue = "status=" + beforeOrder.getStatus();
                 String newValue = "status=" + updatedOrder.getStatus();
                 auditLogService.createForCurrentUser(
@@ -235,7 +231,7 @@ public class ExportListController {
     }
 
     @PostMapping("/{id}/complete")
-    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String completeOrder(
             @PathVariable Long id,
             Authentication authentication,
@@ -269,6 +265,43 @@ public class ExportListController {
             );
         }
         return "redirect:/exports";
+    }
+
+    @PostMapping("/{id}/reject")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public String rejectOrder(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "CANCELLED") String target,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
+        try {
+            ExportOrder beforeOrder = exportOrderService.findById(id);
+            ExportStatus targetStatus = parseStatus(target);
+            ExportOrder updatedOrder = exportOrderService.rejectOrder(id, targetStatus);
+            redirectAttributes.addFlashAttribute("successMessage", "Đơn xuất đã được từ chối.");
+            try {
+                auditLogService.createForCurrentUser(
+                        "REJECT",
+                        "EXPORT_ORDER",
+                        id,
+                        "status=" + beforeOrder.getStatus(),
+                        "status=" + updatedOrder.getStatus(),
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+                // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.
+            }
+        } catch (IllegalStateException | IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            notificationService.createJobFailureAlert(
+                    "EXPORT_REJECT",
+                    "Từ chối đơn xuất thất bại (ID " + id + "): " + ex.getMessage(),
+                    "WAREHOUSE_MANAGER",
+                    "EXPORT_ORDER",
+                    id
+            );
+        }
+        return "redirect:/exports/" + id;
     }
 
     @PostMapping("/{id}/cancel")
@@ -463,9 +496,9 @@ public class ExportListController {
         return switch (status) {
             case DRAFT -> "Bản nháp";
             case PENDING_APPROVAL -> "Chờ duyệt";
-            case APPROVED -> "Đã duyệt";
+            case APPROVED -> "Chờ xuất kho";
             case READY_TO_SHIP -> "Chờ xuất kho";
-            case IN_TRANSIT -> "Đang xuất";
+            case IN_TRANSIT -> "Chờ xuất kho";
             case COMPLETED -> "Hoàn tất";
             case CANCELLED -> "Đã hủy";
         };
@@ -473,10 +506,20 @@ public class ExportListController {
 
     private Map<String, String> buildStatusLabels() {
         Map<String, String> labels = new LinkedHashMap<>();
-        for (ExportStatus status : ExportStatus.values()) {
+        for (ExportStatus status : allowedStatuses()) {
             labels.put(status.name(), statusLabel(status));
         }
         return labels;
+    }
+
+    private List<ExportStatus> allowedStatuses() {
+        return List.of(
+                ExportStatus.DRAFT,
+                ExportStatus.PENDING_APPROVAL,
+                ExportStatus.APPROVED,
+                ExportStatus.COMPLETED,
+                ExportStatus.CANCELLED
+        );
     }
 
     private boolean hasManagerOrAdmin(Collection<? extends GrantedAuthority> authorities) {
@@ -485,6 +528,21 @@ public class ExportListController {
                         || "ROLE_WAREHOUSE_MANAGER".equals(auth.getAuthority())
                         || "ADMIN".equals(auth.getAuthority())
                         || "WAREHOUSE_MANAGER".equals(auth.getAuthority()));
+    }
+
+    private boolean hasRole(Authentication authentication, String role) {
+        if (authentication == null || role == null || role.isBlank()) {
+            return false;
+        }
+        String normalized = role.trim().toUpperCase(Locale.ROOT);
+        return authentication.getAuthorities().stream().anyMatch(auth -> {
+            String value = auth.getAuthority();
+            if (value == null) {
+                return false;
+            }
+            String raw = value.trim().toUpperCase(Locale.ROOT);
+            return raw.equals(normalized) || raw.equals("ROLE_" + normalized);
+        });
     }
 
     private String resolveViewRole(Authentication authentication) {

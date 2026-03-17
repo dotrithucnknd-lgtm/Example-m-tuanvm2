@@ -38,7 +38,7 @@ public interface ExportOrderItemRepository extends JpaRepository<ExportOrderItem
                     LEFT JOIN WAREHOUSE w ON w.warehouse_id = o.warehouse_id
                         OR (o.warehouse_id IS NULL AND w.warehouse_name = o.warehouse_name)
                     WHERE e.product_id IN (:productIds)
-                      AND o.status IN ('APPROVED','READY_TO_SHIP','IN_TRANSIT','COMPLETED')
+                      AND o.status IN ('APPROVED','COMPLETED')
                       AND (:warehouseId IS NULL OR w.warehouse_id = :warehouseId)
                     GROUP BY e.product_id
                     """,
@@ -58,7 +58,7 @@ public interface ExportOrderItemRepository extends JpaRepository<ExportOrderItem
                     LEFT JOIN WAREHOUSE w ON w.warehouse_id = o.warehouse_id
                         OR (o.warehouse_id IS NULL AND w.warehouse_name = o.warehouse_name)
                     WHERE e.product_id IN (:productIds)
-                      AND o.status IN ('APPROVED','READY_TO_SHIP','IN_TRANSIT','COMPLETED')
+                      AND o.status IN ('APPROVED','COMPLETED')
                       AND (:warehouseId IS NULL OR w.warehouse_id = :warehouseId)
                     GROUP BY e.product_id
                     """,
@@ -84,7 +84,7 @@ public interface ExportOrderItemRepository extends JpaRepository<ExportOrderItem
                     LEFT JOIN WAREHOUSE w ON w.warehouse_id = o.warehouse_id
                         OR (o.warehouse_id IS NULL AND w.warehouse_name = o.warehouse_name)
                     WHERE e.product_id = :productId
-                      AND o.status IN ('APPROVED','READY_TO_SHIP','IN_TRANSIT','COMPLETED')
+                      AND o.status IN ('APPROVED','COMPLETED')
                       AND (:warehouseId IS NULL OR w.warehouse_id = :warehouseId)
                     """,
             nativeQuery = true

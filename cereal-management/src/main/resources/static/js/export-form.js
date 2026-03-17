@@ -11,6 +11,7 @@
     var totalKgEl = document.getElementById("efcTotalKg");
     var totalBaoEl = document.getElementById("efcTotalBao");
     var totalThungEl = document.getElementById("efcTotalThung");
+    var loadingEl = document.getElementById("efcLoading");
 
     var partnerSelect = document.getElementById("partnerId");
     var warehouseSelect = document.getElementById("warehouseId");
@@ -19,6 +20,7 @@
     var cargoTypeSelect = document.getElementById("cargoType");
 
     var currentStep = 0;
+    var pendingSubmitButton = null;
 
     if (!form || !rowsContainer || !addRowBtn || !steps.length) {
         return;
@@ -35,6 +37,7 @@
     renderStep();
     bindStepTabs();
     bindMasterPrefill();
+    bindReactiveUpdates();
     rowsContainer.querySelectorAll(".efc-row").forEach(function (row) {
         bindRowMetadata(row);
     });
@@ -57,6 +60,7 @@
         bindRowMetadata(clone);
         updateIndexes(rowsContainer);
         updateTotals();
+        renderReviewIfActive();
     });
 
     rowsContainer.addEventListener("click", function (event) {
@@ -74,6 +78,7 @@
             row.remove();
             updateIndexes(rowsContainer);
             updateTotals();
+            renderReviewIfActive();
         }
     });
 
@@ -108,13 +113,23 @@
         }
         renderReview();
         var mode = submitBtn.getAttribute("data-submit-mode");
+        if (mode === "submit") {
+            var confirmText = "After submitting, you cannot edit this order. Continue?";
+            if (!window.confirm(confirmText)) {
+                event.preventDefault();
+                return;
+            }
+        }
         form.action = mode === "submit" ? "/export/submit" : "/export/draft";
+        pendingSubmitButton = submitBtn;
     });
 
     form.addEventListener("submit", function (event) {
         if (!validateStep(0) || !validateStep(1)) {
             event.preventDefault();
+            return;
         }
+        setLoadingState(true);
     });
 
     function renderStep() {
@@ -147,6 +162,23 @@
                     renderReview();
                 }
                 renderStep();
+            });
+        });
+    }
+
+    function bindReactiveUpdates() {
+        var inputs = [
+            partnerSelect,
+            warehouseSelect,
+            destinationCountrySelect,
+            transportModeSelect,
+            cargoTypeSelect,
+            exportDateInput
+        ].filter(Boolean);
+
+        inputs.forEach(function (input) {
+            input.addEventListener("change", function () {
+                renderReviewIfActive();
             });
         });
     }
@@ -206,6 +238,7 @@
         if (quantityInput) {
             quantityInput.addEventListener("input", function () {
                 updateTotals();
+                renderReviewIfActive();
             });
         }
     }
@@ -213,10 +246,12 @@
     function renderReview() {
         var rowCount = rowsContainer.querySelectorAll(".efc-row").length;
         var totals = computeTotals();
+        var partnerName = getSelectedText(partnerSelect);
+        var warehouseName = getSelectedText(warehouseSelect);
 
         reviewSummary.innerHTML =
-            "<p><strong>Đối tác:</strong> " + safe(partnerSelect.value) + "</p>" +
-            "<p><strong>Kho xuất:</strong> " + safe(warehouseSelect.value) + "</p>" +
+            "<p><strong>Đối tác:</strong> " + safe(partnerName) + "</p>" +
+            "<p><strong>Kho xuất:</strong> " + safe(warehouseName) + "</p>" +
             "<p><strong>Quốc gia đích:</strong> " + safe(destinationCountrySelect.value) + "</p>" +
             "<p><strong>Phương thức vận chuyển:</strong> " + safe(transportModeSelect.value) + "</p>" +
             "<p><strong>Loại hàng:</strong> " + safe(cargoTypeSelect.value) + "</p>" +
@@ -224,6 +259,12 @@
             " | <strong>Tổng:</strong> " + formatNumber(totals.kg) + " kg" +
             " / " + formatNumber(totals.bao) + " bao" +
             " / " + formatNumber(totals.thung) + " thùng</p>";
+    }
+
+    function renderReviewIfActive() {
+        if (currentStep === 2) {
+            renderReview();
+        }
     }
 
     function updateIndexes(container) {
@@ -335,6 +376,40 @@
             }
         }
         return true;
+    }
+
+    function getSelectedText(select) {
+        if (!select) {
+            return "";
+        }
+        if (!select.value) {
+            return "-";
+        }
+        var option = select.options[select.selectedIndex];
+        if (!option) {
+            return "";
+        }
+        return option.getAttribute("data-name") || option.textContent || "";
+    }
+
+    function setLoadingState(isLoading) {
+        var buttons = form.querySelectorAll("button[type='submit']");
+        buttons.forEach(function (btn) {
+            btn.disabled = !!isLoading;
+            btn.classList.toggle("efc-btn-disabled", !!isLoading);
+        });
+
+        if (pendingSubmitButton && isLoading) {
+            var loadingText = pendingSubmitButton.getAttribute("data-loading-text") || "Đang xử lý...";
+            if (!pendingSubmitButton.getAttribute("data-original-text")) {
+                pendingSubmitButton.setAttribute("data-original-text", pendingSubmitButton.textContent.trim());
+            }
+            pendingSubmitButton.textContent = loadingText;
+        }
+
+        if (loadingEl) {
+            loadingEl.textContent = isLoading ? "Đang xử lý, vui lòng chờ..." : "";
+        }
     }
 
     function setText(id, value) {

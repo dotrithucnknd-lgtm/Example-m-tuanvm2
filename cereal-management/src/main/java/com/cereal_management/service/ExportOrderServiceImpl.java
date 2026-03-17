@@ -114,19 +114,11 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         ExportOrder order = findById(id);
 
         if (order.getStatus() == ExportStatus.COMPLETED
-                || order.getStatus() == ExportStatus.IN_TRANSIT
                 || order.getStatus() == ExportStatus.CANCELLED) {
             throw new IllegalStateException("Đơn đã xuất/hoàn tất/hủy chỉ được xem.");
         }
         if (order.getStatus() != ExportStatus.DRAFT) {
             throw new IllegalStateException("Chỉ đơn Bản nháp mới được gửi duyệt.");
-        }
-
-        if (canApproveImmediately) {
-            order.setStatus(ExportStatus.APPROVED);
-            ExportOrder saved = exportOrderRepository.save(order);
-            reserveForOrder(saved);
-            return saved;
         }
 
         order.setStatus(ExportStatus.PENDING_APPROVAL);
@@ -139,12 +131,11 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         ExportOrder order = findById(id);
 
         if (order.getStatus() == ExportStatus.COMPLETED
-                || order.getStatus() == ExportStatus.IN_TRANSIT
                 || order.getStatus() == ExportStatus.CANCELLED) {
             throw new IllegalStateException("Đơn đã xuất/hoàn tất/hủy chỉ được xem.");
         }
-        if (order.getStatus() != ExportStatus.DRAFT && order.getStatus() != ExportStatus.PENDING_APPROVAL) {
-            throw new IllegalStateException("Chỉ đơn Bản nháp hoặc Chờ duyệt mới được duyệt.");
+        if (order.getStatus() != ExportStatus.PENDING_APPROVAL) {
+            throw new IllegalStateException("Chỉ đơn Chờ duyệt mới được duyệt.");
         }
 
         order.setStatus(ExportStatus.APPROVED);
@@ -161,10 +152,8 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.CANCELLED) {
             throw new IllegalStateException("Đơn đã hoàn tất/hủy chỉ được xem.");
         }
-        if (order.getStatus() != ExportStatus.APPROVED
-                && order.getStatus() != ExportStatus.READY_TO_SHIP
-                && order.getStatus() != ExportStatus.IN_TRANSIT) {
-            throw new IllegalStateException("Chỉ đơn Đã duyệt/Chờ xuất kho/Đang xuất mới được hoàn tất.");
+        if (order.getStatus() != ExportStatus.APPROVED) {
+            throw new IllegalStateException("Chỉ đơn Chờ xuất kho mới được hoàn tất.");
         }
 
         Long warehouseId = resolveWarehouseId(order);
@@ -293,13 +282,37 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.CANCELLED) {
             throw new IllegalStateException("Đơn đã hoàn tất/hủy chỉ được xem.");
         }
-        if (order.getStatus() == ExportStatus.IN_TRANSIT) {
-            throw new IllegalStateException("Đơn đang xuất không thể hủy.");
+        if (order.getStatus() != ExportStatus.PENDING_APPROVAL) {
+            throw new IllegalStateException("Chỉ đơn Chờ duyệt mới được hủy.");
         }
 
         order.setStatus(ExportStatus.CANCELLED);
         ExportOrder saved = exportOrderRepository.save(order);
         inventoryReservationService.releaseForOrder(order.getId());
+        return saved;
+    }
+
+    @Override
+    @Transactional
+    public ExportOrder rejectOrder(Long id, ExportStatus targetStatus) {
+        ExportOrder order = findById(id);
+
+        if (targetStatus == null
+                || (targetStatus != ExportStatus.CANCELLED && targetStatus != ExportStatus.DRAFT)) {
+            throw new IllegalArgumentException("Trạng thái từ chối không hợp lệ.");
+        }
+        if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.CANCELLED) {
+            throw new IllegalStateException("Đơn đã hoàn tất/hủy chỉ được xem.");
+        }
+        if (order.getStatus() != ExportStatus.PENDING_APPROVAL) {
+            throw new IllegalStateException("Chỉ đơn Chờ duyệt mới được từ chối.");
+        }
+
+        order.setStatus(targetStatus);
+        ExportOrder saved = exportOrderRepository.save(order);
+        if (targetStatus == ExportStatus.CANCELLED) {
+            inventoryReservationService.releaseForOrder(order.getId());
+        }
         return saved;
     }
 

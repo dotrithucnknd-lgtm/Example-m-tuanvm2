@@ -217,10 +217,12 @@
                             <button id="nextStepBtn" type="button" class="efc-btn efc-btn-secondary">Tiếp theo</button>
                         </div>
                         <div class="efc-actions-right">
-                            <button type="submit" class="efc-btn efc-btn-primary" data-submit-mode="draft">Lưu bản nháp</button>
-                            <button type="submit" class="efc-btn efc-btn-accent" data-submit-mode="submit">Gửi duyệt</button>
+                            <button type="submit" class="efc-btn efc-btn-primary" data-submit-mode="draft" data-loading-text="Đang lưu...">Lưu bản nháp</button>
+                            <button type="submit" class="efc-btn efc-btn-accent" data-submit-mode="submit" data-loading-text="Đang gửi duyệt...">Gửi duyệt</button>
                         </div>
                     </div>
+
+                    <div id="efcLoading" class="efc-loading" aria-live="polite"></div>
                 </form>
             </section>
         </div>

@@ -219,16 +219,13 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
             return "Gửi duyệt";
         }
         if (status == ExportStatus.PENDING_APPROVAL) {
-            return "Chờ duyệt";
+            return "Duyệt";
         }
         if (status == ExportStatus.APPROVED) {
-            return "Chuẩn bị xuất kho";
+            return "Xuất kho";
         }
-        if (status == ExportStatus.READY_TO_SHIP) {
-            return "Chuyển sang Đang xuất";
-        }
-        if (status == ExportStatus.IN_TRANSIT) {
-            return "Đang xuất";
+        if (status == ExportStatus.READY_TO_SHIP || status == ExportStatus.IN_TRANSIT) {
+            return "Xuất kho";
         }
         if (status == ExportStatus.COMPLETED) {
             return "Hoàn tất";

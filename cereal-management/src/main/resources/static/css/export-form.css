@@ -430,6 +430,20 @@
     color: #ffffff;
 }
 
+.efc-btn-disabled,
+.efc-btn[disabled] {
+    background: #cbd5e1;
+    color: #475569;
+    cursor: not-allowed;
+}
+
+.efc-loading {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #475569;
+    min-height: 18px;
+}
+
 @keyframes efcFadeUp {
     from {
         opacity: 0;

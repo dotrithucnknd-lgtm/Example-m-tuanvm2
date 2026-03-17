@@ -149,6 +149,32 @@
     gap: 18px;
 }
 
+.xmg-queue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.xmg-mini-table th,
+.xmg-mini-table td {
+    padding: 8px 6px;
+    font-size: 13px;
+}
+
+.xmg-mini-table th {
+    font-size: 11px;
+}
+
+.xmg-mini-table a {
+    color: var(--kv-ink);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.xmg-mini-table a:hover {
+    color: var(--kv-primary-strong);
+}
+
 .xmg-table-wrap {
     overflow-x: auto;
 }

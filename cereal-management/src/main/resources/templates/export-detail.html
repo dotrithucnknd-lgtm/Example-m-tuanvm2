@@ -25,14 +25,66 @@
             </div>
             <span class="exd-badge"
                   th:classappend="${exportOrder.status.name() == 'DRAFT'} ? ' exd-draft'
-                  : (${exportOrder.status.name() == 'APPROVED'} ? ' exd-approved'
+                  : (${exportOrder.status.name() == 'PENDING_APPROVAL'} ? ' exd-pending'
+                  : (${exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT'} ? ' exd-approved'
                   : (${exportOrder.status.name() == 'COMPLETED'} ? ' exd-completed'
-                  : (${exportOrder.status.name() == 'BLOCKED'} ? ' exd-blocked'
-                  : (${exportOrder.status.name() == 'SHIPPED'} ? ' exd-shipped' : ' exd-progress'))))"
+                  : (${exportOrder.status.name() == 'CANCELLED'} ? ' exd-cancelled' : ' exd-progress'))))"
                   th:text="${statusLabel}">
                 Bản nháp
             </span>
         </header>
+
+        <div class="exd-alert exd-alert-ok" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="exd-alert exd-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <div class="exd-actions" th:if="${showActions}">
+            <form class="exd-action-form"
+                  th:if="${showSubmit}"
+                  th:action="@{/exports/{id}/submit-approval(id=${exportOrder.id})}"
+                  method="post">
+                <button type="submit"
+                        class="exd-btn exd-btn-primary exd-js-confirm"
+                        data-action="submit"
+                        data-loading-text="Đang gửi duyệt...">
+                    Gửi duyệt
+                </button>
+            </form>
+            <form class="exd-action-form"
+                  th:if="${showApprove}"
+                  th:action="@{/exports/{id}/approve(id=${exportOrder.id})}"
+                  method="post">
+                <button type="submit"
+                        class="exd-btn exd-btn-success exd-js-confirm"
+                        data-action="approve"
+                        data-loading-text="Đang duyệt...">
+                    Duyệt
+                </button>
+            </form>
+            <form class="exd-action-form"
+                  th:if="${showReject}"
+                  th:action="@{/exports/{id}/reject(id=${exportOrder.id})}"
+                  method="post">
+                <input type="hidden" name="target" value="CANCELLED">
+                <button type="submit"
+                        class="exd-btn exd-btn-danger exd-js-confirm"
+                        data-action="reject"
+                        data-loading-text="Đang từ chối...">
+                    Từ chối
+                </button>
+            </form>
+            <form class="exd-action-form"
+                  th:if="${showComplete}"
+                  th:action="@{/exports/{id}/complete(id=${exportOrder.id})}"
+                  method="post">
+                <button type="submit"
+                        class="exd-btn exd-btn-success exd-js-confirm"
+                        data-action="complete"
+                        data-loading-text="Đang xuất kho...">
+                    Xuất kho
+                </button>
+            </form>
+        </div>
+        <div id="exdLoading" class="exd-loading" aria-live="polite"></div>
 
         <section class="exd-kpi-grid">
             <article class="exd-kpi-card">
@@ -134,27 +186,17 @@
                     </div>
                     <div class="exd-step"
                          th:classappend="${exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED' or exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
-                        <span class="exd-step-name">3. Đã duyệt</span>
-                        <span class="exd-step-desc">Đơn đã được duyệt và chuẩn bị xuất kho.</span>
-                    </div>
-                    <div class="exd-step"
-                         th:classappend="${exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED' or exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
-                        <span class="exd-step-name">4. Chờ xuất kho</span>
-                        <span class="exd-step-desc">Sẵn sàng xuất hàng khỏi kho.</span>
-                    </div>
-                    <div class="exd-step"
-                         th:classappend="${exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED'} ? ' is-active'">
-                        <span class="exd-step-name">5. Đang xuất</span>
-                        <span class="exd-step-desc">Đơn đang được xuất kho.</span>
+                        <span class="exd-step-name">3. Chờ xuất kho</span>
+                        <span class="exd-step-desc">Đơn đã duyệt, chờ xuất kho.</span>
                     </div>
                     <div class="exd-step"
                          th:classappend="${exportOrder.status.name() == 'COMPLETED'} ? ' is-active'">
-                        <span class="exd-step-name">6. Hoàn tất</span>
+                        <span class="exd-step-name">4. Hoàn tất</span>
                         <span class="exd-step-desc">Đơn đã hoàn tất và ghi nhận tồn kho.</span>
                     </div>
                     <div class="exd-step"
                          th:classappend="${exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
-                        <span class="exd-step-name">7. Đã hủy</span>
+                        <span class="exd-step-name">5. Đã hủy</span>
                         <span class="exd-step-desc">Đơn bị hủy và không xử lý tiếp.</span>
                     </div>
                 </div>

@@ -1,5 +1,6 @@
 ﻿document.addEventListener("DOMContentLoaded", function () {
     bindSubmitConfirm();
+    bindActionLoading();
     bindTabs();
 
     function bindSubmitConfirm() {
@@ -9,7 +10,11 @@
                 var action = btn.getAttribute("data-action");
                 var message = "Bạn có chắc chắn muốn thực hiện thao tác này?";
                 if (action === "submit") {
-                    message = "Bạn có chắc muốn gửi đơn này sang bước duyệt?";
+                    message = "After submitting, you cannot edit this order. Continue?";
+                } else if (action === "approve") {
+                    message = "Bạn có chắc muốn duyệt đơn xuất này?";
+                } else if (action === "reject") {
+                    message = "Bạn có chắc muốn từ chối đơn xuất này?";
                 } else if (action === "complete") {
                     message = "Bạn có chắc muốn hoàn tất đơn xuất? Tồn kho sẽ bị trừ.";
                 } else if (action === "cancel") {
@@ -18,6 +23,26 @@
                 if (!window.confirm(message)) {
                     event.preventDefault();
                 }
+            });
+        });
+    }
+
+    function bindActionLoading() {
+        var actionForms = document.querySelectorAll(".exd-action-form");
+        actionForms.forEach(function (form) {
+            form.addEventListener("submit", function () {
+                var button = form.querySelector("button[type='submit']");
+                if (!button || button.disabled) {
+                    return;
+                }
+                var loadingText = button.getAttribute("data-loading-text") || "Đang xử lý...";
+                if (!button.getAttribute("data-original-text")) {
+                    button.setAttribute("data-original-text", button.textContent.trim());
+                }
+                setGlobalLoading(true);
+                button.textContent = loadingText;
+                button.disabled = true;
+                button.classList.add("exd-btn-disabled");
             });
         });
     }
@@ -44,5 +69,19 @@
                 });
             });
         });
+    }
+
+    function setGlobalLoading(isLoading) {
+        var loadingEl = document.getElementById("exdLoading");
+        var buttons = document.querySelectorAll(".exd-action-form button[type='submit']");
+        buttons.forEach(function (btn) {
+            if (btn !== document.activeElement) {
+                btn.disabled = !!isLoading;
+                btn.classList.toggle("exd-btn-disabled", !!isLoading);
+            }
+        });
+        if (loadingEl) {
+            loadingEl.textContent = isLoading ? "Đang xử lý, vui lòng chờ..." : "";
+        }
     }
 });

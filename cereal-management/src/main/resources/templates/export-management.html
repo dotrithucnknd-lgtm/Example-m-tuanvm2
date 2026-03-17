@@ -32,6 +32,136 @@
         <div id="xmgStatusCards" class="xmg-status-grid"></div>
     </section>
 
+    <section class="xmg-queue-grid">
+        <article class="xmg-panel">
+            <div class="xmg-panel-head">
+                <h2>Đơn đã tạo</h2>
+            </div>
+            <div class="xmg-table-wrap">
+                <table class="xmg-table xmg-mini-table">
+                    <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Đối tác</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                    </tr>
+                    </thead>
+                    <tbody id="xmgCreatedBody" th:with="items=${summary != null ? summary.createdOrders : null}">
+                    <tr th:if="${#lists.isEmpty(items)}">
+                        <td class="xmg-empty" colspan="4">Chưa có đơn đã tạo.</td>
+                    </tr>
+                    <tr th:each="item : ${items}">
+                        <td>
+                            <a th:href="@{/exports/{id}(id=${item.id})}"
+                               th:text="${item.exportCode != null ? item.exportCode : '#' + item.id}"></a>
+                        </td>
+                        <td th:text="${item.partner != null ? item.partner : '-'}"></td>
+                        <td th:text="${item.status == null ? '-' : (statusLabels[item.status.name()] != null ? statusLabels[item.status.name()] : item.status.name())}"></td>
+                        <td th:text="${item.createdDate != null ? #temporals.format(item.createdDate, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <article class="xmg-panel">
+            <div class="xmg-panel-head">
+                <h2>Đang xử lý</h2>
+            </div>
+            <div class="xmg-table-wrap">
+                <table class="xmg-table xmg-mini-table">
+                    <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Đối tác</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                    </tr>
+                    </thead>
+                    <tbody id="xmgProcessingBody" th:with="items=${summary != null ? summary.processingOrders : null}">
+                    <tr th:if="${#lists.isEmpty(items)}">
+                        <td class="xmg-empty" colspan="4">Chưa có đơn đang xử lý.</td>
+                    </tr>
+                    <tr th:each="item : ${items}">
+                        <td>
+                            <a th:href="@{/exports/{id}(id=${item.id})}"
+                               th:text="${item.exportCode != null ? item.exportCode : '#' + item.id}"></a>
+                        </td>
+                        <td th:text="${item.partner != null ? item.partner : '-'}"></td>
+                        <td th:text="${item.status == null ? '-' : (statusLabels[item.status.name()] != null ? statusLabels[item.status.name()] : item.status.name())}"></td>
+                        <td th:text="${item.createdDate != null ? #temporals.format(item.createdDate, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <article class="xmg-panel">
+            <div class="xmg-panel-head">
+                <h2>Hoàn tất</h2>
+            </div>
+            <div class="xmg-table-wrap">
+                <table class="xmg-table xmg-mini-table">
+                    <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Đối tác</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                    </tr>
+                    </thead>
+                    <tbody id="xmgCompletedBody" th:with="items=${summary != null ? summary.completedOrders : null}">
+                    <tr th:if="${#lists.isEmpty(items)}">
+                        <td class="xmg-empty" colspan="4">Chưa có đơn hoàn tất.</td>
+                    </tr>
+                    <tr th:each="item : ${items}">
+                        <td>
+                            <a th:href="@{/exports/{id}(id=${item.id})}"
+                               th:text="${item.exportCode != null ? item.exportCode : '#' + item.id}"></a>
+                        </td>
+                        <td th:text="${item.partner != null ? item.partner : '-'}"></td>
+                        <td th:text="${item.status == null ? '-' : (statusLabels[item.status.name()] != null ? statusLabels[item.status.name()] : item.status.name())}"></td>
+                        <td th:text="${item.createdDate != null ? #temporals.format(item.createdDate, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <article class="xmg-panel">
+            <div class="xmg-panel-head">
+                <h2>Phiếu hôm nay</h2>
+            </div>
+            <div class="xmg-table-wrap">
+                <table class="xmg-table xmg-mini-table">
+                    <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Đối tác</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                    </tr>
+                    </thead>
+                    <tbody id="xmgTodayBody" th:with="items=${summary != null ? summary.todayOrders : null}">
+                    <tr th:if="${#lists.isEmpty(items)}">
+                        <td class="xmg-empty" colspan="4">Hôm nay chưa có đơn.</td>
+                    </tr>
+                    <tr th:each="item : ${items}">
+                        <td>
+                            <a th:href="@{/exports/{id}(id=${item.id})}"
+                               th:text="${item.exportCode != null ? item.exportCode : '#' + item.id}"></a>
+                        </td>
+                        <td th:text="${item.partner != null ? item.partner : '-'}"></td>
+                        <td th:text="${item.status == null ? '-' : (statusLabels[item.status.name()] != null ? statusLabels[item.status.name()] : item.status.name())}"></td>
+                        <td th:text="${item.createdDate != null ? #temporals.format(item.createdDate, 'dd/MM/yyyy HH:mm') : '-'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </section>
+
     <section class="xmg-two-col">
         <article class="xmg-panel">
             <div class="xmg-panel-head">

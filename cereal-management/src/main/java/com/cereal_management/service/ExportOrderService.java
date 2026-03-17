@@ -27,13 +27,12 @@ public interface ExportOrderService {
     List<ExportOrderItemView> findItemsByOrderId(Long id);
 
     /**
-     * Gui don DRAFT cho quy trinh duyet.
-     * Neu nguoi gui co quyen manager/admin thi don duoc APPROVED ngay.
+     * Gui don DRAFT cho quy trinh duyet (DRAFT -> PENDING_APPROVAL).
      */
     ExportOrder submitForApproval(Long id, boolean canApproveImmediately);
 
     /**
-     * Duyet don xuat. Chi duyet khi don dang DRAFT.
+     * Duyet don xuat. Chi duyet khi don dang PENDING_APPROVAL.
      */
     ExportOrder approveOrder(Long id);
 
@@ -46,4 +45,9 @@ public interface ExportOrderService {
      * Huy don xuat.
      */
     ExportOrder cancelOrder(Long id);
+
+    /**
+     * Tu choi don xuat (PENDING_APPROVAL -> DRAFT/CANCELLED).
+     */
+    ExportOrder rejectOrder(Long id, ExportStatus targetStatus);
 }
