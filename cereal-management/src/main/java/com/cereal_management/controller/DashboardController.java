@@ -107,20 +107,20 @@ public class DashboardController {
 
     private List<Long> getImportDataByDay(LocalDate date) {
         return Collections.singletonList(
-                safeLong(importDetailRepository.findTotalImportedQuantityByDate(date))
+                safeLong(importDetailRepository.findTotalCompletedImportedQuantityByDate(date))
         );
     }
 
     private List<Long> getExportDataByDay(LocalDate date) {
         return Collections.singletonList(
-                safeLong(exportOrderRepository.findTotalExportedQuantityByDate(date))
+                safeLong(exportOrderRepository.findTotalCompletedExportedQuantityByDate(date))
         );
     }
 
     private List<Long> getTrendDataByDay(LocalDate date) {
         return Collections.singletonList(
-                safeLong(importDetailRepository.findTotalImportedQuantityByDate(date))
-                + safeLong(exportOrderRepository.findTotalExportedQuantityByDate(date))
+                safeLong(importDetailRepository.findTotalCompletedImportedQuantityByDate(date))
+                + safeLong(exportOrderRepository.findTotalCompletedExportedQuantityByDate(date))
         );
     }
 
@@ -129,7 +129,7 @@ public class DashboardController {
         int daysInMonth = date.lengthOfMonth();
         for (int i = 1; i <= daysInMonth; i++) {
             LocalDate day = LocalDate.of(date.getYear(), date.getMonth(), i);
-            data.add(safeLong(importDetailRepository.findTotalImportedQuantityByDate(day)));
+            data.add(safeLong(importDetailRepository.findTotalCompletedImportedQuantityByDate(day)));
         }
         return data;
     }
@@ -139,7 +139,7 @@ public class DashboardController {
         int daysInMonth = date.lengthOfMonth();
         for (int i = 1; i <= daysInMonth; i++) {
             LocalDate day = LocalDate.of(date.getYear(), date.getMonth(), i);
-            data.add(safeLong(exportOrderRepository.findTotalExportedQuantityByDate(day)));
+            data.add(safeLong(exportOrderRepository.findTotalCompletedExportedQuantityByDate(day)));
         }
         return data;
     }
@@ -149,8 +149,8 @@ public class DashboardController {
         int daysInMonth = date.lengthOfMonth();
         for (int i = 1; i <= daysInMonth; i++) {
             LocalDate day = LocalDate.of(date.getYear(), date.getMonth(), i);
-            long importQty = safeLong(importDetailRepository.findTotalImportedQuantityByDate(day));
-            long exportQty = safeLong(exportOrderRepository.findTotalExportedQuantityByDate(day));
+            long importQty = safeLong(importDetailRepository.findTotalCompletedImportedQuantityByDate(day));
+            long exportQty = safeLong(exportOrderRepository.findTotalCompletedExportedQuantityByDate(day));
             data.add(importQty + exportQty);
         }
         return data;
@@ -161,7 +161,7 @@ public class DashboardController {
         for (int month = 1; month <= 12; month++) {
             LocalDate monthStart = LocalDate.of(date.getYear(), month, 1);
             LocalDate monthEnd = monthStart.plusMonths(1);
-            data.add(safeLong(importDetailRepository.findTotalImportedQuantityBetween(
+            data.add(safeLong(importDetailRepository.findTotalCompletedImportedQuantityBetween(
                     monthStart, monthEnd
             )));
         }
@@ -173,10 +173,8 @@ public class DashboardController {
         for (int month = 1; month <= 12; month++) {
             LocalDate monthStart = LocalDate.of(date.getYear(), month, 1);
             LocalDate monthEnd = monthStart.plusMonths(1);
-            LocalDateTime monthStartDT = monthStart.atStartOfDay();
-            LocalDateTime monthEndDT = monthEnd.atStartOfDay();
-            data.add(safeLong(exportOrderRepository.findTotalExportedQuantityBetween(
-                    monthStartDT, monthEndDT
+            data.add(safeLong(exportOrderRepository.findTotalCompletedExportedQuantityBetween(
+                    monthStart, monthEnd
             )));
         }
         return data;
@@ -187,13 +185,11 @@ public class DashboardController {
         for (int month = 1; month <= 12; month++) {
             LocalDate monthStart = LocalDate.of(date.getYear(), month, 1);
             LocalDate monthEnd = monthStart.plusMonths(1);
-            LocalDateTime monthStartDT = monthStart.atStartOfDay();
-            LocalDateTime monthEndDT = monthEnd.atStartOfDay();
-            long importQty = safeLong(importDetailRepository.findTotalImportedQuantityBetween(
+            long importQty = safeLong(importDetailRepository.findTotalCompletedImportedQuantityBetween(
                     monthStart, monthEnd
             ));
-            long exportQty = safeLong(exportOrderRepository.findTotalExportedQuantityBetween(
-                    monthStartDT, monthEndDT
+            long exportQty = safeLong(exportOrderRepository.findTotalCompletedExportedQuantityBetween(
+                    monthStart, monthEnd
             ));
             data.add(importQty + exportQty);
         }

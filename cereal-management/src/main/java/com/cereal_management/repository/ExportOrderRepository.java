@@ -47,6 +47,32 @@ public interface ExportOrderRepository extends JpaRepository<ExportOrder, Long>,
             @Param("endDateTimeExclusive") LocalDateTime endDateTimeExclusive
     );
 
+    @Query(
+            value = """
+                    SELECT COALESCE(SUM(CAST(total_quantity AS BIGINT)), 0)
+                    FROM [EXPORT_ORDER]
+                    WHERE status = 'COMPLETED'
+                      AND COALESCE(export_date, CAST(created_date AS DATE)) = :targetDate
+                    """,
+            nativeQuery = true
+    )
+    Long findTotalCompletedExportedQuantityByDate(@Param("targetDate") LocalDate targetDate);
+
+    @Query(
+            value = """
+                    SELECT COALESCE(SUM(CAST(total_quantity AS BIGINT)), 0)
+                    FROM [EXPORT_ORDER]
+                    WHERE status = 'COMPLETED'
+                      AND COALESCE(export_date, CAST(created_date AS DATE)) >= :startDate
+                      AND COALESCE(export_date, CAST(created_date AS DATE)) < :endDateExclusive
+                    """,
+            nativeQuery = true
+    )
+    Long findTotalCompletedExportedQuantityBetween(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDateExclusive") LocalDate endDateExclusive
+    );
+
     List<ExportOrder> findTop8ByStatusInOrderByCreatedDateDesc(List<ExportStatus> statuses);
 
     List<ExportOrder> findTop8ByStatusOrderByCreatedDateDesc(ExportStatus status);

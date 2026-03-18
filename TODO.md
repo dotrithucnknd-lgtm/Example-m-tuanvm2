@@ -3,7 +3,7 @@
 ## Plan Steps:
 - [x] 1. Understand issue: Missing 'export_order' table (case mismatch)
 - [ ] 2. Recreate DB schema with correct casing  
-- [ ] 3. Run seed-local.sql for test data
+- [ ] 3. Verify app-init.sql auto-bootstrap for test data
 - [ ] 4. Manual SQL execution needed (&& not supported in cmd.exe)
 - [ ] 4. Restart Spring Boot app
 - [ ] 5. Test export list pages
