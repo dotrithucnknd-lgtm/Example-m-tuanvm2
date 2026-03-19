@@ -1,0 +1,141 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đồng bộ workflow xuất hàng</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/export-taskbar.css}">
+    <link rel="stylesheet" th:href="@{/css/export-sync.css}">
+</head>
+<body class="xsync-page">
+<div th:replace="fragments/header :: header"></div>
+<div th:replace="fragments/export-taskbar :: taskbar('/export', 'Đồng bộ workflow')"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+    <div class="dashboard-content">
+        <main class="xsync-shell">
+            <section class="xsync-hero">
+                <div>
+                    <p class="xsync-eyebrow">Bảng đồng bộ</p>
+                    <h1>Điều phối workflow xuất hàng</h1>
+                    <p class="xsync-subtitle">
+                        Tra cứu nhanh, tự điền người xử lý và thao tác workflow tại một nơi.
+                    </p>
+                </div>
+            </section>
+
+            <section id="xsyncAlert" class="xsync-alert xsync-alert-hidden" aria-live="polite">
+                <div class="xsync-alert-head">
+                    <strong>Cảnh báo tồn kho</strong>
+                    <span class="xsync-alert-count">Sắp hết hạn: <span id="xsyncAlertCount">0</span></span>
+                </div>
+                <div id="xsyncAlertBody" class="xsync-alert-body"></div>
+            </section>
+
+            <section class="xsync-panel xsync-search-panel">
+                <div class="xsync-panel-head">
+                    <h2>Tìm nhanh đơn xuất</h2>
+                    <span class="xsync-note">Nhập mã đơn/đối tác để lấy ID nhanh</span>
+                </div>
+                <div class="xsync-search-row">
+                    <input id="xsyncSearchInput" class="xsync-search-input" type="text"
+                           placeholder="Ví dụ: EXP-20260320-010315 hoặc tên đối tác">
+                    <button id="xsyncSearchBtn" class="xsync-btn xsync-btn-primary" type="button">Tìm</button>
+                    <button id="xsyncClearBtn" class="xsync-btn xsync-btn-ghost" type="button">Xóa</button>
+                </div>
+                <div class="xsync-recent">
+                    <div class="xsync-search-meta">Đơn gần nhất</div>
+                    <div id="xsyncRecentList" class="xsync-recent-list"></div>
+                </div>
+                <div class="xsync-search-result">
+                    <div class="xsync-table-wrap">
+                        <table class="xsync-table xsync-table-compact">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Mã đơn</th>
+                                <th>Trạng thái</th>
+                                <th>Hành động</th>
+                            </tr>
+                            </thead>
+                            <tbody id="xsyncSearchBody">
+                            <tr>
+                                <td class="xsync-empty" colspan="4">Chưa có kết quả.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="xsync-panel xsync-info-panel">
+                <div class="xsync-panel-head">
+                    <h2>Thông tin nhanh đơn xuất</h2>
+                    <span class="xsync-note">Tự cập nhật khi bạn nhập ID đơn</span>
+                    <span id="xsyncInfoUpdated" class="xsync-note xsync-note-muted">Chưa cập nhật</span>
+                </div>
+                <div class="xsync-info-grid">
+                    <div class="xsync-info-item">
+                        <span>Mã đơn</span>
+                        <strong id="xsyncInfoCode">-</strong>
+                    </div>
+                    <div class="xsync-info-item">
+                        <span>Trạng thái</span>
+                        <strong id="xsyncInfoStatus" class="xsync-status">-</strong>
+                    </div>
+                    <div class="xsync-info-item">
+                        <span>Đối tác</span>
+                        <strong id="xsyncInfoPartner">-</strong>
+                    </div>
+                    <div class="xsync-info-item">
+                        <span>Kho</span>
+                        <strong id="xsyncInfoWarehouse">-</strong>
+                    </div>
+                    <div class="xsync-info-item">
+                        <span>Người tạo</span>
+                        <strong id="xsyncInfoCreator">-</strong>
+                    </div>
+                    <div class="xsync-info-item">
+                        <span>Người xử lý</span>
+                        <strong id="xsyncInfoAssignee">-</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="xsync-panel xsync-panel-form">
+                <div class="xsync-panel-head">
+                    <h2>Bảng điều khiển workflow</h2>
+                    <span class="xsync-note">Chỉ quản lý kho có quyền thao tác chạy workflow</span>
+                </div>
+                <form id="xsyncWorkflowForm" class="xsync-form" autocomplete="off">
+                    <label>
+                        <span>ID đơn xuất</span>
+                        <input id="xsyncExportId" type="number" min="1" placeholder="Ví dụ: 1203" required>
+                    </label>
+                    <label>
+                        <span>ID người xử lý</span>
+                        <div class="xsync-input-wrap">
+                            <input id="xsyncAssigneeId" type="number" min="1" placeholder="Tự điền khi có dữ liệu">
+                            <span id="xsyncAssigneeName" class="xsync-input-tag">Chưa có</span>
+                        </div>
+                    </label>
+                    <div class="xsync-actions">
+                        <button id="xsyncRunBtn" class="xsync-btn xsync-btn-primary" type="button">Chạy workflow</button>
+                        <button id="xsyncAssignSelfBtn" class="xsync-btn xsync-btn-ghost" type="button">Gán cho tôi</button>
+                        <button id="xsyncAssignBtn" class="xsync-btn xsync-btn-ghost" type="button">Gán người xử lý</button>
+                        <button id="xsyncShipBtn" class="xsync-btn xsync-btn-ghost" type="button">Đánh dấu đã giao</button>
+                        <a id="xsyncOpenBtn" class="xsync-btn xsync-btn-ghost" href="#" rel="noopener">Xem chi tiết</a>
+                    </div>
+                </form>
+                <pre id="xsyncConsole" class="xsync-console">Sẵn sàng.</pre>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/export-sync.js}"></script>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

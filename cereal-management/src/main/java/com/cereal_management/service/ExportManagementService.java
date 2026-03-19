@@ -1,6 +1,7 @@
 package com.cereal_management.service;
 
 import com.cereal_management.dto.ExportManagementSummaryDTO;
+import com.cereal_management.dto.ExportSyncInfoDTO;
 import com.cereal_management.dto.ExportWorkflowResponse;
 
 public interface ExportManagementService {
@@ -10,4 +11,8 @@ public interface ExportManagementService {
     ExportWorkflowResponse runManagementWorkflow(Long exportOrderId, Long assigneeUserId, Integer slaHours);
 
     ExportWorkflowResponse markShipped(Long exportOrderId);
+
+    ExportSyncInfoDTO getSyncInfo(Long exportOrderId);
+
+    ExportSyncInfoDTO assignAssignee(Long exportOrderId, Long assigneeUserId);
 }

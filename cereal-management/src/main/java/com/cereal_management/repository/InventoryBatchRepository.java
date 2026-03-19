@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.cereal_management.dto.InventoryBatchRowView;
+import com.cereal_management.dto.InventoryExpiryAlertView;
 import com.cereal_management.dto.InventorySnapshotAggregate;
 import com.cereal_management.model.InventoryBatch;
 
@@ -117,4 +118,31 @@ public interface InventoryBatchRepository extends JpaRepository<InventoryBatch, 
             nativeQuery = true
     )
     List<InventorySnapshotAggregate> aggregateQuantityByProductAndWarehouse();
+
+    @Query(
+            value = """
+                    SELECT TOP (:limit)
+                           w.warehouse_name AS warehouseName,
+                           p.product_code AS productCode,
+                           p.product_name AS productName,
+                           b.batch_code AS batchCode,
+                           b.quantity AS quantity,
+                           b.expiry_date AS expiryDate
+                    FROM INVENTORY_BATCH b
+                    INNER JOIN STORAGE_LOCATION l ON l.location_id = b.location_id
+                    INNER JOIN WAREHOUSE w ON w.warehouse_id = l.warehouse_id
+                    INNER JOIN PRODUCT p ON p.product_id = b.product_id
+                    WHERE b.quantity > 0
+                      AND b.expiry_date IS NOT NULL
+                      AND b.expiry_date >= :today
+                      AND b.expiry_date <= :cutoff
+                    ORDER BY b.expiry_date ASC
+                    """,
+            nativeQuery = true
+    )
+    List<InventoryExpiryAlertView> findExpiryAlerts(
+            @Param("today") java.time.LocalDate today,
+            @Param("cutoff") java.time.LocalDate cutoff,
+            @Param("limit") int limit
+    );
 }

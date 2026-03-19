@@ -9,6 +9,7 @@
     var statusOrder = [
         "DRAFT",
         "PENDING_APPROVAL",
+        "PENDING_IMPORT",
         "APPROVED",
         "COMPLETED"
     ];
@@ -98,6 +99,7 @@
         var labels = {
             DRAFT: "Bản nháp",
             PENDING_APPROVAL: "Chờ duyệt",
+            PENDING_IMPORT: "Chờ nhập hàng",
             APPROVED: "Chờ xuất kho",
             READY_TO_SHIP: "Chờ xuất kho",
             IN_TRANSIT: "Chờ xuất kho",

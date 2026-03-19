@@ -20,6 +20,7 @@ public class ExportOrderMapper {
         dto.setCreatedBy(exportOrder.getCreatedBy());
         dto.setReadOnly(
                 ExportStatus.APPROVED == exportOrder.getStatus()
+                        || ExportStatus.PENDING_IMPORT == exportOrder.getStatus()
                         || ExportStatus.COMPLETED == exportOrder.getStatus()
                         || ExportStatus.CANCELLED == exportOrder.getStatus()
         );

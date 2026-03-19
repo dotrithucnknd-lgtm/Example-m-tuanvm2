@@ -26,6 +26,9 @@ import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.repository.specification.ExportOrderSpecifications;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -138,9 +141,41 @@ public class ExportOrderServiceImpl implements ExportOrderService {
             throw new IllegalStateException("Chỉ đơn Chờ duyệt mới được duyệt.");
         }
 
+        Long warehouseId = resolveWarehouseId(order);
+        if (order.getWarehouseId() == null) {
+            order.setWarehouseId(warehouseId);
+        }
+        List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(order.getId());
+        if (items.isEmpty()) {
+            throw new IllegalStateException("Đơn xuất chưa có dòng hàng.");
+        }
+
+        Map<Long, Product> productMap = productRepository.findAllById(
+                items.stream().map(ExportOrderItem::getProductId).toList()
+        ).stream().collect(Collectors.toMap(Product::getProductId, p -> p));
+
+        SplitResult split = splitByAvailability(items, productMap, warehouseId);
+
+        if (split.readyItems.isEmpty()) {
+            order.setStatus(ExportStatus.PENDING_IMPORT);
+            exportOrderRepository.save(order);
+            notifyImportRequest(order, split.pendingItems, productMap);
+            return order;
+        }
+
+        replaceOrderItems(order.getId(), split.readyItems);
+        order.setTotalQuantity(calculateTotalKg(split.readyItems, productMap));
         order.setStatus(ExportStatus.APPROVED);
         ExportOrder saved = exportOrderRepository.save(order);
-        reserveForOrder(saved);
+        inventoryReservationService.reserveForOrder(saved, split.readyItems, warehouseId);
+
+        if (!split.pendingItems.isEmpty()) {
+            ExportOrder pendingOrder = buildPendingOrder(order, split.pendingItems, productMap);
+            ExportOrder savedPending = exportOrderRepository.save(pendingOrder);
+            saveOrderItems(savedPending.getId(), split.pendingItems);
+            notifyImportRequest(savedPending, split.pendingItems, productMap);
+        }
+
         return saved;
     }
 
@@ -282,8 +317,11 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.CANCELLED) {
             throw new IllegalStateException("Đơn đã hoàn tất/hủy chỉ được xem.");
         }
-        if (order.getStatus() != ExportStatus.PENDING_APPROVAL) {
-            throw new IllegalStateException("Chỉ đơn Chờ duyệt mới được hủy.");
+        if (order.getStatus() != ExportStatus.DRAFT
+                && order.getStatus() != ExportStatus.PENDING_APPROVAL
+                && order.getStatus() != ExportStatus.PENDING_IMPORT
+                && order.getStatus() != ExportStatus.APPROVED) {
+            throw new IllegalStateException("Chỉ đơn Bản nháp/Chờ duyệt/Chờ nhập hàng/Chờ xuất kho mới được hủy.");
         }
 
         order.setStatus(ExportStatus.CANCELLED);
@@ -333,4 +371,194 @@ public class ExportOrderServiceImpl implements ExportOrderService {
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy kho tương ứng với đơn xuất."))
                 .getWarehouseId();
     }
+
+    private SplitResult splitByAvailability(
+            List<ExportOrderItem> items,
+            Map<Long, Product> productMap,
+            Long warehouseId
+    ) {
+        Map<Long, Long> availableByProduct = new HashMap<>();
+        for (ExportOrderItem item : items) {
+            Long productId = item.getProductId();
+            if (availableByProduct.containsKey(productId)) {
+                continue;
+            }
+            List<InventoryBatch> batches = inventoryBatchRepository.findFefoBatches(productId, warehouseId);
+            long available = batches.stream()
+                    .mapToLong(batch -> {
+                        int qty = batch.getQuantity() == null ? 0 : batch.getQuantity();
+                        int reserved = batch.getReservedQuantity() == null ? 0 : batch.getReservedQuantity();
+                        return Math.max(0, qty - reserved);
+                    })
+                    .sum();
+            availableByProduct.put(productId, available);
+        }
+
+        List<ExportOrderItem> readyItems = new ArrayList<>();
+        List<ExportOrderItem> pendingItems = new ArrayList<>();
+
+        for (ExportOrderItem item : items) {
+            Long productId = item.getProductId();
+            Product product = productMap.get(productId);
+            String unit = product == null ? null : product.getUnit();
+            int requestedQty = item.getQuantity() == null ? 0 : item.getQuantity();
+            if (requestedQty <= 0) {
+                continue;
+            }
+
+            long availableKg = availableByProduct.getOrDefault(productId, 0L);
+            int requiredKg = UnitConversion.toKg(requestedQty, unit);
+
+            if (availableKg <= 0) {
+                pendingItems.add(copyItem(item, requestedQty));
+                continue;
+            }
+
+            if (availableKg >= requiredKg) {
+                readyItems.add(copyItem(item, requestedQty));
+                availableByProduct.put(productId, availableKg - requiredKg);
+                continue;
+            }
+
+            int unitFactor = Math.max(1, UnitConversion.toKg(1, unit));
+            int availableUnits = (int) Math.min(requestedQty, availableKg / unitFactor);
+            if (availableUnits <= 0) {
+                pendingItems.add(copyItem(item, requestedQty));
+                continue;
+            }
+
+            readyItems.add(copyItem(item, availableUnits));
+            int pendingQty = requestedQty - availableUnits;
+            if (pendingQty > 0) {
+                pendingItems.add(copyItem(item, pendingQty));
+            }
+            availableByProduct.put(productId, Math.max(0L, availableKg - (long) availableUnits * unitFactor));
+        }
+
+        return new SplitResult(readyItems, pendingItems);
+    }
+
+    private ExportOrderItem copyItem(ExportOrderItem source, int quantity) {
+        ExportOrderItem item = new ExportOrderItem();
+        item.setProductId(source.getProductId());
+        item.setQuantity(quantity);
+        item.setHsCode(source.getHsCode());
+        item.setEccnCode(source.getEccnCode());
+        return item;
+    }
+
+    private void replaceOrderItems(Long orderId, List<ExportOrderItem> items) {
+        exportOrderItemRepository.deleteByExportOrderId(orderId);
+        saveOrderItems(orderId, items);
+    }
+
+    private void saveOrderItems(Long orderId, List<ExportOrderItem> items) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        for (ExportOrderItem item : items) {
+            item.setExportOrderId(orderId);
+            exportOrderItemRepository.save(item);
+        }
+    }
+
+    private int calculateTotalKg(List<ExportOrderItem> items, Map<Long, Product> productMap) {
+        int total = 0;
+        for (ExportOrderItem item : items) {
+            if (item == null || item.getQuantity() == null || item.getQuantity() <= 0) {
+                continue;
+            }
+            Product product = productMap.get(item.getProductId());
+            total += UnitConversion.toKg(item.getQuantity(), product == null ? null : product.getUnit());
+        }
+        return total;
+    }
+
+    private ExportOrder buildPendingOrder(
+            ExportOrder source,
+            List<ExportOrderItem> pendingItems,
+            Map<Long, Product> productMap
+    ) {
+        ExportOrder pending = new ExportOrder();
+        pending.setExportCode(buildPendingExportCode(source.getExportCode()));
+        pending.setPartnerName(source.getPartnerName());
+        pending.setWarehouseName(source.getWarehouseName());
+        pending.setWarehouseId(source.getWarehouseId());
+        pending.setDestinationCountry(source.getDestinationCountry());
+        pending.setTransportMode(source.getTransportMode());
+        pending.setIncoterm(source.getIncoterm());
+        pending.setExportDate(source.getExportDate());
+        pending.setAssignedTo(source.getAssignedTo());
+        pending.setTotalQuantity(calculateTotalKg(pendingItems, productMap));
+        pending.setStatus(ExportStatus.PENDING_IMPORT);
+        pending.setCreatedDate(LocalDateTime.now());
+        pending.setCreatedBy(source.getCreatedBy());
+        return pending;
+    }
+
+    private String buildPendingExportCode(String exportCode) {
+        String base = exportCode == null ? "EXP" : exportCode.trim();
+        String suffix = "-PENDING";
+        int maxLen = 50;
+        if (base.length() + suffix.length() <= maxLen) {
+            return base + suffix;
+        }
+        if (maxLen <= suffix.length()) {
+            return suffix.substring(0, maxLen);
+        }
+        return base.substring(0, maxLen - suffix.length()) + suffix;
+    }
+
+    private void notifyImportRequest(
+            ExportOrder pendingOrder,
+            List<ExportOrderItem> pendingItems,
+            Map<Long, Product> productMap
+    ) {
+        if (pendingOrder == null || pendingItems == null || pendingItems.isEmpty()) {
+            return;
+        }
+        String title = "Yeu cau nhap bu cho don xuat";
+        StringBuilder content = new StringBuilder();
+        content.append("Don ")
+                .append(pendingOrder.getExportCode() == null ? "-" : pendingOrder.getExportCode())
+                .append(" dang thieu hang. Vui long nhap bu: ");
+        boolean first = true;
+        for (ExportOrderItem item : pendingItems) {
+            if (item.getQuantity() == null || item.getQuantity() <= 0) {
+                continue;
+            }
+            Product product = productMap.get(item.getProductId());
+            if (!first) {
+                content.append("; ");
+            }
+            content.append(product == null ? ("San pham #" + item.getProductId()) : product.getProductName())
+                    .append(" - ")
+                    .append(item.getQuantity())
+                    .append(" ")
+                    .append(product == null || product.getUnit() == null ? "" : product.getUnit());
+            first = false;
+        }
+        String digestKey = "IMPORT_REQUEST:" + (pendingOrder.getExportCode() == null ? pendingOrder.getId() : pendingOrder.getExportCode());
+        notificationService.createWithDigest(
+                title,
+                content.toString(),
+                com.cereal_management.model.NotificationType.MANAGEMENT,
+                "WAREHOUSE_MANAGER",
+                digestKey,
+                NotificationService.DigestMode.DAILY,
+                "EXPORT_ORDER",
+                pendingOrder.getId()
+        );
+    }
+
+    private static class SplitResult {
+        private final List<ExportOrderItem> readyItems;
+        private final List<ExportOrderItem> pendingItems;
+
+        private SplitResult(List<ExportOrderItem> readyItems, List<ExportOrderItem> pendingItems) {
+            this.readyItems = readyItems;
+            this.pendingItems = pendingItems;
+        }
+    }
+
 }

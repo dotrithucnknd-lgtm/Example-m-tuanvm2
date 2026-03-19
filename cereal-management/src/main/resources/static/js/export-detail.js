@@ -10,9 +10,9 @@
                 var action = btn.getAttribute("data-action");
                 var message = "Bạn có chắc chắn muốn thực hiện thao tác này?";
                 if (action === "submit") {
-                    message = "After submitting, you cannot edit this order. Continue?";
+                    message = "Sau khi gửi duyệt, bạn không thể chỉnh sửa đơn. Bạn có chắc muốn tiếp tục?";
                 } else if (action === "approve") {
-                    message = "Bạn có chắc muốn duyệt đơn xuất này?";
+                    message = "Bạn có chắc muốn kiểm tra tồn kho và phân luồng đơn?";
                 } else if (action === "reject") {
                     message = "Bạn có chắc muốn từ chối đơn xuất này?";
                 } else if (action === "complete") {
