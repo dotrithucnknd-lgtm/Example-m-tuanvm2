@@ -15,113 +15,128 @@
         <div th:replace="fragments/sidebar :: sidebar"></div>
         <div class="dashboard-content">
             <div class="container">
-        <section class="audit-head">
-            <h1>Nhật ký hệ thống (Audit Log)</h1>
-            <p>Theo dõi thao tác người dùng, thực thể bị tác động và dữ liệu trước/sau khi thay đổi.</p>
-        </section>
+                <section class="audit-head">
+                    <h1>Nhật ký hệ thống (Audit Log)</h1>
+                    <p>Theo dõi thao tác người dùng, thực thể bị tác động và dữ liệu trước/sau khi thay đổi.</p>
+                </section>
 
-        <section class="audit-warning" th:if="${warningCount > 0}">
-            <div class="audit-warning-card">
-                <div class="audit-warning-title">
-                    Hiện tại có <span th:text="${warningCount}">0</span> cảnh báo.
-                </div>
-                <div class="audit-warning-sub">Quản lý có thể bỏ qua cảnh báo tại từng dòng trong bảng.</div>
-            </div>
-        </section>
-
-        <section class="audit-filter">
-            <form method="get" th:action="@{/audit-logs}" class="audit-filter-form">
-                <div class="field">
-                    <label>Ngày cụ thể</label>
-                    <input type="date" name="logDate" th:value="${logDate}">
-                </div>
-                <div class="field">
-                    <label>Từ ngày</label>
-                    <input type="date" name="fromDate" th:value="${fromDate}">
-                </div>
-                <div class="field">
-                    <label>Đến ngày</label>
-                    <input type="date" name="toDate" th:value="${toDate}">
-                </div>
-                <div class="field">
-                    <label>User ID</label>
-                    <input type="number" name="userId" placeholder="Ví dụ: 1" th:value="${userId}">
-                </div>
-                <div class="field">
-                    <label>Hành động</label>
-                    <input type="text" name="action" placeholder="CREATE / UPDATE / DELETE..." th:value="${action}">
-                </div>
-                <div class="field">
-                    <label>Thực thể</label>
-                    <input type="text" name="entityName" placeholder="IMPORT_ORDER / EXPORT_ORDER..." th:value="${entityName}">
-                </div>
-                <div class="filter-actions">
-                    <div class="field checkbox-field">
-                        <label>
-                            <input type="checkbox" name="warningOnly" value="true" th:checked="${warningOnly}">
-                            Chỉ hiện log có cảnh báo
-                        </label>
+                <section class="audit-warning" th:if="${warningCount > 0}">
+                    <div class="audit-warning-card">
+                        <div class="audit-warning-title">
+                            Hiện tại có <span th:text="${warningCount}">0</span> cảnh báo.
+                        </div>
+                        <div class="audit-warning-sub">Quản lý có thể bỏ qua cảnh báo tại từng dòng trong bảng.</div>
                     </div>
-                    <button type="submit" class="btn-filter">Lọc dữ liệu</button>
-                    <a class="btn-filter"
-                       th:href="@{/audit-logs/export(logDate=${logDate},fromDate=${fromDate},toDate=${toDate},userId=${userId},action=${action},entityName=${entityName},warningOnly=${warningOnly})}">
-                        Xuất Excel
-                    </a>
-                </div>
-            </form>
-        </section>
+                </section>
 
-        <section class="audit-table-wrap">
-            <table class="audit-table">
-                <thead>
-                <tr>
-                    <th>Thời gian</th>
-                    <th>User ID</th>
-                    <th>Hành động</th>
-                    <th>Thực thể</th>
-                    <th>Entity ID</th>
-                    <th>IP</th>
-                    <th>Giá trị cũ</th>
-                    <th>Giá trị mới</th>
-                    <th>Cảnh báo</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="log : ${auditLogs}"
-                    th:with="hasWarning=${(log.newValue != null and #strings.containsIgnoreCase(log.newValue, 'warning=')) or (log.oldValue != null and #strings.containsIgnoreCase(log.oldValue, 'warning='))},
-                             activeWarning=${hasWarning and !(log.warningIgnored == true)}"
-                    th:classappend="${activeWarning} ? 'row-warning'">
-                    <td th:text="${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')}">01/01/2026 10:00:00</td>
-                    <td th:text="${log.userId}">1</td>
-                    <td>
-                        <span class="chip"
-                              th:classappend="${activeWarning} ? ' chip-warning'"
-                              th:text="${log.action}">CREATE</span>
-                    </td>
-                    <td th:text="${log.entityName}">IMPORT_ORDER</td>
-                    <td th:text="${log.entityId}">99</td>
-                    <td th:text="${log.ipAddress}">127.0.0.1</td>
-                    <td class="cell-mono" th:text="${log.oldValue}">cũ</td>
-                    <td class="cell-mono" th:text="${log.newValue}">mới</td>
-                    <td class="warning-cell">
-                        <span th:if="${!hasWarning}" class="warning-none">-</span>
-                        <span th:if="${activeWarning}" class="chip chip-warning">Cảnh báo</span>
-                        <span th:if="${hasWarning and !activeWarning}" class="chip chip-muted">Đã bỏ qua</span>
-                        <form th:if="${activeWarning}" sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')"
-                              method="post" class="warning-action-form"
-                              th:action="@{/audit-logs/{auditId}/ignore(auditId=${log.auditId})}">
-                            <input type="hidden" name="redirectTo"
-                                   th:value="${currentUrl}">
-                            <button type="submit" class="btn-ignore">Bỏ qua</button>
-                        </form>
-                    </td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(auditLogs)}">
-                    <td colspan="9" class="empty">Không có bản ghi audit phù hợp bộ lọc.</td>
-                </tr>
-                </tbody>
-            </table>
-        </section>
+                <section class="audit-filter">
+                    <form method="get" th:action="@{/audit-logs}" class="audit-filter-form">
+                        <input type="hidden" name="page" value="0">
+                        <div class="field">
+                            <label>Ngày cụ thể</label>
+                            <input type="date" name="logDate" th:value="${logDate}">
+                        </div>
+                        <div class="field">
+                            <label>Từ ngày</label>
+                            <input type="date" name="fromDate" th:value="${fromDate}">
+                        </div>
+                        <div class="field">
+                            <label>Đến ngày</label>
+                            <input type="date" name="toDate" th:value="${toDate}">
+                        </div>
+                        <div class="field">
+                            <label>User ID</label>
+                            <input type="number" name="userId" placeholder="Ví dụ: 1" th:value="${userId}">
+                        </div>
+                        <div class="field">
+                            <label>Hành động</label>
+                            <input type="text" name="action" placeholder="CREATE / UPDATE / DELETE..." th:value="${action}">
+                        </div>
+                        <div class="field">
+                            <label>Thực thể</label>
+                            <input type="text" name="entityName" placeholder="IMPORT_ORDER / EXPORT_ORDER..." th:value="${entityName}">
+                        </div>
+                        <div class="filter-actions">
+                            <div class="field checkbox-field">
+                                <label>
+                                    <input type="checkbox" name="warningOnly" value="true" th:checked="${warningOnly}">
+                                    Chỉ hiện log có cảnh báo
+                                </label>
+                            </div>
+                            <button type="submit" class="btn-filter">Lọc dữ liệu</button>
+                            <a class="btn-filter"
+                               th:href="@{/audit-logs/export(logDate=${logDate},fromDate=${fromDate},toDate=${toDate},userId=${userId},action=${action},entityName=${entityName},warningOnly=${warningOnly})}">
+                                Xuất Excel
+                            </a>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="audit-table-wrap">
+                    <table class="audit-table">
+                        <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>User ID</th>
+                            <th>Hành động</th>
+                            <th>Thực thể</th>
+                            <th>Entity ID</th>
+                            <th>IP</th>
+                            <th>Giá trị cũ</th>
+                            <th>Giá trị mới</th>
+                            <th>Cảnh báo</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="log : ${auditLogs}"
+                            th:with="hasWarning=${(log.newValue != null and #strings.containsIgnoreCase(log.newValue, 'warning=')) or (log.oldValue != null and #strings.containsIgnoreCase(log.oldValue, 'warning='))},
+                                     activeWarning=${hasWarning and !(log.warningIgnored == true)}"
+                            th:classappend="${activeWarning} ? 'row-warning'">
+                            <td th:text="${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')}">01/01/2026 10:00:00</td>
+                            <td th:text="${log.userId}">1</td>
+                            <td>
+                                <span class="chip"
+                                      th:classappend="${activeWarning} ? ' chip-warning'"
+                                      th:text="${log.action}">CREATE</span>
+                            </td>
+                            <td th:text="${log.entityName}">IMPORT_ORDER</td>
+                            <td th:text="${log.entityId}">99</td>
+                            <td th:text="${log.ipAddress}">127.0.0.1</td>
+                            <td class="cell-mono" th:text="${log.oldValue}">cũ</td>
+                            <td class="cell-mono" th:text="${log.newValue}">mới</td>
+                            <td class="warning-cell">
+                                <span th:if="${!hasWarning}" class="warning-none">-</span>
+                                <span th:if="${activeWarning}" class="chip chip-warning">Cảnh báo</span>
+                                <span th:if="${hasWarning and !activeWarning}" class="chip chip-muted">Đã bỏ qua</span>
+                                <form th:if="${activeWarning}" sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')"
+                                      method="post" class="warning-action-form"
+                                      th:action="@{/audit-logs/{auditId}/ignore(auditId=${log.auditId})}">
+                                    <input type="hidden" name="redirectTo" th:value="${currentUrl}">
+                                    <button type="submit" class="btn-ignore">Bỏ qua</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(auditLogs)}">
+                            <td colspan="9" class="empty">Không có bản ghi audit phù hợp bộ lọc.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <nav class="audit-pagination" th:if="${totalPages > 1}">
+                    <a class="page-link"
+                       th:if="${hasPrevious}"
+                       th:href="@{/audit-logs(page=${currentPage - 1}, logDate=${logDate}, fromDate=${fromDate}, toDate=${toDate}, userId=${userId}, action=${action}, entityName=${entityName}, warningOnly=${warningOnly})}">Trước</a>
+                    <span class="page-link disabled" th:unless="${hasPrevious}">Trước</span>
+                    <span class="page-summary">
+                        Trang <strong th:text="${currentPage + 1}">1</strong> / <strong th:text="${totalPages}">1</strong>
+                        <span th:text="${'(Tổng ' + totalItems + ' bản ghi)'}">(Tổng 0 bản ghi)</span>
+                    </span>
+                    <a class="page-link"
+                       th:if="${hasNext}"
+                       th:href="@{/audit-logs(page=${currentPage + 1}, logDate=${logDate}, fromDate=${fromDate}, toDate=${toDate}, userId=${userId}, action=${action}, entityName=${entityName}, warningOnly=${warningOnly})}">Sau</a>
+                    <span class="page-link disabled" th:unless="${hasNext}">Sau</span>
+                </nav>
             </div>
         </div>
     </div>

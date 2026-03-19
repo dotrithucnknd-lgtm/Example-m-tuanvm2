@@ -32,19 +32,22 @@ public class ExportFormServiceImpl implements ExportFormService {
     private final PartnerRepository partnerRepository;
     private final ExportOrderRepository exportOrderRepository;
     private final ExportOrderItemRepository exportOrderItemRepository;
+    private final PartnerBloomFilterService partnerBloomFilterService;
 
     public ExportFormServiceImpl(
             WarehouseRepository warehouseRepository,
             ProductRepository productRepository,
             PartnerRepository partnerRepository,
             ExportOrderRepository exportOrderRepository,
-            ExportOrderItemRepository exportOrderItemRepository
+            ExportOrderItemRepository exportOrderItemRepository,
+            PartnerBloomFilterService partnerBloomFilterService
     ) {
         this.warehouseRepository = warehouseRepository;
         this.productRepository = productRepository;
         this.partnerRepository = partnerRepository;
         this.exportOrderRepository = exportOrderRepository;
         this.exportOrderItemRepository = exportOrderItemRepository;
+        this.partnerBloomFilterService = partnerBloomFilterService;
     }
 
     @Override
@@ -110,6 +113,8 @@ public class ExportFormServiceImpl implements ExportFormService {
         Warehouse warehouse = warehouseRepository.findById(warehouseId)
                 .orElseThrow(() -> new IllegalArgumentException("Kho không tồn tại."));
 
+        partnerBloomFilterService.validatePartnerName(partner.getPartnerName());
+
         int totalQuantity = calculateNormalizedTotal(productIds, quantities);
 
         ExportOrder order = new ExportOrder();
@@ -168,6 +173,8 @@ public class ExportFormServiceImpl implements ExportFormService {
                 .orElseThrow(() -> new IllegalArgumentException("Đối tác không tồn tại."));
         Warehouse warehouse = warehouseRepository.findById(warehouseId)
                 .orElseThrow(() -> new IllegalArgumentException("Kho không tồn tại."));
+
+        partnerBloomFilterService.validatePartnerName(partner.getPartnerName());
 
         int totalQuantity = calculateNormalizedTotal(productIds, quantities);
 

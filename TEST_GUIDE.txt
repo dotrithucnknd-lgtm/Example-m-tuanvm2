@@ -3,8 +3,9 @@ TEST GUIDE - CEREAL MANAGEMENT (LOCAL)
 
 0) PREP
 - Database: SQL Server (DB_VERSION2 or your configured DB).
-- Run seed file:
-  cereal-management/src/main/resources/db/seed-local.sql
+- For a fresh local database, just start the app once.
+- Unified bootstrap script:
+  cereal-management/src/main/resources/db/app-init.sql
 
 1) LOGIN (GMAIL ONLY)
 - manager@gmail.com / manager123  (ROLE_WAREHOUSE_MANAGER)

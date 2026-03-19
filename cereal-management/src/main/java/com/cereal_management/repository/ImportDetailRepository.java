@@ -56,6 +56,34 @@ public interface ImportDetailRepository
             @Param("endDateExclusive") LocalDate endDateExclusive
     );
 
+    @Query(
+            value = """
+                    SELECT COALESCE(SUM(CAST(d.quantity AS BIGINT)), 0)
+                    FROM IMPORT_DETAIL d
+                    INNER JOIN IMPORT_ORDER i ON i.import_id = d.import_id
+                    WHERE i.status = 'COMPLETED'
+                      AND COALESCE(i.receive_date, i.import_date) = :targetDate
+                    """,
+            nativeQuery = true
+    )
+    Long findTotalCompletedImportedQuantityByDate(@Param("targetDate") LocalDate targetDate);
+
+    @Query(
+            value = """
+                    SELECT COALESCE(SUM(CAST(d.quantity AS BIGINT)), 0)
+                    FROM IMPORT_DETAIL d
+                    INNER JOIN IMPORT_ORDER i ON i.import_id = d.import_id
+                    WHERE i.status = 'COMPLETED'
+                      AND COALESCE(i.receive_date, i.import_date) >= :startDate
+                      AND COALESCE(i.receive_date, i.import_date) < :endDateExclusive
+                    """,
+            nativeQuery = true
+    )
+    Long findTotalCompletedImportedQuantityBetween(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDateExclusive") LocalDate endDateExclusive
+    );
+
     @Query("""
             SELECT new com.cereal_management.dto.InventoryImportRowView(
                 p.productId,

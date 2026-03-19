@@ -1,4 +1,676 @@
-﻿/* Local seed data for localhost testing */
+-- Unified database bootstrap script for local setup
+-- Run order: schema -> migration -> cleanup -> seed
+
+/* ===== SCHEMA ===== */
+/* =========================
+   1. USER & AUTHORIZATION
+========================= */
+
+CREATE TABLE [USER] (
+    user_id BIGINT IDENTITY PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    email VARCHAR(100),
+    full_name NVARCHAR(100),
+    avatar_url NVARCHAR(255),
+    status VARCHAR(20),
+    partner_id BIGINT NULL,
+    created_at DATETIME DEFAULT GETDATE()
+);
+
+CREATE TABLE ROLE (
+    role_id BIGINT IDENTITY PRIMARY KEY,
+    role_code VARCHAR(50) UNIQUE NOT NULL,
+    role_name NVARCHAR(100),
+    description NVARCHAR(255)
+);
+
+CREATE TABLE PERMISSION (
+    permission_id BIGINT IDENTITY PRIMARY KEY,
+    permission_code VARCHAR(100) UNIQUE NOT NULL,
+    permission_name NVARCHAR(100),
+    description NVARCHAR(255)
+);
+
+CREATE TABLE USER_ROLE (
+    user_role_id BIGINT IDENTITY PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    role_id BIGINT NOT NULL,
+    CONSTRAINT FK_USER_ROLE_USER FOREIGN KEY (user_id) REFERENCES [USER](user_id),
+    CONSTRAINT FK_USER_ROLE_ROLE FOREIGN KEY (role_id) REFERENCES ROLE(role_id)
+);
+
+CREATE TABLE ROLE_PERMISSION (
+    role_permission_id BIGINT IDENTITY PRIMARY KEY,
+    role_id BIGINT NOT NULL,
+    permission_id BIGINT NOT NULL,
+    CONSTRAINT FK_ROLE_PERMISSION_ROLE FOREIGN KEY (role_id) REFERENCES ROLE(role_id),
+    CONSTRAINT FK_ROLE_PERMISSION_PERMISSION FOREIGN KEY (permission_id) REFERENCES PERMISSION(permission_id)
+);
+
+/* =========================
+   2. MASTER DATA
+========================= */
+
+CREATE TABLE PRODUCT (
+    product_id BIGINT IDENTITY PRIMARY KEY,
+    product_code VARCHAR(50) UNIQUE NOT NULL,
+    product_name NVARCHAR(100),
+    category NVARCHAR(50),
+    unit NVARCHAR(20),
+    origin NVARCHAR(50),
+    status VARCHAR(20)
+);
+
+CREATE TABLE PRODUCT_RULE (
+    product_id BIGINT PRIMARY KEY,
+    max_moisture_percent DECIMAL(5,2),
+    pest_sensitive BIT DEFAULT 0,
+    shelf_life_level VARCHAR(20), -- Minimal / Strict
+    fefo_warning_days INT,
+    CONSTRAINT FK_DRY_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id)
+);
+
+CREATE TABLE SYSTEM_SETTING (
+    setting_id BIGINT IDENTITY PRIMARY KEY,
+    group_name NVARCHAR(50) NOT NULL,
+    key_name VARCHAR(100) NOT NULL,
+    setting_value NVARCHAR(255) NOT NULL,
+    data_type VARCHAR(20) NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    description NVARCHAR(255),
+    CONSTRAINT UQ_SYSTEM_SETTING_GROUP_KEY UNIQUE (group_name, key_name)
+);
+
+/* =========================
+   3. WAREHOUSE & LOCATION
+========================= */
+CREATE TABLE CLIMATE_ZONE (
+    climate_zone_id BIGINT IDENTITY PRIMARY KEY,
+    zone_code VARCHAR(50) UNIQUE NOT NULL, -- e.g. HCM, HANOI, CENTRAL
+    zone_name NVARCHAR(100),
+    description NVARCHAR(255)
+);
+
+CREATE TABLE WAREHOUSE (
+    warehouse_id BIGINT IDENTITY PRIMARY KEY,
+    warehouse_name NVARCHAR(100),
+    address NVARCHAR(255),
+    climate_zone_id BIGINT NOT NULL,
+    condition_type NVARCHAR(50),
+    status VARCHAR(20),
+    CONSTRAINT FK_WAREHOUSE_CLIMATE FOREIGN KEY (climate_zone_id)
+        REFERENCES CLIMATE_ZONE(climate_zone_id)
+);
+
+
+CREATE TABLE STORAGE_ZONE (
+    zone_id BIGINT IDENTITY PRIMARY KEY,
+    warehouse_id BIGINT NOT NULL,
+    zone_name NVARCHAR(100),
+    zone_type VARCHAR(50), -- Normal / Special Dry
+    temperature_range NVARCHAR(50),
+    humidity_range NVARCHAR(50),
+    status VARCHAR(20),
+    CONSTRAINT FK_ZONE_WAREHOUSE FOREIGN KEY (warehouse_id)
+        REFERENCES WAREHOUSE(warehouse_id)
+);
+
+
+CREATE TABLE STORAGE_LOCATION (
+    location_id BIGINT IDENTITY PRIMARY KEY,
+    warehouse_id BIGINT NOT NULL,
+    zone_id BIGINT NOT NULL,
+    location_code VARCHAR(50),
+    status VARCHAR(20),
+    CONSTRAINT FK_LOCATION_WAREHOUSE FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSE(warehouse_id),
+    CONSTRAINT FK_LOCATION_ZONE FOREIGN KEY (zone_id) REFERENCES STORAGE_ZONE(zone_id)
+);
+
+
+
+
+/* =========================
+   4. INVENTORY
+========================= */
+CREATE TABLE INVENTORY_BATCH (
+    batch_id BIGINT IDENTITY PRIMARY KEY,
+    product_id BIGINT NOT NULL,
+    location_id BIGINT NOT NULL,
+    import_detail_id BIGINT NULL,
+    batch_code VARCHAR(50),
+    quantity INT NOT NULL,
+    reserved_quantity INT DEFAULT 0,
+    import_date DATE,
+    expiry_date DATE,
+    status VARCHAR(20),
+    CONSTRAINT FK_BATCH_PRODUCT FOREIGN KEY (product_id)
+        REFERENCES PRODUCT(product_id),
+    CONSTRAINT FK_BATCH_LOCATION FOREIGN KEY (location_id)
+        REFERENCES STORAGE_LOCATION(location_id)
+);
+
+
+CREATE TABLE INVENTORY_TRANSACTION (
+    transaction_id BIGINT IDENTITY PRIMARY KEY,
+    batch_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    transaction_type VARCHAR(20),
+    quantity INT,
+    transaction_date DATETIME DEFAULT GETDATE(),
+    note NVARCHAR(255),
+    CONSTRAINT FK_TRANSACTION_BATCH FOREIGN KEY (batch_id) REFERENCES INVENTORY_BATCH(batch_id),
+    CONSTRAINT FK_TRANSACTION_USER FOREIGN KEY (user_id) REFERENCES [USER](user_id)
+);
+
+CREATE TABLE INVENTORY_SNAPSHOT (
+    snapshot_id BIGINT IDENTITY PRIMARY KEY,
+    product_id BIGINT NOT NULL,
+    warehouse_id BIGINT NOT NULL,
+    total_quantity INT,
+    snapshot_date DATE,
+    CONSTRAINT FK_SNAPSHOT_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id),
+    CONSTRAINT FK_SNAPSHOT_WAREHOUSE FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSE(warehouse_id)
+);
+
+CREATE TABLE INVENTORY_DAMAGE (
+    damage_id BIGINT IDENTITY PRIMARY KEY,
+    product_id BIGINT NOT NULL,
+    warehouse_id BIGINT NOT NULL,
+    damaged_quantity BIGINT NOT NULL DEFAULT 0,
+    updated_at DATETIME DEFAULT GETDATE(),
+    CONSTRAINT FK_DAMAGE_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id),
+    CONSTRAINT FK_DAMAGE_WAREHOUSE FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSE(warehouse_id),
+    CONSTRAINT UQ_DAMAGE_PRODUCT_WAREHOUSE UNIQUE (product_id, warehouse_id)
+);
+
+/* =========================
+   5. QUALITY CHECK
+========================= */
+
+CREATE TABLE QUALITY_CHECK (
+    qc_id BIGINT IDENTITY PRIMARY KEY,
+    batch_id BIGINT NOT NULL,
+    moisture_percent DECIMAL(5,2),
+    pest_status VARCHAR(20), -- None / Suspected / Detected
+    check_result VARCHAR(20), -- Passed / Rejected
+    checked_by BIGINT NOT NULL,
+    checked_at DATETIME DEFAULT GETDATE(),
+    note NVARCHAR(255),
+    CONSTRAINT FK_QC_BATCH FOREIGN KEY (batch_id) REFERENCES INVENTORY_BATCH(batch_id),
+    CONSTRAINT FK_QC_USER FOREIGN KEY (checked_by) REFERENCES [USER](user_id)
+);
+
+/* =========================
+   6. PARTNER & ORDER
+========================= */
+
+CREATE TABLE PARTNER (
+    partner_id BIGINT IDENTITY PRIMARY KEY,
+    partner_type VARCHAR(20),
+    partner_name NVARCHAR(100),
+    contact_info NVARCHAR(255),
+    status VARCHAR(20)
+);
+
+ALTER TABLE [USER]
+ADD CONSTRAINT FK_USER_PARTNER
+FOREIGN KEY (partner_id) REFERENCES PARTNER(partner_id);
+
+CREATE TABLE IMPORT_EXPORT_ORDER (
+    order_id BIGINT IDENTITY PRIMARY KEY,
+    partner_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    order_type VARCHAR(20),
+    order_date DATE,
+    status VARCHAR(20),
+    CONSTRAINT FK_ORDER_PARTNER FOREIGN KEY (partner_id) REFERENCES PARTNER(partner_id),
+    CONSTRAINT FK_ORDER_USER FOREIGN KEY (user_id) REFERENCES [USER](user_id)
+);
+
+CREATE TABLE ORDER_ITEM (
+    order_item_id BIGINT IDENTITY PRIMARY KEY,
+    order_id BIGINT NOT NULL,
+    product_id BIGINT NOT NULL,
+    quantity INT,
+    unit_price DECIMAL(18,2),
+    CONSTRAINT FK_ORDER_ITEM_ORDER FOREIGN KEY (order_id) REFERENCES IMPORT_EXPORT_ORDER(order_id),
+    CONSTRAINT FK_ORDER_ITEM_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id)
+);
+
+CREATE TABLE EXPORT_ORDER (
+    id BIGINT IDENTITY PRIMARY KEY,
+    export_code VARCHAR(50) NOT NULL,
+    partner_name NVARCHAR(100),
+    warehouse_name NVARCHAR(100),
+    warehouse_id BIGINT NULL,
+    destination_country VARCHAR(2),
+    transport_mode VARCHAR(20),
+    incoterm VARCHAR(10),
+    export_date DATE,
+    assigned_to BIGINT NULL,
+    total_quantity INT,
+    status VARCHAR(20) NOT NULL,
+    created_date DATETIME2 NOT NULL,
+    created_by NVARCHAR(100),
+    CONSTRAINT FK_EXPORT_ORDER_ASSIGNEE FOREIGN KEY (assigned_to) REFERENCES [USER](user_id),
+    CONSTRAINT FK_EXPORT_ORDER_WAREHOUSE FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSE(warehouse_id)
+);
+
+CREATE TABLE EXPORT_ORDER_ITEM (
+    id BIGINT IDENTITY PRIMARY KEY,
+    export_order_id BIGINT NOT NULL,
+    product_id BIGINT NOT NULL,
+    quantity INT NOT NULL,
+    hs_code VARCHAR(12),
+    eccn_code VARCHAR(20),
+    CONSTRAINT FK_EXPORT_ORDER_ITEM_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id),
+    CONSTRAINT FK_EXPORT_ORDER_ITEM_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id)
+);
+
+CREATE TABLE EXPORT_RESERVATION (
+    reservation_id BIGINT IDENTITY PRIMARY KEY,
+    export_order_id BIGINT NOT NULL,
+    batch_id BIGINT NOT NULL,
+    product_id BIGINT NOT NULL,
+    reserved_quantity INT NOT NULL,
+    created_at DATETIME2 DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_EXPORT_RESERVATION_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id),
+    CONSTRAINT FK_EXPORT_RESERVATION_BATCH FOREIGN KEY (batch_id) REFERENCES INVENTORY_BATCH(batch_id)
+);
+
+CREATE TABLE EXPORT_COMPLIANCE_ISSUE (
+    id BIGINT IDENTITY PRIMARY KEY,
+    export_order_id BIGINT NOT NULL,
+    check_type VARCHAR(30) NOT NULL,
+    reason_code VARCHAR(80) NOT NULL,
+    reason_message NVARCHAR(500) NOT NULL,
+    assignee_user_id BIGINT NOT NULL,
+    sla_due_at DATETIME2 NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_EXPORT_COMPLIANCE_ISSUE_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id),
+    CONSTRAINT FK_EXPORT_COMPLIANCE_ISSUE_ASSIGNEE FOREIGN KEY (assignee_user_id) REFERENCES [USER](user_id)
+);
+
+CREATE TABLE EXPORT_SAVED_VIEW (
+    id BIGINT IDENTITY PRIMARY KEY,
+    username NVARCHAR(100) NOT NULL,
+    role_code VARCHAR(30) NOT NULL,
+    view_name NVARCHAR(100) NOT NULL,
+    status_filter VARCHAR(30),
+    risk_level_filter VARCHAR(20),
+    country_filter VARCHAR(2),
+    missing_doc_filter BIT,
+    overdue_sla_filter BIT,
+    created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+
+CREATE TABLE IMPORT_ORDER (
+    import_id BIGINT IDENTITY PRIMARY KEY,
+    warehouse_id BIGINT NOT NULL,
+    import_date DATE NOT NULL,
+    supplier_name NVARCHAR(100) NOT NULL,
+    invoice_number VARCHAR(50) NOT NULL,
+    zone NVARCHAR(50) NOT NULL,
+    shelf NVARCHAR(50) NOT NULL,
+    position NVARCHAR(50) NOT NULL,
+    receive_date DATE NOT NULL,
+    received_by NVARCHAR(100),
+    description NVARCHAR(MAX),
+    status VARCHAR(20) NOT NULL DEFAULT 'CREATED',
+    CONSTRAINT FK_IMPORT_ORDER_WAREHOUSE FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSE(warehouse_id)
+);
+
+CREATE TABLE IMPORT_DETAIL (
+    import_detail_id BIGINT IDENTITY PRIMARY KEY,
+    import_id BIGINT NOT NULL,
+    product_id BIGINT NOT NULL,
+    batch_code VARCHAR(50),
+    quantity INT NOT NULL,
+    unit NVARCHAR(20),
+    manufacturing_date DATE,
+    expiry_date DATE,
+    quality NVARCHAR(50),
+    notes NVARCHAR(MAX),
+    CONSTRAINT FK_IMPORT_DETAIL_IMPORT FOREIGN KEY (import_id) REFERENCES IMPORT_ORDER(import_id),
+    CONSTRAINT FK_IMPORT_DETAIL_PRODUCT FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id)
+);
+
+ALTER TABLE INVENTORY_BATCH
+ADD CONSTRAINT FK_BATCH_IMPORT_DETAIL
+FOREIGN KEY (import_detail_id) REFERENCES IMPORT_DETAIL(import_detail_id);
+
+/* =========================
+   7. KITTING
+========================= */
+
+CREATE TABLE KITTING_ORDER (
+    kitting_order_id BIGINT IDENTITY PRIMARY KEY,
+    order_type VARCHAR(20), -- Create / Break
+    output_product_id BIGINT,
+    quantity INT,
+    created_by BIGINT,
+    created_at DATETIME DEFAULT GETDATE(),
+    status VARCHAR(20),
+    CONSTRAINT FK_KIT_PRODUCT FOREIGN KEY (output_product_id) REFERENCES PRODUCT(product_id),
+    CONSTRAINT FK_KIT_USER FOREIGN KEY (created_by) REFERENCES [USER](user_id)
+);
+
+CREATE TABLE KITTING_ORDER_ITEM (
+    item_id BIGINT IDENTITY PRIMARY KEY,
+    kitting_order_id BIGINT NOT NULL,
+    batch_id BIGINT NOT NULL,
+    quantity INT,
+    CONSTRAINT FK_KIT_ITEM_ORDER FOREIGN KEY (kitting_order_id) REFERENCES KITTING_ORDER(kitting_order_id),
+    CONSTRAINT FK_KIT_ITEM_BATCH FOREIGN KEY (batch_id) REFERENCES INVENTORY_BATCH(batch_id)
+);
+
+/* =========================
+   8. WEATHER, ALERT & NOTIFICATION
+========================= */
+
+CREATE TABLE NOTIFICATION (
+    id BIGINT IDENTITY PRIMARY KEY,
+    title NVARCHAR(255) NOT NULL,
+    content NVARCHAR(MAX) NOT NULL,
+    type VARCHAR(20) NOT NULL, -- SYSTEM / MANAGEMENT / CRITICAL
+    created_at DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    status VARCHAR(20) NOT NULL DEFAULT 'OPEN',
+    target_role VARCHAR(30),
+    read_by BIGINT NULL,
+    read_at DATETIME2 NULL,
+    processed_by BIGINT NULL,
+    processed_at DATETIME2 NULL,
+    digest_key VARCHAR(120),
+    source_type VARCHAR(50),
+    source_id BIGINT
+);
+
+CREATE TABLE WEATHER_DATA (
+    weather_id BIGINT IDENTITY PRIMARY KEY,
+    climate_zone_id BIGINT NOT NULL,
+    temperature DECIMAL(5,2),
+    humidity DECIMAL(5,2),
+    weather_condition NVARCHAR(50),
+    data_source VARCHAR(50), -- API / Manual
+    recorded_at DATETIME DEFAULT GETDATE(),
+    CONSTRAINT FK_WEATHER_CLIMATE FOREIGN KEY (climate_zone_id)
+        REFERENCES CLIMATE_ZONE(climate_zone_id)
+);
+
+
+CREATE TABLE SYSTEM_ALERT (
+    alert_id BIGINT IDENTITY PRIMARY KEY,
+    alert_type VARCHAR(50), -- WEATHER / INVENTORY / QUALITY / SECURITY
+    reference_table VARCHAR(50), -- INVENTORY_BATCH / QUALITY_CHECK / CLIMATE_ZONE
+    reference_id BIGINT,
+    message NVARCHAR(255),
+    severity VARCHAR(20), -- LOW / MEDIUM / HIGH / CRITICAL
+    status VARCHAR(20), -- OPEN / ACKNOWLEDGED / RESOLVED
+    created_at DATETIME DEFAULT GETDATE(),
+    processed_by BIGINT NULL,
+    processed_at DATETIME NULL,
+    CONSTRAINT FK_ALERT_USER FOREIGN KEY (processed_by)
+        REFERENCES [USER](user_id)
+);
+
+ALTER TABLE SYSTEM_ALERT
+ADD CONSTRAINT CK_ALERT_SEVERITY
+CHECK (severity IN ('LOW','MEDIUM','HIGH','CRITICAL'));
+
+
+/* =========================
+   9. AUDIT LOG
+========================= */
+
+CREATE TABLE audit_log (
+    audit_id BIGINT IDENTITY PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    action NVARCHAR(50),
+    entity_name NVARCHAR(100),
+    entity_id BIGINT,
+    old_value NVARCHAR(MAX),
+    new_value NVARCHAR(MAX),
+    ip_address NVARCHAR(45),
+    created_at DATETIME2 DEFAULT SYSDATETIME(),
+    warning_ignored BIT NOT NULL DEFAULT 0,
+    warning_ignored_by BIGINT NULL,
+    warning_ignored_at DATETIME2 NULL,
+    CONSTRAINT FK_AUDIT_USER FOREIGN KEY (user_id) REFERENCES [USER](user_id),
+    CONSTRAINT FK_AUDIT_WARNING_IGNORED_BY FOREIGN KEY (warning_ignored_by) REFERENCES [USER](user_id)
+);
+
+/* ===== MASTER MIGRATION ===== */
+-- Master migration (SQL Server)
+-- Purpose: Run all one-off migrations in a single script.
+
+/* =========================
+   1) Product approval migration
+========================= */
+-- Migration: Add approval and image support to Product table
+IF COL_LENGTH('[product]', 'image_path') IS NULL
+BEGIN
+    ALTER TABLE [product] ADD [image_path] NVARCHAR(500);
+END;
+
+IF COL_LENGTH('[product]', 'approval_status') IS NULL
+BEGIN
+    ALTER TABLE [product] ADD [approval_status] VARCHAR(20) DEFAULT 'APPROVED';
+END;
+
+IF COL_LENGTH('[product]', 'created_by') IS NULL
+BEGIN
+    ALTER TABLE [product] ADD [created_by] BIGINT;
+END;
+
+IF COL_LENGTH('[product]', 'created_date') IS NULL
+BEGIN
+    ALTER TABLE [product] ADD [created_date] DATETIME2 DEFAULT GETDATE();
+END;
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.indexes
+    WHERE name = 'idx_product_approval_status'
+      AND object_id = OBJECT_ID('[product]')
+)
+BEGIN
+    CREATE INDEX idx_product_approval_status ON [product]([approval_status]);
+END;
+
+IF EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = '[USER]')
+    AND NOT EXISTS (
+        SELECT 1
+        FROM sys.foreign_keys
+        WHERE name = 'fk_product_created_by'
+    )
+BEGIN
+    ALTER TABLE [product]
+    ADD CONSTRAINT fk_product_created_by
+    FOREIGN KEY ([created_by])
+    REFERENCES [user]([user_id]);
+END;
+
+/* =========================
+   2) Export order warehouse_id migration
+========================= */
+-- Migration: Add warehouse_id to EXPORT_ORDER if missing
+IF COL_LENGTH('EXPORT_ORDER', 'destination_country') IS NULL
+BEGIN
+    ALTER TABLE EXPORT_ORDER ADD destination_country VARCHAR(2) NULL;
+END;
+
+IF COL_LENGTH('EXPORT_ORDER', 'transport_mode') IS NULL
+BEGIN
+    ALTER TABLE EXPORT_ORDER ADD transport_mode VARCHAR(20) NULL;
+END;
+
+IF COL_LENGTH('EXPORT_ORDER', 'incoterm') IS NULL
+BEGIN
+    ALTER TABLE EXPORT_ORDER ADD incoterm VARCHAR(10) NULL;
+END;
+
+IF COL_LENGTH('EXPORT_ORDER', 'export_date') IS NULL
+BEGIN
+    ALTER TABLE EXPORT_ORDER ADD export_date DATE NULL;
+END;
+
+IF COL_LENGTH('EXPORT_ORDER', 'warehouse_id') IS NULL
+BEGIN
+    EXEC('ALTER TABLE EXPORT_ORDER ADD warehouse_id BIGINT NULL;');
+END;
+
+IF COL_LENGTH('EXPORT_ORDER', 'warehouse_id') IS NOT NULL
+BEGIN
+    EXEC('
+        UPDATE eo
+        SET warehouse_id = w.warehouse_id
+        FROM EXPORT_ORDER eo
+        JOIN WAREHOUSE w ON w.warehouse_name = eo.warehouse_name
+        WHERE eo.warehouse_id IS NULL;
+    ');
+END;
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.foreign_keys
+    WHERE name = 'FK_EXPORT_ORDER_WAREHOUSE'
+)
+BEGIN
+    ALTER TABLE EXPORT_ORDER
+    ADD CONSTRAINT FK_EXPORT_ORDER_WAREHOUSE
+    FOREIGN KEY (warehouse_id) REFERENCES WAREHOUSE(warehouse_id);
+END;
+
+/* =========================
+   3) Export status migration
+========================= */
+-- Migrate old export statuses to new workflow statuses.
+UPDATE EXPORT_ORDER
+SET status = 'DRAFT'
+WHERE status IS NULL OR LTRIM(RTRIM(status)) = '';
+
+UPDATE EXPORT_ORDER
+SET status = 'PENDING_APPROVAL'
+WHERE UPPER(status) IN ('SCREENING', 'LICENSE_CHECK', 'CUSTOMS_FILING');
+
+UPDATE EXPORT_ORDER
+SET status = 'CANCELLED'
+WHERE UPPER(status) = 'BLOCKED';
+
+UPDATE EXPORT_ORDER
+SET status = 'APPROVED'
+WHERE UPPER(status) IN ('SHIPPED', 'READY_TO_SHIP', 'IN_TRANSIT');
+
+UPDATE EXPORT_SAVED_VIEW
+SET status_filter = 'PENDING_APPROVAL'
+WHERE UPPER(status_filter) IN ('SCREENING', 'LICENSE_CHECK', 'CUSTOMS_FILING');
+
+UPDATE EXPORT_SAVED_VIEW
+SET status_filter = 'CANCELLED'
+WHERE UPPER(status_filter) = 'BLOCKED';
+
+UPDATE EXPORT_SAVED_VIEW
+SET status_filter = 'IN_TRANSIT'
+WHERE UPPER(status_filter) = 'SHIPPED';
+
+UPDATE EXPORT_SAVED_VIEW
+SET status_filter = 'APPROVED'
+WHERE UPPER(status_filter) IN ('READY_TO_SHIP', 'IN_TRANSIT');
+
+/* =========================
+   4) Export reservation migration
+========================= */
+-- Migration: Create EXPORT_RESERVATION table if missing
+IF OBJECT_ID('EXPORT_RESERVATION', 'U') IS NULL
+BEGIN
+    CREATE TABLE EXPORT_RESERVATION (
+        reservation_id BIGINT IDENTITY PRIMARY KEY,
+        export_order_id BIGINT NOT NULL,
+        batch_id BIGINT NOT NULL,
+        product_id BIGINT NOT NULL,
+        reserved_quantity INT NOT NULL,
+        created_at DATETIME2 DEFAULT SYSDATETIME(),
+        CONSTRAINT FK_EXPORT_RESERVATION_ORDER FOREIGN KEY (export_order_id) REFERENCES EXPORT_ORDER(id),
+        CONSTRAINT FK_EXPORT_RESERVATION_BATCH FOREIGN KEY (batch_id) REFERENCES INVENTORY_BATCH(batch_id)
+    );
+END;
+
+/* =========================
+   5) Cleanup legacy notification assignments
+========================= */
+BEGIN TRANSACTION;
+
+IF OBJECT_ID(N'NOTIFICATION_ASSIGNMENT', N'U') IS NOT NULL
+BEGIN
+    DELETE FROM NOTIFICATION_ASSIGNMENT;
+END;
+
+DELETE FROM AUDIT_LOG
+WHERE action = 'ASSIGN_NOTIFICATION'
+  AND entity_name = 'NOTIFICATION';
+
+DELETE FROM NOTIFICATION
+WHERE type = 'MANAGEMENT'
+  AND (
+        title LIKE N'%PhÃ¢n viá»‡c%'
+        OR title LIKE N'%Giao viá»‡c%'
+        OR title LIKE N'%Phan viec%'
+        OR title LIKE N'%Giao viec%'
+        OR content LIKE N'%PhÃ¢n viá»‡c%'
+        OR content LIKE N'%Giao viá»‡c%'
+        OR content LIKE N'%Phan viec%'
+        OR content LIKE N'%Giao viec%'
+      );
+
+IF OBJECT_ID(N'NOTIFICATION_ASSIGNMENT', N'U') IS NOT NULL
+BEGIN
+    DROP TABLE NOTIFICATION_ASSIGNMENT;
+END;
+
+COMMIT TRANSACTION;
+
+/* ===== CLEANUP ===== */
+/* Cleanup legacy notification assignment data and table (SQL Server). */
+
+BEGIN TRANSACTION;
+
+/* 1) Remove legacy assignment records if table still exists. */
+IF OBJECT_ID(N'NOTIFICATION_ASSIGNMENT', N'U') IS NOT NULL
+BEGIN
+    DELETE FROM NOTIFICATION_ASSIGNMENT;
+END;
+
+/* 2) Remove audit logs created by assignment feature. */
+DELETE FROM AUDIT_LOG
+WHERE action = 'ASSIGN_NOTIFICATION'
+  AND entity_name = 'NOTIFICATION';
+
+/* 3) Remove notifications that are clearly assignment-related (legacy). */
+DELETE FROM NOTIFICATION
+WHERE type = 'MANAGEMENT'
+  AND (
+        title LIKE N'%Phân việc%'
+        OR title LIKE N'%Giao việc%'
+        OR title LIKE N'%Phan viec%'
+        OR title LIKE N'%Giao viec%'
+        OR content LIKE N'%Phân việc%'
+        OR content LIKE N'%Giao việc%'
+        OR content LIKE N'%Phan viec%'
+        OR content LIKE N'%Giao viec%'
+      );
+
+/* 4) Drop assignment table if present. */
+IF OBJECT_ID(N'NOTIFICATION_ASSIGNMENT', N'U') IS NOT NULL
+BEGIN
+    DROP TABLE NOTIFICATION_ASSIGNMENT;
+END;
+
+COMMIT TRANSACTION;
+
+/* ===== LOCAL SEED ===== */
+/* Local seed data for localhost testing */
 
 /* ========================================
    MIGRATION: Add Product Approval System (RUN FIRST!)
@@ -166,19 +838,19 @@ END;
 IF NOT EXISTS (SELECT 1 FROM PRODUCT WHERE product_code = 'RICE-01')
 BEGIN
     INSERT INTO PRODUCT(product_code, product_name, category, unit, origin, status)
-    VALUES ('RICE-01', N'Gạo ST25', N'Grain', N'KG', N'VN', 'ACTIVE');
+    VALUES ('RICE-01', N'G?o ST25', N'Grain', N'KG', N'VN', 'ACTIVE');
 END;
 
 IF NOT EXISTS (SELECT 1 FROM PRODUCT WHERE product_code = 'CORN-01')
 BEGIN
     INSERT INTO PRODUCT(product_code, product_name, category, unit, origin, status)
-    VALUES ('CORN-01', N'Bắp hạt khô', N'Grain', N'KG', N'VN', 'ACTIVE');
+    VALUES ('CORN-01', N'B?p h?t kh�', N'Grain', N'KG', N'VN', 'ACTIVE');
 END;
 
 IF NOT EXISTS (SELECT 1 FROM PRODUCT WHERE product_code = 'WHEAT-01')
 BEGIN
     INSERT INTO PRODUCT(product_code, product_name, category, unit, origin, status)
-    VALUES ('WHEAT-01', N'Lúa mì', N'Grain', N'KG', N'AU', 'ACTIVE');
+    VALUES ('WHEAT-01', N'L�a m�', N'Grain', N'KG', N'AU', 'ACTIVE');
 END;
 
 /* 4.1) Extra products for public listing */
@@ -193,39 +865,39 @@ DECLARE @ExtraProductSeed TABLE (
 
 INSERT INTO @ExtraProductSeed(product_code, product_name, category, unit, origin, status)
 VALUES
-    ('RICE-02', N'Gạo trắng thường', N'Grain', N'KG', N'VN', 'ACTIVE'),
-    ('RICE-03', N'Gạo thơm jasmine', N'Grain', N'KG', N'VN', 'ACTIVE'),
-    ('RICE-04', N'Gạo lứt', N'Grain', N'KG', N'VN', 'ACTIVE'),
-    ('RICE-05', N'Gạo nếp', N'Grain', N'KG', N'VN', 'ACTIVE'),
-    ('RICE-06', N'Gạo tấm', N'Grain', N'KG', N'VN', 'ACTIVE'),
-    ('RICE-07', N'Gạo basmati', N'Grain', N'KG', N'IN', 'ACTIVE'),
-    ('RICE-08', N'Gạo sushi (japonica)', N'Grain', N'KG', N'JP', 'ACTIVE'),
-    ('RICE-09', N'Nếp cái hoa vàng', N'Grain', N'KG', N'VN', 'ACTIVE'),
-    ('RICE-10', N'Gạo tấm sấy khô', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-02', N'G?o tr?ng thu?ng', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-03', N'G?o thom jasmine', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-04', N'G?o l?t', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-05', N'G?o n?p', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-06', N'G?o t?m', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-07', N'G?o basmati', N'Grain', N'KG', N'IN', 'ACTIVE'),
+    ('RICE-08', N'G?o sushi (japonica)', N'Grain', N'KG', N'JP', 'ACTIVE'),
+    ('RICE-09', N'N?p c�i hoa v�ng', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('RICE-10', N'G?o t?m s?y kh�', N'Grain', N'KG', N'VN', 'ACTIVE'),
 
-    ('WHEAT-02', N'Lúa mì nguyên hạt', N'Grain', N'KG', N'VN', 'ACTIVE'),
-    ('WHEAT-03', N'Lúa mì xay thô (cracked wheat)', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('WHEAT-02', N'L�a m� nguy�n h?t', N'Grain', N'KG', N'VN', 'ACTIVE'),
+    ('WHEAT-03', N'L�a m� xay th� (cracked wheat)', N'Grain', N'KG', N'VN', 'ACTIVE'),
 
-    ('FLOUR-01', N'Bột mì đa dụng', N'Flour', N'KG', N'VN', 'ACTIVE'),
-    ('FLOUR-02', N'Bột mì nguyên cám', N'Flour', N'KG', N'VN', 'ACTIVE'),
-    ('FLOUR-03', N'Bột mì số 8 (bánh ngọt)', N'Flour', N'KG', N'VN', 'ACTIVE'),
-    ('FLOUR-04', N'Bột mì số 11 (bánh mì)', N'Flour', N'KG', N'VN', 'ACTIVE'),
-    ('FLOUR-05', N'Bột mì số 13 (mì sợi)', N'Flour', N'KG', N'VN', 'ACTIVE'),
-    ('FLOUR-06', N'Bột semolina', N'Flour', N'KG', N'IT', 'ACTIVE'),
-    ('FLOUR-07', N'Bột yến mạch', N'Flour', N'KG', N'VN', 'ACTIVE'),
+    ('FLOUR-01', N'B?t m� da d?ng', N'Flour', N'KG', N'VN', 'ACTIVE'),
+    ('FLOUR-02', N'B?t m� nguy�n c�m', N'Flour', N'KG', N'VN', 'ACTIVE'),
+    ('FLOUR-03', N'B?t m� s? 8 (b�nh ng?t)', N'Flour', N'KG', N'VN', 'ACTIVE'),
+    ('FLOUR-04', N'B?t m� s? 11 (b�nh m�)', N'Flour', N'KG', N'VN', 'ACTIVE'),
+    ('FLOUR-05', N'B?t m� s? 13 (m� s?i)', N'Flour', N'KG', N'VN', 'ACTIVE'),
+    ('FLOUR-06', N'B?t semolina', N'Flour', N'KG', N'IT', 'ACTIVE'),
+    ('FLOUR-07', N'B?t y?n m?ch', N'Flour', N'KG', N'VN', 'ACTIVE'),
 
-    ('NOODLE-01', N'Mì gói ăn liền', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
-    ('NOODLE-02', N'Mì trứng', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
-    ('NOODLE-03', N'Mì sợi khô (mì Ý spaghetti)', N'Noodle', N'PACK', N'IT', 'ACTIVE'),
-    ('NOODLE-04', N'Mì nui', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
-    ('NOODLE-05', N'Bún khô', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
-    ('NOODLE-06', N'Miến dong', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
-    ('NOODLE-07', N'Phở khô', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
-    ('NOODLE-08', N'Hủ tiếu khô', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-01', N'M� g�i an li?n', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-02', N'M� tr?ng', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-03', N'M� s?i kh� (m� � spaghetti)', N'Noodle', N'PACK', N'IT', 'ACTIVE'),
+    ('NOODLE-04', N'M� nui', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-05', N'B�n kh�', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-06', N'Mi?n dong', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-07', N'Ph? kh�', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
+    ('NOODLE-08', N'H? ti?u kh�', N'Noodle', N'PACK', N'VN', 'ACTIVE'),
 
-    ('DRY-01', N'Nấm hương khô', N'Dry', N'KG', N'VN', 'ACTIVE'),
-    ('DRY-02', N'Mộc nhĩ khô', N'Dry', N'KG', N'VN', 'ACTIVE'),
-    ('BEAN-01', N'Đậu xanh khô', N'Dry', N'KG', N'VN', 'ACTIVE');
+    ('DRY-01', N'N?m huong kh�', N'Dry', N'KG', N'VN', 'ACTIVE'),
+    ('DRY-02', N'M?c nhi kh�', N'Dry', N'KG', N'VN', 'ACTIVE'),
+    ('BEAN-01', N'�?u xanh kh�', N'Dry', N'KG', N'VN', 'ACTIVE');
 
 INSERT INTO PRODUCT(product_code, product_name, category, unit, origin, status)
 SELECT s.product_code, s.product_name, s.category, s.unit, s.origin, s.status
@@ -244,43 +916,43 @@ DECLARE @ProductNameFix TABLE (
 
 INSERT INTO @ProductNameFix(product_code, product_name)
 VALUES
-    ('RICE-01', N'Gạo ST25'),
-    ('CORN-01', N'Bắp hạt khô'),
-    ('WHEAT-01', N'Lúa mì'),
+    ('RICE-01', N'G?o ST25'),
+    ('CORN-01', N'B?p h?t kh�'),
+    ('WHEAT-01', N'L�a m�'),
 
-    ('RICE-02', N'Gạo trắng thường'),
-    ('RICE-03', N'Gạo thơm jasmine'),
-    ('RICE-04', N'Gạo lứt'),
-    ('RICE-05', N'Gạo nếp'),
-    ('RICE-06', N'Gạo tấm'),
-    ('RICE-07', N'Gạo basmati'),
-    ('RICE-08', N'Gạo sushi (japonica)'),
-    ('RICE-09', N'Nếp cái hoa vàng'),
-    ('RICE-10', N'Gạo tấm sấy khô'),
+    ('RICE-02', N'G?o tr?ng thu?ng'),
+    ('RICE-03', N'G?o thom jasmine'),
+    ('RICE-04', N'G?o l?t'),
+    ('RICE-05', N'G?o n?p'),
+    ('RICE-06', N'G?o t?m'),
+    ('RICE-07', N'G?o basmati'),
+    ('RICE-08', N'G?o sushi (japonica)'),
+    ('RICE-09', N'N?p c�i hoa v�ng'),
+    ('RICE-10', N'G?o t?m s?y kh�'),
 
-    ('WHEAT-02', N'Lúa mì nguyên hạt'),
-    ('WHEAT-03', N'Lúa mì xay thô (cracked wheat)'),
+    ('WHEAT-02', N'L�a m� nguy�n h?t'),
+    ('WHEAT-03', N'L�a m� xay th� (cracked wheat)'),
 
-    ('FLOUR-01', N'Bột mì đa dụng'),
-    ('FLOUR-02', N'Bột mì nguyên cám'),
-    ('FLOUR-03', N'Bột mì số 8 (bánh ngọt)'),
-    ('FLOUR-04', N'Bột mì số 11 (bánh mì)'),
-    ('FLOUR-05', N'Bột mì số 13 (mì sợi)'),
-    ('FLOUR-06', N'Bột semolina'),
-    ('FLOUR-07', N'Bột yến mạch'),
+    ('FLOUR-01', N'B?t m� da d?ng'),
+    ('FLOUR-02', N'B?t m� nguy�n c�m'),
+    ('FLOUR-03', N'B?t m� s? 8 (b�nh ng?t)'),
+    ('FLOUR-04', N'B?t m� s? 11 (b�nh m�)'),
+    ('FLOUR-05', N'B?t m� s? 13 (m� s?i)'),
+    ('FLOUR-06', N'B?t semolina'),
+    ('FLOUR-07', N'B?t y?n m?ch'),
 
-    ('NOODLE-01', N'Mì gói ăn liền'),
-    ('NOODLE-02', N'Mì trứng'),
-    ('NOODLE-03', N'Mì sợi khô (mì Ý spaghetti)'),
-    ('NOODLE-04', N'Mì nui'),
-    ('NOODLE-05', N'Bún khô'),
-    ('NOODLE-06', N'Miến dong'),
-    ('NOODLE-07', N'Phở khô'),
-    ('NOODLE-08', N'Hủ tiếu khô'),
+    ('NOODLE-01', N'M� g�i an li?n'),
+    ('NOODLE-02', N'M� tr?ng'),
+    ('NOODLE-03', N'M� s?i kh� (m� � spaghetti)'),
+    ('NOODLE-04', N'M� nui'),
+    ('NOODLE-05', N'B�n kh�'),
+    ('NOODLE-06', N'Mi?n dong'),
+    ('NOODLE-07', N'Ph? kh�'),
+    ('NOODLE-08', N'H? ti?u kh�'),
 
-    ('DRY-01', N'Nấm hương khô'),
-    ('DRY-02', N'Mộc nhĩ khô'),
-    ('BEAN-01', N'Đậu xanh khô');
+    ('DRY-01', N'N?m huong kh�'),
+    ('DRY-02', N'M?c nhi kh�'),
+    ('BEAN-01', N'�?u xanh kh�');
 
 UPDATE p
 SET p.product_name = f.product_name
@@ -337,14 +1009,14 @@ END;
 IF NOT EXISTS (
     SELECT 1
     FROM NOTIFICATION
-    WHERE title = N'Thông báo hệ thống'
-      AND content = N'Hệ thống đã sẵn sàng cho phiên làm việc hôm nay.'
+    WHERE title = N'Th�ng b�o h? th?ng'
+      AND content = N'H? th?ng d� s?n s�ng cho phi�n l�m vi?c h�m nay.'
 )
 BEGIN
     INSERT INTO NOTIFICATION(title, content, type, created_at)
     VALUES (
-        N'Thông báo hệ thống',
-        N'Hệ thống đã sẵn sàng cho phiên làm việc hôm nay.',
+        N'Th�ng b�o h? th?ng',
+        N'H? th?ng d� s?n s�ng cho phi�n l�m vi?c h�m nay.',
         'SYSTEM',
         SYSDATETIME()
     );
@@ -757,7 +1429,7 @@ END;
 IF NOT EXISTS (SELECT 1 FROM STORAGE_ZONE WHERE zone_name = N'Zone A-Normal')
 BEGIN
     INSERT INTO STORAGE_ZONE(warehouse_id, zone_name, zone_type, temperature_range, humidity_range, status)
-    SELECT w.warehouse_id, N'Zone A-Normal', 'Normal', N'15-25°C', N'50-70%', 'ACTIVE'
+    SELECT w.warehouse_id, N'Zone A-Normal', 'Normal', N'15-25�C', N'50-70%', 'ACTIVE'
     FROM WAREHOUSE w
     WHERE w.warehouse_name = N'Kho Ha Noi A';
 END;
@@ -765,7 +1437,7 @@ END;
 IF NOT EXISTS (SELECT 1 FROM STORAGE_ZONE WHERE zone_name = N'Zone B-Dry')
 BEGIN
     INSERT INTO STORAGE_ZONE(warehouse_id, zone_name, zone_type, temperature_range, humidity_range, status)
-    SELECT w.warehouse_id, N'Zone B-Dry', 'Special Dry', N'10-20°C', N'30-50%', 'ACTIVE'
+    SELECT w.warehouse_id, N'Zone B-Dry', 'Special Dry', N'10-20�C', N'30-50%', 'ACTIVE'
     FROM WAREHOUSE w
     WHERE w.warehouse_name = N'Kho Ha Noi B';
 END;
@@ -773,7 +1445,7 @@ END;
 IF NOT EXISTS (SELECT 1 FROM STORAGE_ZONE WHERE zone_name = N'Zone A-Special')
 BEGIN
     INSERT INTO STORAGE_ZONE(warehouse_id, zone_name, zone_type, temperature_range, humidity_range, status)
-    SELECT w.warehouse_id, N'Zone A-Special', 'Special Dry', N'10-20°C', N'35-55%', 'ACTIVE'
+    SELECT w.warehouse_id, N'Zone A-Special', 'Special Dry', N'10-20�C', N'35-55%', 'ACTIVE'
     FROM WAREHOUSE w
     WHERE w.warehouse_name = N'Kho Ha Noi A';
 END;
@@ -963,22 +1635,69 @@ END;
 /* Export Order 2 - APPROVED Status */
 IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-APPROVED-001')
 BEGIN
-    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, created_by)
-    VALUES ('EXP-APPROVED-001', N'Cong ty Minh Chau', N'Kho Ha Noi A', 450, 'APPROVED', DATEADD(HOUR, -24, SYSDATETIME()), N'manager');
+    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, export_date, created_by)
+    VALUES ('EXP-APPROVED-001', N'Cong ty Minh Chau', N'Kho Ha Noi A', 450, 'APPROVED', DATEADD(HOUR, -24, SYSDATETIME()), CAST(DATEADD(DAY, 1, GETDATE()) AS DATE), N'manager');
 END;
 
-/* Export Order 3 - IN_PROGRESS Status */
+/* Export Order 3 - APPROVED Status */
 IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-PROGRESS-001')
 BEGIN
-    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, created_by)
-    VALUES ('EXP-PROGRESS-001', N'Cong ty An Phat', N'Kho Ha Noi B', 600, 'IN_PROGRESS', DATEADD(HOUR, -48, SYSDATETIME()), N'staff');
+    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, export_date, created_by)
+    VALUES ('EXP-PROGRESS-001', N'Cong ty An Phat', N'Kho Ha Noi B', 600, 'APPROVED', DATEADD(HOUR, -48, SYSDATETIME()), CAST(DATEADD(DAY, 2, GETDATE()) AS DATE), N'staff');
 END;
 
 /* Export Order 4 - COMPLETED Status */
 IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-COMPLETED-001')
 BEGIN
-    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, created_by)
-    VALUES ('EXP-COMPLETED-001', N'Cong ty Minh Chau', N'Kho Ha Noi A', 350, 'COMPLETED', DATEADD(DAY, -5, SYSDATETIME()), N'manager');
+    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, export_date, created_by)
+    VALUES ('EXP-COMPLETED-001', N'Cong ty Minh Chau', N'Kho Ha Noi A', 350, 'COMPLETED', DATEADD(DAY, -5, SYSDATETIME()), CAST(DATEADD(DAY, -5, GETDATE()) AS DATE), N'manager');
+END;
+
+IF EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-APPROVED-001' AND export_date IS NULL)
+BEGIN
+    UPDATE EXPORT_ORDER
+    SET export_date = CAST(DATEADD(DAY, 1, GETDATE()) AS DATE)
+    WHERE export_code = 'EXP-APPROVED-001';
+END;
+
+IF EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-PROGRESS-001')
+BEGIN
+    UPDATE EXPORT_ORDER
+    SET status = 'APPROVED',
+        export_date = COALESCE(export_date, CAST(DATEADD(DAY, 2, GETDATE()) AS DATE))
+    WHERE export_code = 'EXP-PROGRESS-001';
+END;
+
+IF EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-COMPLETED-001' AND export_date IS NULL)
+BEGIN
+    UPDATE EXPORT_ORDER
+    SET export_date = CAST(DATEADD(DAY, -5, GETDATE()) AS DATE)
+    WHERE export_code = 'EXP-COMPLETED-001';
+END;
+
+/* Additional completed export orders for dashboard chart testing */
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-COMPLETED-002')
+BEGIN
+    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, export_date, created_by)
+    VALUES ('EXP-COMPLETED-002', N'Cong ty An Phat', N'Kho Ha Noi A', 180, 'COMPLETED', DATEADD(DAY, -9, SYSDATETIME()), CAST(DATEADD(DAY, -9, GETDATE()) AS DATE), N'manager');
+END;
+
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-COMPLETED-003')
+BEGIN
+    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, export_date, created_by)
+    VALUES ('EXP-COMPLETED-003', N'Cong ty Minh Chau', N'Kho Ha Noi B', 240, 'COMPLETED', DATEADD(DAY, -7, SYSDATETIME()), CAST(DATEADD(DAY, -7, GETDATE()) AS DATE), N'manager');
+END;
+
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-COMPLETED-004')
+BEGIN
+    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, export_date, created_by)
+    VALUES ('EXP-COMPLETED-004', N'Cong ty An Phat', N'Kho Ha Noi A', 200, 'COMPLETED', DATEADD(DAY, -5, SYSDATETIME()), CAST(DATEADD(DAY, -5, GETDATE()) AS DATE), N'staff');
+END;
+
+IF NOT EXISTS (SELECT 1 FROM EXPORT_ORDER WHERE export_code = 'EXP-COMPLETED-005')
+BEGIN
+    INSERT INTO EXPORT_ORDER(export_code, partner_name, warehouse_name, total_quantity, status, created_date, export_date, created_by)
+    VALUES ('EXP-COMPLETED-005', N'Cong ty Minh Chau', N'Kho Ha Noi B', 260, 'COMPLETED', DATEADD(DAY, -3, SYSDATETIME()), CAST(DATEADD(DAY, -3, GETDATE()) AS DATE), N'staff');
 END;
 
 /* 16) Sample EXPORT ORDER ITEMS - For each export order */
@@ -1046,9 +1765,9 @@ DECLARE @InventorySettingSeed TABLE (
 
 INSERT INTO @InventorySettingSeed(product_code, max_value, description)
 VALUES
-    ('RICE-01', 5000, N'Ngưỡng tồn tối đa cho Gạo ST25'),
-    ('CORN-01', 4000, N'Ngưỡng tồn tối đa cho Bắp hạt khô'),
-    ('WHEAT-01', 3500, N'Ngưỡng tồn tối đa cho Lúa mì');
+    ('RICE-01', 5000, N'Ngu?ng t?n t?i da cho G?o ST25'),
+    ('CORN-01', 4000, N'Ngu?ng t?n t?i da cho B?p h?t kh�'),
+    ('WHEAT-01', 3500, N'Ngu?ng t?n t?i da cho L�a m�');
 
 INSERT INTO SYSTEM_SETTING(group_name, key_name, setting_value, data_type, status, description)
 SELECT
@@ -1073,11 +1792,11 @@ IF NOT EXISTS (
     SELECT 1
     FROM WEATHER_DATA w
     JOIN CLIMATE_ZONE cz ON w.climate_zone_id = cz.climate_zone_id
-    WHERE cz.zone_code = 'HN' AND w.weather_condition = N'Nắng nóng'
+    WHERE cz.zone_code = 'HN' AND w.weather_condition = N'N?ng n�ng'
 )
 BEGIN
     INSERT INTO WEATHER_DATA(climate_zone_id, temperature, humidity, weather_condition, data_source, recorded_at)
-    SELECT cz.climate_zone_id, 35.2, 62.5, N'Nắng nóng', 'Manual', DATEADD(HOUR, -6, GETDATE())
+    SELECT cz.climate_zone_id, 35.2, 62.5, N'N?ng n�ng', 'Manual', DATEADD(HOUR, -6, GETDATE())
     FROM CLIMATE_ZONE cz
     WHERE cz.zone_code = 'HN';
 END;
@@ -1086,11 +1805,11 @@ IF NOT EXISTS (
     SELECT 1
     FROM WEATHER_DATA w
     JOIN CLIMATE_ZONE cz ON w.climate_zone_id = cz.climate_zone_id
-    WHERE cz.zone_code = 'HN' AND w.weather_condition = N'Mưa lớn'
+    WHERE cz.zone_code = 'HN' AND w.weather_condition = N'Mua l?n'
 )
 BEGIN
     INSERT INTO WEATHER_DATA(climate_zone_id, temperature, humidity, weather_condition, data_source, recorded_at)
-    SELECT cz.climate_zone_id, 28.4, 88.0, N'Mưa lớn', 'Manual', DATEADD(HOUR, -2, GETDATE())
+    SELECT cz.climate_zone_id, 28.4, 88.0, N'Mua l?n', 'Manual', DATEADD(HOUR, -2, GETDATE())
     FROM CLIMATE_ZONE cz
     WHERE cz.zone_code = 'HN';
 END;
@@ -1108,7 +1827,7 @@ IF @QcBatchRice IS NOT NULL AND NOT EXISTS (
 )
 BEGIN
     INSERT INTO QUALITY_CHECK(batch_id, moisture_percent, pest_status, check_result, checked_by, checked_at, note)
-    VALUES (@QcBatchRice, 12.4, 'None', 'Passed', @QcUserManager, DATEADD(DAY, -2, GETDATE()), N'Đạt tiêu chuẩn kho khô');
+    VALUES (@QcBatchRice, 12.4, 'None', 'Passed', @QcUserManager, DATEADD(DAY, -2, GETDATE()), N'�?t ti�u chu?n kho kh�');
 END;
 
 IF @QcBatchCorn IS NOT NULL AND NOT EXISTS (
@@ -1116,7 +1835,7 @@ IF @QcBatchCorn IS NOT NULL AND NOT EXISTS (
 )
 BEGIN
     INSERT INTO QUALITY_CHECK(batch_id, moisture_percent, pest_status, check_result, checked_by, checked_at, note)
-    VALUES (@QcBatchCorn, 16.8, 'Suspected', 'Rejected', @QcUserStaff, DATEADD(DAY, -1, GETDATE()), N'Độ ẩm cao, nghi ngờ sâu hại');
+    VALUES (@QcBatchCorn, 16.8, 'Suspected', 'Rejected', @QcUserStaff, DATEADD(DAY, -1, GETDATE()), N'�? ?m cao, nghi ng? s�u h?i');
 END;
 
 /* ========================================
@@ -1194,7 +1913,7 @@ BEGIN
         @ExpApprovedId,
         'DOCUMENT',
         'DOC_MISSING',
-        N'Thiếu chứng từ CO cho lô hàng.',
+        N'Thi?u ch?ng t? CO cho l� h�ng.',
         @AssigneeManager,
         DATEADD(HOUR, 12, SYSDATETIME()),
         'OPEN',
@@ -1215,7 +1934,7 @@ BEGIN
         @ExpDraftId,
         'CUSTOMS',
         'HS_CODE',
-        N'Mã HS chưa được xác thực.',
+        N'M� HS chua du?c x�c th?c.',
         @AssigneeManager,
         DATEADD(HOUR, 24, SYSDATETIME()),
         'OPEN',
@@ -1233,30 +1952,30 @@ DECLARE @AlertQc BIGINT = (SELECT TOP 1 qc_id FROM QUALITY_CHECK WHERE batch_id 
 IF @ZoneHN IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM SYSTEM_ALERT
     WHERE alert_type = 'WEATHER' AND reference_table = 'CLIMATE_ZONE' AND reference_id = @ZoneHN
-          AND message = N'Độ ẩm cao vượt ngưỡng tại khu vực HN'
+          AND message = N'�? ?m cao vu?t ngu?ng t?i khu v?c HN'
 )
 BEGIN
     INSERT INTO SYSTEM_ALERT(alert_type, reference_table, reference_id, message, severity, status, created_at)
-    VALUES ('WEATHER', 'CLIMATE_ZONE', @ZoneHN, N'Độ ẩm cao vượt ngưỡng tại khu vực HN', 'HIGH', 'OPEN', DATEADD(HOUR, -2, GETDATE()));
+    VALUES ('WEATHER', 'CLIMATE_ZONE', @ZoneHN, N'�? ?m cao vu?t ngu?ng t?i khu v?c HN', 'HIGH', 'OPEN', DATEADD(HOUR, -2, GETDATE()));
 END;
 
 IF @AlertBatch IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM SYSTEM_ALERT
     WHERE alert_type = 'INVENTORY' AND reference_table = 'INVENTORY_BATCH' AND reference_id = @AlertBatch
-          AND message = N'Tồn kho batch thấp hơn mức tối thiểu'
+          AND message = N'T?n kho batch th?p hon m?c t?i thi?u'
 )
 BEGIN
     INSERT INTO SYSTEM_ALERT(alert_type, reference_table, reference_id, message, severity, status, created_at)
-    VALUES ('INVENTORY', 'INVENTORY_BATCH', @AlertBatch, N'Tồn kho batch thấp hơn mức tối thiểu', 'MEDIUM', 'OPEN', DATEADD(HOUR, -4, GETDATE()));
+    VALUES ('INVENTORY', 'INVENTORY_BATCH', @AlertBatch, N'T?n kho batch th?p hon m?c t?i thi?u', 'MEDIUM', 'OPEN', DATEADD(HOUR, -4, GETDATE()));
 END;
 
 IF @AlertQc IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM SYSTEM_ALERT
     WHERE alert_type = 'QUALITY' AND reference_table = 'QUALITY_CHECK' AND reference_id = @AlertQc
-          AND message = N'Kết quả QC bị từ chối cần xử lý'
+          AND message = N'K?t qu? QC b? t? ch?i c?n x? l�'
 )
 BEGIN
     INSERT INTO SYSTEM_ALERT(alert_type, reference_table, reference_id, message, severity, status, created_at, processed_by, processed_at)
-    VALUES ('QUALITY', 'QUALITY_CHECK', @AlertQc, N'Kết quả QC bị từ chối cần xử lý', 'HIGH', 'ACKNOWLEDGED', DATEADD(HOUR, -6, GETDATE()), @AssigneeManager, DATEADD(HOUR, -5, GETDATE()));
+    VALUES ('QUALITY', 'QUALITY_CHECK', @AlertQc, N'K?t qu? QC b? t? ch?i c?n x? l�', 'HIGH', 'ACKNOWLEDGED', DATEADD(HOUR, -6, GETDATE()), @AssigneeManager, DATEADD(HOUR, -5, GETDATE()));
 END;
 

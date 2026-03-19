@@ -9,10 +9,9 @@
 
 ### 2. Tao database
 1. Tao DB moi tren SQL Server, vi du: `DB_version2`.
-2. Chay script schema:
-- File: `cereal-management/src/main/resources/db/schema.sql`
-3. Chay script seed local:
-- File: `cereal-management/src/main/resources/db/seed-local.sql`
+2. Khong can chay tung script roi rac nua.
+3. App se tu dong bootstrap DB rong bang file duy nhat:
+- File: `cereal-management/src/main/resources/db/app-init.sql`
 
 ### 3. Cau hinh ket noi DB
 Ung dung doc bien moi truong (co default):
@@ -35,6 +34,11 @@ mvn spring-boot:run
 
 Ung dung chay tai: `http://localhost:8080`
 
+Neu DB vua tao va con rong, app se tu dong:
+- tao schema
+- ap migration/cleanup can thiet
+- seed du lieu local de test full chuc nang
+
 ### Tai khoan local de test nhanh (dang nhap bang Gmail)
 - `admin@gmail.com` / `admin123` (ADMIN)
 - `manager@gmail.com` / `manager123` (WAREHOUSE_MANAGER)
@@ -48,5 +52,5 @@ Ung dung chay tai: `http://localhost:8080`
 Neu user chua duoc gan role trong bang `USER_ROLE`, he thong mac dinh quyen `WAREHOUSE_STAFF` de co the thao tac local.
 
 ## Ghi chu
-- Script schema da duoc dong bo bo sung bang `IMPORT_ORDER`, `IMPORT_DETAIL` va thu tu tao bang Export de chay DB moi khong loi FK.
-- `seed-local.sql` da co du lieu kho/san pham/doi tac/ton kho mau de test import-export end-to-end.
+- Script hop nhat `app-init.sql` la diem vao duy nhat cho local setup.
+- DB rong se duoc bootstrap tu dong khi app khoi dong lan dau.
