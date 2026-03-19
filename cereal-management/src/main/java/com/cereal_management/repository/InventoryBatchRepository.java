@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import com.cereal_management.dto.InventoryBatchRowView;
 import com.cereal_management.dto.InventoryExpiryAlertView;
 import com.cereal_management.dto.InventorySnapshotAggregate;
+import com.cereal_management.dto.LocationInventoryView;
 import com.cereal_management.model.InventoryBatch;
 
 public interface InventoryBatchRepository extends JpaRepository<InventoryBatch, Long> {
@@ -145,4 +146,20 @@ public interface InventoryBatchRepository extends JpaRepository<InventoryBatch, 
             @Param("cutoff") java.time.LocalDate cutoff,
             @Param("limit") int limit
     );
+
+    @Query(
+            value = """
+                    SELECT p.product_name AS productName,
+                           b.batch_code AS batchCode,
+                           b.quantity AS quantity,
+                           b.expiry_date AS expiryDate
+                    FROM INVENTORY_BATCH b
+                    INNER JOIN PRODUCT p ON p.product_id = b.product_id
+                    WHERE b.quantity > 0
+                      AND b.location_id IN (:locationIds)
+                    ORDER BY p.product_name ASC, b.batch_code ASC
+                    """,
+            nativeQuery = true
+    )
+    List<LocationInventoryView> findInventoryByLocationIds(@Param("locationIds") List<Long> locationIds);
 }

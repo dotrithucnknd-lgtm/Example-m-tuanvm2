@@ -26,10 +26,12 @@
             <span class="dashboard-link-sub">Tạo và quản lý phiếu xuất</span>
         </a>
 
-        <a th:href="@{/warehouses}" class="dashboard-link"
+        
+
+        <a th:href="@{/storage-locations}" class="dashboard-link"
            sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
-            <span class="dashboard-link-title">Vị trí lưu trữ</span>
-            <span class="dashboard-link-sub">Khu vực, kệ và vị trí kho</span>
+            <span class="dashboard-link-title">Quản lý vị trí</span>
+            <span class="dashboard-link-sub">Zone, kệ và bin trong kho</span>
         </a>
 
         <a th:href="@{/notifications}" class="dashboard-link"

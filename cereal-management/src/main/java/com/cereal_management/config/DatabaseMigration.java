@@ -121,5 +121,26 @@ public class DatabaseMigration {
                 + "ALTER TABLE INVENTORY_BATCH ADD reserved_quantity INT NOT NULL "
                 + "CONSTRAINT DF_INVENTORY_BATCH_RESERVED DEFAULT 0";
         jdbcTemplate.execute(addInventoryBatchReserved);
+
+        String addStorageLocationParent = "IF OBJECT_ID('STORAGE_LOCATION', 'U') IS NOT NULL "
+                + "AND COL_LENGTH('STORAGE_LOCATION', 'parent_id') IS NULL "
+                + "ALTER TABLE STORAGE_LOCATION ADD parent_id BIGINT NULL";
+        jdbcTemplate.execute(addStorageLocationParent);
+
+        String addStorageLocationType = "IF OBJECT_ID('STORAGE_LOCATION', 'U') IS NOT NULL "
+                + "AND COL_LENGTH('STORAGE_LOCATION', 'type') IS NULL "
+                + "ALTER TABLE STORAGE_LOCATION ADD [type] VARCHAR(20) NULL";
+        jdbcTemplate.execute(addStorageLocationType);
+
+        String addStorageLocationCapacity = "IF OBJECT_ID('STORAGE_LOCATION', 'U') IS NOT NULL "
+                + "AND COL_LENGTH('STORAGE_LOCATION', 'capacity') IS NULL "
+                + "ALTER TABLE STORAGE_LOCATION ADD capacity INT NULL";
+        jdbcTemplate.execute(addStorageLocationCapacity);
+
+        String addStorageLocationParentFk = "IF OBJECT_ID('STORAGE_LOCATION', 'U') IS NOT NULL "
+                + "AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'FK_LOCATION_PARENT') "
+                + "ALTER TABLE STORAGE_LOCATION ADD CONSTRAINT FK_LOCATION_PARENT "
+                + "FOREIGN KEY (parent_id) REFERENCES STORAGE_LOCATION(location_id)";
+        jdbcTemplate.execute(addStorageLocationParentFk);
     }
 }
