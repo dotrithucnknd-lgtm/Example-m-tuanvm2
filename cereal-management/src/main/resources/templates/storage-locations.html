@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storage Locations</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/storage-locations.css}">
+</head>
+<body class="slc-page">
+<div th:replace="fragments/header :: header"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+    <div class="dashboard-content">
+        <section class="slc-container">
+            <div class="slc-header">
+                <div>
+                    <h1>Storage Locations</h1>
+                    <p>Quản lý Zone → Shelf → Bin cho từng kho</p>
+                </div>
+                <button id="slcAddBtn" class="slc-btn slc-btn-primary">Add Location</button>
+            </div>
+
+            <div class="slc-toolbar">
+                <label for="slcWarehouseSelect">Warehouse</label>
+                <select id="slcWarehouseSelect">
+                    <option value="">Chọn kho</option>
+                    <option th:each="w : ${warehouses}"
+                            th:value="${w.warehouseId}"
+                            th:text="${w.warehouseName}"></option>
+                </select>
+                <div id="slcStatus" class="slc-status"></div>
+            </div>
+
+            <div class="slc-grid">
+                <div class="slc-panel">
+                    <div class="slc-panel-header">
+                        <h3>Tree View</h3>
+                        <span class="slc-hint">Zone → Shelf → Bin</span>
+                    </div>
+                    <div id="slcTree" class="slc-tree"></div>
+                </div>
+                <div class="slc-panel slc-panel-table">
+                    <div class="slc-panel-header">
+                        <div>
+                            <h3>Tồn kho theo vị trí</h3>
+                            <div id="slcSelectedLocation" class="slc-selected">Chọn vị trí ở cây bên trái</div>
+                        </div>
+                        <div class="slc-actions">
+                            <button id="slcEditSelected" class="slc-btn slc-btn-secondary" disabled>Edit</button>
+                            <button id="slcDeleteSelected" class="slc-btn slc-btn-danger" disabled>Delete</button>
+                        </div>
+                    </div>
+                    <div class="slc-table-wrap">
+                        <table class="slc-table">
+                            <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Batch</th>
+                                <th>Qty</th>
+                                <th>Expiry</th>
+                            </tr>
+                            </thead>
+                            <tbody id="slcInventoryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="slc-modal" id="slcModal" aria-hidden="true">
+    <div class="slc-modal-card" role="dialog" aria-modal="true" aria-labelledby="slcModalTitle">
+        <div class="slc-modal-header">
+            <h3 id="slcModalTitle">Add Location</h3>
+            <button type="button" class="slc-modal-close" id="slcModalClose">&times;</button>
+        </div>
+        <div class="slc-form-error" id="slcFormError"></div>
+        <form id="slcForm" class="slc-form">
+            <input type="hidden" id="slcId">
+            <label>
+                <span>Code<span class="slc-required">*</span></span>
+                <input type="text" id="slcCode" required>
+                <small class="slc-help">Mã duy nhất. Ví dụ: `ZONE-01`, `ZONE-A-SHELF-01`</small>
+                <button type="button" id="slcGenerateCode" class="slc-link">Tự sinh mã</button>
+            </label>
+            <label>
+                <span>Name</span>
+                <input type="text" id="slcName" placeholder="Tùy chọn">
+            </label>
+            <label>
+                <span>Loại vị trí<span class="slc-required">*</span></span>
+                <select id="slcType" required>
+                    <option value="">Chọn loại</option>
+                    <option value="ZONE">Khu vực (ZONE)</option>
+                    <option value="SHELF">Kệ (SHELF)</option>
+                </select>
+            </label>
+            <label>
+                <span>Warehouse<span class="slc-required">*</span></span>
+                <select id="slcWarehouse" required>
+                    <option value="">Chọn kho</option>
+                    <option th:each="w : ${warehouses}"
+                            th:value="${w.warehouseId}"
+                            th:text="${w.warehouseName}"></option>
+                </select>
+            </label>
+            <label id="slcParentField">
+                <span>Vị trí cha</span>
+                <select id="slcParent">
+                    <option value="">Không có</option>
+                </select>
+                <small class="slc-help" id="slcParentHelp">ZONE không có cha. SHELF phải thuộc ZONE.</small>
+            </label>
+            <label>
+                <span>Status</span>
+                <select id="slcStatusSelect">
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="INACTIVE">INACTIVE</option>
+                </select>
+            </label>
+        </form>
+        <div class="slc-modal-actions">
+            <button type="button" class="slc-btn slc-btn-secondary" id="slcCancelBtn">Cancel</button>
+            <button type="submit" form="slcForm" class="slc-btn slc-btn-primary">Save</button>
+        </div>
+    </div>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+<script th:src="@{/js/storage-locations.js}"></script>
+</body>
+</html>

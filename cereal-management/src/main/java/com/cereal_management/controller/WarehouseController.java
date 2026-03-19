@@ -27,8 +27,7 @@ public class WarehouseController {
 
     @GetMapping
     public String listWarehouses(Model model) {
-        model.addAttribute("warehouses", warehouseRepository.findAll());
-        return "warehouse-list";
+        return "redirect:/storage-locations";
     }
 
     @GetMapping("/new")

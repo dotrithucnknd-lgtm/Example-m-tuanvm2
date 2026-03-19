@@ -71,6 +71,8 @@ public class SecurityConfig {
                     .hasRole("ADMIN")
                 .requestMatchers("/warehouses/**")
                     .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
+                .requestMatchers("/storage-locations/**", "/api/locations/**")
+                    .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
 
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/manager/**").hasAnyRole("ADMIN", "WAREHOUSE_MANAGER")
