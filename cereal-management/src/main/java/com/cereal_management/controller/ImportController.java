@@ -90,7 +90,11 @@ public class ImportController {
                 .collect(Collectors.toList());
 
         long createdCount = imports.stream().filter(i -> i.getStatus() == ImportStatus.CREATED).count();
-        long processingCount = imports.stream().filter(i -> i.getStatus() == ImportStatus.PROCESSING).count();
+        long processingCount = imports.stream()
+                .filter(i -> i.getStatus() == ImportStatus.PARTNER_CONFIRMED
+                        || i.getStatus() == ImportStatus.MANAGER_APPROVED
+                        || i.getStatus() == ImportStatus.PROCESSING)
+                .count();
         long completedCount = imports.stream().filter(i -> i.getStatus() == ImportStatus.COMPLETED).count();
         long completedTodayCount = imports.stream()
                 .filter(i -> i.getStatus() == ImportStatus.COMPLETED)
@@ -110,7 +114,9 @@ public class ImportController {
                 .limit(8)
                 .collect(Collectors.toList());
         List<Import> processingImports = sortedImports.stream()
-                .filter(i -> i.getStatus() == ImportStatus.PROCESSING)
+                .filter(i -> i.getStatus() == ImportStatus.PARTNER_CONFIRMED
+                        || i.getStatus() == ImportStatus.MANAGER_APPROVED
+                        || i.getStatus() == ImportStatus.PROCESSING)
                 .limit(8)
                 .collect(Collectors.toList());
         List<Import> completedImports = sortedImports.stream()
@@ -120,6 +126,7 @@ public class ImportController {
 
         boolean isPartner = hasRole(authentication, "ROLE_PARTNER");
         boolean isManager = hasRole(authentication, "ROLE_WAREHOUSE_MANAGER");
+        boolean isStaff = hasRole(authentication, "ROLE_WAREHOUSE_STAFF");
 
         model.addAttribute("createdCount", createdCount);
         model.addAttribute("processingCount", processingCount);
@@ -131,6 +138,7 @@ public class ImportController {
         model.addAttribute("completedImports", completedImports);
         model.addAttribute("isPartner", isPartner);
         model.addAttribute("isManager", isManager);
+        model.addAttribute("isStaff", isStaff);
         model.addAttribute("today", LocalDate.now());
         return "import-management";
     }
@@ -286,7 +294,9 @@ public class ImportController {
             @RequestParam(name = "status", required = false) String status,
             @RequestParam(name = "startDate", required = false) LocalDate startDate,
             @RequestParam(name = "endDate", required = false) LocalDate endDate,
+            Authentication authentication,
             Model model) {
+        ImportStatus normalizedStatus = normalizeImportStatus(status);
         List<Import> filteredImports = importService.getAllImports().stream()
                 .filter(i -> warehouseId == null
                         || (i.getWarehouse() != null && warehouseId.equals(i.getWarehouse().getWarehouseId())))
@@ -296,10 +306,9 @@ public class ImportController {
                 .filter(i -> invoiceNumber == null || invoiceNumber.isBlank()
                         || (i.getInvoiceNumber() != null
                                 && i.getInvoiceNumber().toLowerCase().contains(invoiceNumber.trim().toLowerCase())))
-                .filter(i -> status == null || status.isBlank()
-                        || (i.getStatus() != null && i.getStatus().name().equalsIgnoreCase(status.trim())))
-                .filter(i -> startDate == null || (i.getImportDate() != null && !i.getImportDate().isBefore(startDate)))
-                .filter(i -> endDate == null || (i.getImportDate() != null && !i.getImportDate().isAfter(endDate)))
+                .filter(i -> normalizedStatus == null
+                        || (i.getStatus() != null && i.getStatus() == normalizedStatus))
+                .filter(i -> isInDateRange(i, startDate, endDate))
                 .sorted(Comparator
                         .comparing(Import::getImportDate, Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparing(Import::getImportId, Comparator.nullsLast(Comparator.reverseOrder())))
@@ -311,9 +320,11 @@ public class ImportController {
         model.addAttribute("selectedWarehouseId", warehouseId);
         model.addAttribute("supplierName", supplierName);
         model.addAttribute("invoiceNumber", invoiceNumber);
-        model.addAttribute("selectedStatus", status);
+        model.addAttribute("selectedStatus", normalizedStatus == null ? status : normalizedStatus.name());
         model.addAttribute("startDate", startDate);
         model.addAttribute("endDate", endDate);
+        model.addAttribute("isManager", hasRole(authentication, "ROLE_WAREHOUSE_MANAGER"));
+        model.addAttribute("isPartner", hasRole(authentication, "ROLE_PARTNER"));
         return "import-list";
     }
 
@@ -325,7 +336,7 @@ public class ImportController {
             redirectAttributes.addFlashAttribute("error", "Don nhap khong ton tai.");
             return "redirect:/import/list";
         }
-        if (importRecord.getStatus() == ImportStatus.COMPLETED) {
+        if (importRecord.getStatus() == ImportStatus.COMPLETED || importRecord.getStatus() == ImportStatus.CANCELLED) {
             redirectAttributes.addFlashAttribute("error", "Khong the sua don da COMPLETED.");
             return "redirect:/import/list";
         }
@@ -355,7 +366,7 @@ public class ImportController {
                 redirectAttributes.addFlashAttribute("error", "Don nhap khong ton tai.");
                 return "redirect:/import/list";
             }
-            if (existingImport.getStatus() == ImportStatus.COMPLETED) {
+            if (existingImport.getStatus() == ImportStatus.COMPLETED || existingImport.getStatus() == ImportStatus.CANCELLED) {
                 redirectAttributes.addFlashAttribute("error", "Khong the sua don da COMPLETED.");
                 return "redirect:/import/list";
             }
@@ -439,14 +450,12 @@ public class ImportController {
                 redirectAttributes.addFlashAttribute("error", "Don nhap khong ton tai.");
                 return "redirect:/import/list";
             }
-
             List<ImportDetail> details = importRecord.getImportDetails();
             int totalQuantity = details.stream().mapToInt(ImportDetail::getQuantity).sum();
             int passedQuantity = details.stream()
                     .filter(d -> "PASS".equalsIgnoreCase(d.getQuality()))
                     .mapToInt(ImportDetail::getQuantity)
                     .sum();
-
             model.addAttribute("details", details);
             model.addAttribute("totalQuantity", totalQuantity);
             model.addAttribute("passedQuantity", passedQuantity);
@@ -455,18 +464,66 @@ public class ImportController {
             model.addAttribute("tab", tab);
             boolean isPartner = hasRole(authentication, "ROLE_PARTNER");
             boolean isManager = hasRole(authentication, "ROLE_WAREHOUSE_MANAGER");
+            boolean isStaff = hasRole(authentication, "ROLE_WAREHOUSE_STAFF");
             boolean partnerMatches = isPartnerAssignedToImport(authentication, importRecord);
-            model.addAttribute("canApprove", importRecord.getStatus() == ImportStatus.CREATED && isPartner && partnerMatches);
-            model.addAttribute("canComplete", importRecord.getStatus() == ImportStatus.PROCESSING && isManager);
+            model.addAttribute(
+                    "canPartnerSubmitExpiry",
+                    importRecord.getStatus() != ImportStatus.COMPLETED
+                            && importRecord.getStatus() != ImportStatus.CANCELLED
+                            && isPartner
+                            && partnerMatches
+            );
+            model.addAttribute("canManagerApprove", importRecord.getStatus() == ImportStatus.PARTNER_CONFIRMED && isManager);
+            model.addAttribute("canConfirmDelivery",
+                    (importRecord.getStatus() == ImportStatus.MANAGER_APPROVED || importRecord.getStatus() == ImportStatus.PROCESSING)
+                            && (isManager || isStaff));
+            model.addAttribute("canCancel",
+                    importRecord.getStatus() != ImportStatus.COMPLETED
+                            && importRecord.getStatus() != ImportStatus.CANCELLED
+                            && (isManager || isStaff || (isPartner && partnerMatches)));
             return "import-detail";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Loi khi lay thong tin: " + e.getMessage());
             return "redirect:/import/list";
         }
     }
-
-    @PostMapping("/{importId}/approve")
+    @PostMapping("/{importId}/partner-expiry")
     @PreAuthorize("hasRole('PARTNER')")
+    public String submitPartnerExpiry(
+            @PathVariable Long importId,
+            @RequestParam(name = "detailIds") Long[] detailIds,
+            @RequestParam(name = "expiryDates") String[] expiryDates,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            Import before = importService.getImportById(importId);
+            if (!isPartnerAssignedToImport(getCurrentAuthentication(), before)) {
+                redirectAttributes.addFlashAttribute("error", "Ban khong duoc phep cap nhat han su dung cho don nhap nay.");
+                return "redirect:/import/" + importId;
+            }
+            Import updated = importService.submitPartnerExpiry(importId, detailIds, expiryDates);
+            redirectAttributes.addFlashAttribute("success", "Doi tac da luu han su dung san pham.");
+            try {
+                auditLogService.createForCurrentUser(
+                        "PARTNER_SUBMIT_EXPIRY",
+                        "IMPORT_ORDER",
+                        importId,
+                        "status=" + (before == null ? null : before.getStatus()),
+                        "status=" + updated.getStatus(),
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+            }
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("error", "Loi khi luu han su dung: " + ex.getMessage());
+        }
+        return "redirect:/import/" + importId;
+    }
+    @PostMapping("/{importId}/approve")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String approveImport(
             @PathVariable Long importId,
             HttpServletRequest request,
@@ -474,12 +531,8 @@ public class ImportController {
     ) {
         try {
             Import before = importService.getImportById(importId);
-            if (!isPartnerAssignedToImport(getCurrentAuthentication(), before)) {
-                redirectAttributes.addFlashAttribute("error", "Ban khong duoc phep duyet don nhap cua doi tac nay.");
-                return "redirect:/import/" + importId;
-            }
             Import updated = importService.approveImport(importId);
-            redirectAttributes.addFlashAttribute("success", "Duyet don nhap thanh cong.");
+            redirectAttributes.addFlashAttribute("success", "Quan ly da phe duyet thong tin don nhap.");
             try {
                 auditLogService.createForCurrentUser(
                         "APPROVE",
@@ -494,8 +547,8 @@ public class ImportController {
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
             notificationService.createJobFailureAlert(
-                    "IMPORT_APPROVE",
-                    "Duyệt đơn nhập thất bại (ID " + importId + "): " + ex.getMessage(),
+                    "IMPORT_MANAGER_APPROVE",
+                    "Quan ly phe duyet don nhap that bai (ID " + importId + "): " + ex.getMessage(),
                     "WAREHOUSE_STAFF",
                     "IMPORT_ORDER",
                     importId
@@ -503,8 +556,8 @@ public class ImportController {
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("error", "Loi khi duyet don nhap: " + ex.getMessage());
             notificationService.createJobFailureAlert(
-                    "IMPORT_APPROVE",
-                    "Duyệt đơn nhập thất bại (ID " + importId + "): " + ex.getMessage(),
+                    "IMPORT_MANAGER_APPROVE",
+                    "Quan ly phe duyet don nhap that bai (ID " + importId + "): " + ex.getMessage(),
                     "WAREHOUSE_STAFF",
                     "IMPORT_ORDER",
                     importId
@@ -512,9 +565,8 @@ public class ImportController {
         }
         return "redirect:/import/" + importId;
     }
-
-    @PostMapping("/{importId}/complete")
-    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    @PostMapping("/{importId}/confirm-delivery")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String completeImport(
             @PathVariable Long importId,
             Authentication authentication,
@@ -525,10 +577,10 @@ public class ImportController {
             Import before = importService.getImportById(importId);
             String username = authentication == null ? null : authentication.getName();
             Import updated = importService.completeImport(importId, username);
-            redirectAttributes.addFlashAttribute("success", "Hoan tat don nhap va cap nhat ton kho thanh cong.");
+            redirectAttributes.addFlashAttribute("success", "Xac nhan hang da giao den kho va cap nhat ton kho thanh cong.");
             try {
                 auditLogService.createForCurrentUser(
-                        "COMPLETE",
+                        "CONFIRM_DELIVERY",
                         "IMPORT_ORDER",
                         importId,
                         "status=" + (before == null ? null : before.getStatus()),
@@ -540,8 +592,8 @@ public class ImportController {
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
             notificationService.createJobFailureAlert(
-                    "IMPORT_COMPLETE",
-                    "Hoàn tất nhập thất bại (ID " + importId + "): " + ex.getMessage(),
+                    "IMPORT_CONFIRM_DELIVERY",
+                    "Xac nhan giao kho that bai (ID " + importId + "): " + ex.getMessage(),
                     "WAREHOUSE_STAFF",
                     "IMPORT_ORDER",
                     importId
@@ -549,8 +601,8 @@ public class ImportController {
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("error", "Loi khi hoan tat don nhap: " + ex.getMessage());
             notificationService.createJobFailureAlert(
-                    "IMPORT_COMPLETE",
-                    "Hoàn tất nhập thất bại (ID " + importId + "): " + ex.getMessage(),
+                    "IMPORT_CONFIRM_DELIVERY",
+                    "Xac nhan giao kho that bai (ID " + importId + "): " + ex.getMessage(),
                     "WAREHOUSE_STAFF",
                     "IMPORT_ORDER",
                     importId
@@ -558,7 +610,49 @@ public class ImportController {
         }
         return "redirect:/import/" + importId;
     }
-
+    @PostMapping("/{importId}/cancel")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
+    public String cancelImport(
+            @PathVariable Long importId,
+            @RequestParam(name = "reason", required = false) String reason,
+            Authentication authentication,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            Import before = importService.getImportById(importId);
+            if (before == null) {
+                redirectAttributes.addFlashAttribute("error", "Don nhap khong ton tai.");
+                return "redirect:/import/list";
+            }
+            boolean isManager = hasRole(authentication, "ROLE_WAREHOUSE_MANAGER");
+            boolean isStaff = hasRole(authentication, "ROLE_WAREHOUSE_STAFF");
+            boolean isPartner = hasRole(authentication, "ROLE_PARTNER");
+            if (!isManager && !isStaff) {
+                if (!isPartner || !isPartnerAssignedToImport(authentication, before)) {
+                    redirectAttributes.addFlashAttribute("error", "Ban khong duoc phep huy don nay.");
+                    return "redirect:/import/" + importId;
+                }
+            }
+            Import updated = importService.cancelImport(importId);
+            redirectAttributes.addFlashAttribute("success", "Don nhap da chuyen sang trang thai CANCELLED.");
+            try {
+                auditLogService.createForCurrentUser(
+                        "CANCEL",
+                        "IMPORT_ORDER",
+                        importId,
+                        "status=" + before.getStatus(),
+                        "status=" + updated.getStatus() + (reason == null || reason.isBlank() ? "" : "; reason=" + reason.trim()),
+                        request.getRemoteAddr()
+                );
+            } catch (Exception ignored) {
+            }
+            return "redirect:/import/" + importId;
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("error", "Loi khi huy don: " + ex.getMessage());
+            return "redirect:/import/" + importId;
+        }
+    }
     @PostMapping("/{importId}/delete")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String deleteImport(
@@ -611,21 +705,28 @@ public class ImportController {
     }
 
     @GetMapping("/search/warehouse")
-    public String searchByWarehouse(@RequestParam(name = "warehouseId") Long warehouseId, Model model) {
-        return listImports(warehouseId, null, null, null, null, null, model);
+    public String searchByWarehouse(
+            @RequestParam(name = "warehouseId") Long warehouseId,
+            Authentication authentication,
+            Model model) {
+        return listImports(warehouseId, null, null, null, null, null, authentication, model);
     }
 
     @GetMapping("/search/date")
     public String searchByDateRange(
             @RequestParam(name = "startDate") LocalDate startDate,
             @RequestParam(name = "endDate") LocalDate endDate,
+            Authentication authentication,
             Model model) {
-        return listImports(null, null, null, null, startDate, endDate, model);
+        return listImports(null, null, null, null, startDate, endDate, authentication, model);
     }
 
     @GetMapping("/search/supplier")
-    public String searchBySupplier(@RequestParam(name = "supplierName") String supplierName, Model model) {
-        return listImports(null, supplierName, null, null, null, null, model);
+    public String searchBySupplier(
+            @RequestParam(name = "supplierName") String supplierName,
+            Authentication authentication,
+            Model model) {
+        return listImports(null, supplierName, null, null, null, null, authentication, model);
     }
 
     private int calculateTotalQuantity(Integer[] quantities, int itemCount) {
@@ -683,6 +784,59 @@ public class ImportController {
 
     private String safeAuditValue(Object value) {
         return value == null ? "-" : value.toString();
+    }
+
+    private boolean isInDateRange(Import importRecord, LocalDate startDate, LocalDate endDate) {
+        LocalDate importDate = importRecord == null ? null : importRecord.getImportDate();
+        LocalDate receiveDate = importRecord == null ? null : importRecord.getReceiveDate();
+        if (importDate == null && receiveDate == null) {
+            return startDate == null && endDate == null;
+        }
+        return isDateWithinRange(importDate, startDate, endDate)
+                || isDateWithinRange(receiveDate, startDate, endDate);
+    }
+
+    private boolean isDateWithinRange(LocalDate date, LocalDate startDate, LocalDate endDate) {
+        if (date == null) {
+            return false;
+        }
+        if (startDate != null && date.isBefore(startDate)) {
+            return false;
+        }
+        if (endDate != null && date.isAfter(endDate)) {
+            return false;
+        }
+        return true;
+    }
+
+    private ImportStatus normalizeImportStatus(String rawStatus) {
+        if (rawStatus == null || rawStatus.isBlank()) {
+            return null;
+        }
+        String normalized = rawStatus.trim().toUpperCase();
+        if ("CANCELLED".equals(normalized) || "CANCELED".equals(normalized) || "DA_HUY".equals(normalized) || "ĐÃ_HỦY".equals(normalized)) {
+            return ImportStatus.CANCELLED;
+        }
+        if ("COMPLETED".equals(normalized) || "HOAN_THANH".equals(normalized) || "HOÀN_THÀNH".equals(normalized)) {
+            return ImportStatus.COMPLETED;
+        }
+        if ("CREATED".equals(normalized)) {
+            return ImportStatus.CREATED;
+        }
+        if ("PARTNER_CONFIRMED".equals(normalized)) {
+            return ImportStatus.PARTNER_CONFIRMED;
+        }
+        if ("MANAGER_APPROVED".equals(normalized)) {
+            return ImportStatus.MANAGER_APPROVED;
+        }
+        if ("PROCESSING".equals(normalized)) {
+            return ImportStatus.PROCESSING;
+        }
+        try {
+            return ImportStatus.valueOf(normalized);
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
 
     private boolean hasRole(Authentication authentication, String role) {
@@ -764,3 +918,4 @@ public class ImportController {
         return users;
     }
 }
+

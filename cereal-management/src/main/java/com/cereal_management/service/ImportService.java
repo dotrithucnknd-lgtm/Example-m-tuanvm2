@@ -1,7 +1,9 @@
 package com.cereal_management.service;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -165,18 +167,71 @@ public class ImportService {
     }
 
     @Transactional
+    public Import submitPartnerExpiry(Long importId, Long[] detailIds, String[] expiryDates) {
+        Import importRecord = importRepository.findByIdWithDetails(importId)
+                .orElseThrow(() -> new IllegalArgumentException("Import record not found: " + importId));
+
+        if (importRecord.getStatus() == ImportStatus.COMPLETED || importRecord.getStatus() == ImportStatus.CANCELLED) {
+            throw new IllegalStateException("This import order cannot be updated.");
+        }
+        if (importRecord.getStatus() == ImportStatus.COMPLETED
+                || importRecord.getStatus() == ImportStatus.CANCELLED) {
+            throw new IllegalStateException("Completed or cancelled import orders cannot be updated.");
+        }
+
+        List<ImportDetail> details = importRecord.getImportDetails();
+        if (details == null || details.isEmpty()) {
+            throw new IllegalStateException("Import order has no items.");
+        }
+        if (detailIds == null || expiryDates == null || detailIds.length != expiryDates.length) {
+            throw new IllegalArgumentException("Invalid expiry date payload.");
+        }
+
+        Map<Long, String> expiryByDetailId = new HashMap<>();
+        for (int i = 0; i < detailIds.length; i++) {
+            Long detailId = detailIds[i];
+            if (detailId == null) {
+                continue;
+            }
+            expiryByDetailId.put(detailId, expiryDates[i]);
+        }
+
+        for (ImportDetail detail : details) {
+            if (detail.getImportDetailId() == null) {
+                continue;
+            }
+            String rawExpiry = expiryByDetailId.get(detail.getImportDetailId());
+            if (rawExpiry == null || rawExpiry.isBlank()) {
+                throw new IllegalStateException("Expiry date is required for all import items.");
+            }
+            LocalDate expiry = LocalDate.parse(rawExpiry);
+            if (detail.getManufacturingDate() != null && expiry.isBefore(detail.getManufacturingDate())) {
+                throw new IllegalStateException("Expiry date cannot be earlier than manufacturing date.");
+            }
+            detail.setExpiryDate(expiry);
+        }
+
+        importDetailRepository.saveAll(details);
+        if (importRecord.getStatus() == ImportStatus.CREATED) {
+            importRecord.setStatus(ImportStatus.PARTNER_CONFIRMED);
+        }
+        return importRepository.save(importRecord);
+    }
+
+    @Transactional
     public Import approveImport(Long importId) {
         Import importRecord = importRepository.findById(importId)
                 .orElseThrow(() -> new IllegalArgumentException("Import record not found: " + importId));
 
-        if (importRecord.getStatus() == ImportStatus.COMPLETED) {
-            throw new IllegalStateException("Completed import orders are read-only.");
+        if (importRecord.getStatus() == ImportStatus.COMPLETED || importRecord.getStatus() == ImportStatus.CANCELLED) {
+            throw new IllegalStateException("This import order cannot be approved.");
         }
-        if (importRecord.getStatus() != ImportStatus.CREATED) {
-            throw new IllegalStateException("Only CREATED import orders can be approved.");
+        if (importRecord.getStatus() != ImportStatus.PARTNER_CONFIRMED
+                && importRecord.getStatus() != ImportStatus.PROCESSING) {
+            throw new IllegalStateException("Only PARTNER_CONFIRMED import orders can be approved.");
         }
 
-        importRecord.setStatus(ImportStatus.PROCESSING);
+        importRecord.setStatus(ImportStatus.MANAGER_APPROVED);
         return importRepository.save(importRecord);
     }
 
@@ -185,11 +240,12 @@ public class ImportService {
         Import importRecord = importRepository.findByIdWithDetails(importId)
                 .orElseThrow(() -> new IllegalArgumentException("Import record not found: " + importId));
 
-        if (importRecord.getStatus() == ImportStatus.COMPLETED) {
-            throw new IllegalStateException("Completed import orders are read-only.");
+        if (importRecord.getStatus() == ImportStatus.COMPLETED || importRecord.getStatus() == ImportStatus.CANCELLED) {
+            throw new IllegalStateException("This import order cannot be completed.");
         }
-        if (importRecord.getStatus() != ImportStatus.PROCESSING) {
-            throw new IllegalStateException("Only PROCESSING import orders can be completed.");
+        if (importRecord.getStatus() != ImportStatus.MANAGER_APPROVED
+                && importRecord.getStatus() != ImportStatus.PROCESSING) {
+            throw new IllegalStateException("Only MANAGER_APPROVED import orders can be completed.");
         }
 
         if (importRecord.getWarehouse() == null || importRecord.getWarehouse().getWarehouseId() == null) {
@@ -274,6 +330,20 @@ public class ImportService {
         resolvePendingExports(warehouseId);
 
         importRecord.setStatus(ImportStatus.COMPLETED);
+        return importRepository.save(importRecord);
+    }
+
+    @Transactional
+    public Import cancelImport(Long importId) {
+        Import importRecord = importRepository.findById(importId)
+                .orElseThrow(() -> new IllegalArgumentException("Import record not found: " + importId));
+        if (importRecord.getStatus() == ImportStatus.COMPLETED) {
+            throw new IllegalStateException("Completed import orders cannot be cancelled.");
+        }
+        if (importRecord.getStatus() == ImportStatus.CANCELLED) {
+            return importRecord;
+        }
+        importRecord.setStatus(ImportStatus.CANCELLED);
         return importRepository.save(importRecord);
     }
 

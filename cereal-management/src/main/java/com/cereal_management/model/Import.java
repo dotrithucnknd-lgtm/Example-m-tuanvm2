@@ -154,6 +154,8 @@ public class Import {
 
     public enum ImportStatus {
         CREATED,
+        PARTNER_CONFIRMED,
+        MANAGER_APPROVED,
         PROCESSING,
         COMPLETED,
         CANCELLED
