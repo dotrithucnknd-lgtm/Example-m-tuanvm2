@@ -26,7 +26,7 @@
 
     <section class="xmg-panel">
         <div class="xmg-panel-head">
-            <h2>Tổng quan state machine</h2>
+            <h2>Quản lí nhập kho</h2>
             <button id="xmgRefreshBtn" class="xmg-btn xmg-btn-ghost" type="button">Làm mới</button>
         </div>
         <div id="xmgStatusCards" class="xmg-status-grid"></div>
@@ -35,7 +35,7 @@
     <section class="xmg-queue-grid">
         <article class="xmg-panel">
             <div class="xmg-panel-head">
-                <h2>Đơn đã tạo</h2>
+                <h2>Đơn đã tạo <span class="xmg-count-pill" th:text="${summary != null ? #lists.size(summary.createdOrders) : 0}">0</span></h2>
             </div>
             <div class="xmg-table-wrap">
                 <table class="xmg-table xmg-mini-table">
@@ -67,7 +67,7 @@
 
         <article class="xmg-panel">
             <div class="xmg-panel-head">
-                <h2>Đang xử lý</h2>
+                <h2>Đang xử lý <span class="xmg-count-pill" th:text="${summary != null ? #lists.size(summary.processingOrders) : 0}">0</span></h2>
             </div>
             <div class="xmg-table-wrap">
                 <table class="xmg-table xmg-mini-table">
@@ -99,7 +99,7 @@
 
         <article class="xmg-panel">
             <div class="xmg-panel-head">
-                <h2>Hoàn tất</h2>
+                <h2>Hoàn tất <span class="xmg-count-pill" th:text="${summary != null ? #lists.size(summary.completedOrders) : 0}">0</span></h2>
             </div>
             <div class="xmg-table-wrap">
                 <table class="xmg-table xmg-mini-table">
@@ -131,7 +131,7 @@
 
         <article class="xmg-panel">
             <div class="xmg-panel-head">
-                <h2>Phiếu hôm nay</h2>
+                <h2>Phiếu hôm nay <span class="xmg-count-pill" th:text="${summary != null ? #lists.size(summary.todayOrders) : 0}">0</span></h2>
             </div>
             <div class="xmg-table-wrap">
                 <table class="xmg-table xmg-mini-table">
@@ -162,60 +162,6 @@
         </article>
     </section>
 
-    <section class="xmg-two-col">
-        <article class="xmg-panel">
-            <div class="xmg-panel-head">
-                <h2>Hàng đợi bị chặn</h2>
-            </div>
-            <div class="xmg-table-wrap">
-                <table class="xmg-table">
-                    <thead>
-                    <tr>
-                        <th>Đơn xuất</th>
-                        <th>Lý do</th>
-                        <th>Người xử lý</th>
-                        <th>SLA</th>
-                    </tr>
-                    </thead>
-                    <tbody id="xmgBlockedBody"></tbody>
-                </table>
-            </div>
-        </article>
-
-        <article class="xmg-panel">
-            <div class="xmg-panel-head">
-                <h2>Khối lượng theo người xử lý</h2>
-            </div>
-            <ul id="xmgWorkloadList" class="xmg-workload-list"></ul>
-        </article>
-    </section>
-
-    <section class="xmg-panel">
-        <div class="xmg-panel-head">
-            <h2>Bảng điều khiển kiểm thử workflow</h2>
-            <span class="xmg-note">Console nhanh để kiểm thử API quản lý xuất hàng.</span>
-        </div>
-        <form id="xmgWorkflowForm" class="xmg-form">
-            <label>
-                ID đơn xuất
-                <input id="xmgOrderId" type="number" min="1" required>
-            </label>
-            <label>
-                ID người xử lý
-                <input id="xmgAssigneeId" type="number" min="1" required>
-            </label>
-            <label>
-                SLA (giờ)
-                <input id="xmgSlaHours" type="number" min="1" value="24" required>
-            </label>
-            <div class="xmg-form-actions">
-                <button class="xmg-btn xmg-btn-solid" type="submit">Chạy workflow</button>
-                <button id="xmgShipBtn" class="xmg-btn xmg-btn-ghost" type="button">Đánh dấu đã giao</button>
-                <button id="xmgIssuesBtn" class="xmg-btn xmg-btn-ghost" type="button">Xem ngoại lệ</button>
-            </div>
-        </form>
-        <pre id="xmgConsole" class="xmg-console">Sẵn sàng.</pre>
-    </section>
         </main>
     </div>
 </div>

@@ -37,6 +37,7 @@
     renderStep();
     bindStepTabs();
     bindMasterPrefill();
+    refreshMasterPrefill();
     bindReactiveUpdates();
     rowsContainer.querySelectorAll(".efc-row").forEach(function (row) {
         bindRowMetadata(row);
@@ -114,7 +115,7 @@
         renderReview();
         var mode = submitBtn.getAttribute("data-submit-mode");
         if (mode === "submit") {
-            var confirmText = "After submitting, you cannot edit this order. Continue?";
+            var confirmText = "Sau khi gửi duyệt, bạn không thể chỉnh sửa đơn. Bạn có chắc muốn tiếp tục?";
             if (!window.confirm(confirmText)) {
                 event.preventDefault();
                 return;
@@ -204,19 +205,38 @@
     function bindMasterPrefill() {
         if (partnerSelect) {
             partnerSelect.addEventListener("change", function () {
-                var selected = partnerSelect.options[partnerSelect.selectedIndex];
-                setText("partnerNamePreview", selected ? selected.getAttribute("data-name") : "-");
-                setText("partnerStatusPreview", selected ? selected.getAttribute("data-status") : "-");
+                updatePartnerPreview();
             });
         }
         if (warehouseSelect) {
             warehouseSelect.addEventListener("change", function () {
-                var selected = warehouseSelect.options[warehouseSelect.selectedIndex];
-                setText("warehouseNamePreview", selected ? selected.getAttribute("data-name") : "-");
-                setText("warehouseAddressPreview", selected ? selected.getAttribute("data-address") : "-");
-                setText("warehouseConditionPreview", selected ? selected.getAttribute("data-condition") : "-");
+                updateWarehousePreview();
             });
         }
+    }
+
+    function refreshMasterPrefill() {
+        updatePartnerPreview();
+        updateWarehousePreview();
+    }
+
+    function updatePartnerPreview() {
+        if (!partnerSelect) {
+            return;
+        }
+        var selected = partnerSelect.options[partnerSelect.selectedIndex];
+        setText("partnerNamePreview", selected ? selected.getAttribute("data-name") : "-");
+        setText("partnerStatusPreview", selected ? selected.getAttribute("data-status") : "-");
+    }
+
+    function updateWarehousePreview() {
+        if (!warehouseSelect) {
+            return;
+        }
+        var selected = warehouseSelect.options[warehouseSelect.selectedIndex];
+        setText("warehouseNamePreview", selected ? selected.getAttribute("data-name") : "-");
+        setText("warehouseAddressPreview", selected ? selected.getAttribute("data-address") : "-");
+        setText("warehouseConditionPreview", selected ? selected.getAttribute("data-condition") : "-");
     }
 
     function bindRowMetadata(row) {
@@ -248,10 +268,14 @@
         var totals = computeTotals();
         var partnerName = getSelectedText(partnerSelect);
         var warehouseName = getSelectedText(warehouseSelect);
+        var exportDate = exportDateInput && exportDateInput.value
+                ? formatDate(exportDateInput.value)
+                : "-";
 
         reviewSummary.innerHTML =
             "<p><strong>Đối tác:</strong> " + safe(partnerName) + "</p>" +
             "<p><strong>Kho xuất:</strong> " + safe(warehouseName) + "</p>" +
+            "<p><strong>Ngày xuất:</strong> " + safe(exportDate) + "</p>" +
             "<p><strong>Quốc gia đích:</strong> " + safe(destinationCountrySelect.value) + "</p>" +
             "<p><strong>Phương thức vận chuyển:</strong> " + safe(transportModeSelect.value) + "</p>" +
             "<p><strong>Loại hàng:</strong> " + safe(cargoTypeSelect.value) + "</p>" +
@@ -355,6 +379,17 @@
         }
         var rounded = Math.round(numberValue * 100) / 100;
         return rounded.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+    }
+
+    function formatDate(value) {
+        if (!value) {
+            return "-";
+        }
+        var parts = value.split("-");
+        if (parts.length !== 3) {
+            return value;
+        }
+        return parts[2] + "/" + parts[1] + "/" + parts[0];
     }
 
     function validateRows(container) {

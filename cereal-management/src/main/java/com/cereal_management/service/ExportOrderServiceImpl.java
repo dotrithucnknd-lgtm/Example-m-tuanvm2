@@ -124,8 +124,41 @@ public class ExportOrderServiceImpl implements ExportOrderService {
             throw new IllegalStateException("Chỉ đơn Bản nháp mới được gửi duyệt.");
         }
 
+        Long warehouseId = resolveWarehouseId(order);
+        if (order.getWarehouseId() == null) {
+            order.setWarehouseId(warehouseId);
+        }
+        List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(order.getId());
+        if (items.isEmpty()) {
+            throw new IllegalStateException("Đơn xuất chưa có dòng hàng.");
+        }
+
+        Map<Long, Product> productMap = productRepository.findAllById(
+                items.stream().map(ExportOrderItem::getProductId).toList()
+        ).stream().collect(Collectors.toMap(Product::getProductId, p -> p));
+
+        SplitResult split = splitByAvailability(items, productMap, warehouseId);
+
+        if (split.readyItems.isEmpty()) {
+            order.setStatus(ExportStatus.PENDING_IMPORT);
+            exportOrderRepository.save(order);
+            notifyImportRequest(order, split.pendingItems, productMap);
+            return order;
+        }
+
+        replaceOrderItems(order.getId(), split.readyItems);
+        order.setTotalQuantity(calculateTotalKg(split.readyItems, productMap));
         order.setStatus(ExportStatus.PENDING_APPROVAL);
-        return exportOrderRepository.save(order);
+        ExportOrder saved = exportOrderRepository.save(order);
+
+        if (!split.pendingItems.isEmpty()) {
+            ExportOrder pendingOrder = buildPendingOrder(order, split.pendingItems, productMap);
+            ExportOrder savedPending = exportOrderRepository.save(pendingOrder);
+            saveOrderItems(savedPending.getId(), split.pendingItems);
+            notifyImportRequest(savedPending, split.pendingItems, productMap);
+        }
+
+        return saved;
     }
 
     @Override
@@ -147,36 +180,12 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         }
         List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(order.getId());
         if (items.isEmpty()) {
-            throw new IllegalStateException("ÄÆ¡n xuáº¥t chÆ°a cÃ³ dÃ²ng hÃ ng.");
+            throw new IllegalStateException("Đơn xuất chưa có dòng hàng.");
         }
 
-        Map<Long, Product> productMap = productRepository.findAllById(
-                items.stream().map(ExportOrderItem::getProductId).toList()
-        ).stream().collect(Collectors.toMap(Product::getProductId, p -> p));
-
-        SplitResult split = splitByAvailability(items, productMap, warehouseId);
-
-        if (split.readyItems.isEmpty()) {
-            order.setStatus(ExportStatus.PENDING_IMPORT);
-            exportOrderRepository.save(order);
-            notifyImportRequest(order, split.pendingItems, productMap);
-            return order;
-        }
-
-        replaceOrderItems(order.getId(), split.readyItems);
-        order.setTotalQuantity(calculateTotalKg(split.readyItems, productMap));
+        inventoryReservationService.reserveForOrder(order, items, warehouseId);
         order.setStatus(ExportStatus.APPROVED);
-        ExportOrder saved = exportOrderRepository.save(order);
-        inventoryReservationService.reserveForOrder(saved, split.readyItems, warehouseId);
-
-        if (!split.pendingItems.isEmpty()) {
-            ExportOrder pendingOrder = buildPendingOrder(order, split.pendingItems, productMap);
-            ExportOrder savedPending = exportOrderRepository.save(pendingOrder);
-            saveOrderItems(savedPending.getId(), split.pendingItems);
-            notifyImportRequest(savedPending, split.pendingItems, productMap);
-        }
-
-        return saved;
+        return exportOrderRepository.save(order);
     }
 
     @Override

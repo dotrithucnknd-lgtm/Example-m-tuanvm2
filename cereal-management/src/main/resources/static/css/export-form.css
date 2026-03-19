@@ -276,6 +276,12 @@
     color: #0f172a;
 }
 
+.efc-conversion-hint {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 0.82rem;
+}
+
 .efc-import-box {
     border: 1px dashed #bfccdc;
     border-radius: 12px;

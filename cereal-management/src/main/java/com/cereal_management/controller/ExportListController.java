@@ -166,7 +166,7 @@ public class ExportListController {
         model.addAttribute("statusLabel", statusLabel(exportOrder.getStatus()));
         model.addAttribute("timelineItems", buildTimeline(exportOrder));
         model.addAttribute("auditLogs", auditLogs);
-        boolean isManager = hasRole(authentication, "WAREHOUSE_MANAGER") || hasRole(authentication, "ADMIN");
+        boolean isManager = hasRole(authentication, "WAREHOUSE_MANAGER");
         boolean isStaff = hasRole(authentication, "WAREHOUSE_STAFF");
         boolean isDraft = exportOrder.getStatus() == ExportStatus.DRAFT;
         boolean isPending = exportOrder.getStatus() == ExportStatus.PENDING_APPROVAL;
@@ -201,7 +201,10 @@ public class ExportListController {
         try {
             ExportOrder beforeOrder = exportOrderService.findById(id);
             ExportOrder updatedOrder = exportOrderService.submitForApproval(id, false);
-            redirectAttributes.addFlashAttribute("successMessage", "Đơn xuất đã gửi cho quản lý duyệt.");
+            String message = updatedOrder.getStatus() == ExportStatus.PENDING_IMPORT
+                    ? "Don xuat da chuyen sang cho nhap hang."
+                    : "Don xuat da chuyen sang cho duyet.";
+            redirectAttributes.addFlashAttribute("successMessage", message);
             try {
                 String action = "SUBMIT_APPROVAL";
                 String oldValue = "status=" + beforeOrder.getStatus();
@@ -526,9 +529,7 @@ public class ExportListController {
 
     private boolean hasManagerOrAdmin(Collection<? extends GrantedAuthority> authorities) {
         return authorities.stream().anyMatch(auth ->
-                "ROLE_ADMIN".equals(auth.getAuthority())
-                        || "ROLE_WAREHOUSE_MANAGER".equals(auth.getAuthority())
-                        || "ADMIN".equals(auth.getAuthority())
+                "ROLE_WAREHOUSE_MANAGER".equals(auth.getAuthority())
                         || "WAREHOUSE_MANAGER".equals(auth.getAuthority()));
     }
 
@@ -553,11 +554,6 @@ public class ExportListController {
         }
         boolean manager = authentication.getAuthorities().stream()
                 .anyMatch(role -> "ROLE_WAREHOUSE_MANAGER".equals(role.getAuthority()) || "WAREHOUSE_MANAGER".equals(role.getAuthority()));
-        boolean admin = authentication.getAuthorities().stream()
-                .anyMatch(role -> "ROLE_ADMIN".equals(role.getAuthority()) || "ADMIN".equals(role.getAuthority()));
-        if (admin) {
-            return "COMPLIANCE";
-        }
         if (manager) {
             return "MANAGER";
         }

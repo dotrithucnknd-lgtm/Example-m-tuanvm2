@@ -292,7 +292,7 @@ public class ImportService {
                     continue;
                 }
                 inventoryReservationService.reserveForOrder(order, items, warehouseId);
-                order.setStatus(ExportStatus.APPROVED);
+                order.setStatus(ExportStatus.PENDING_APPROVAL);
                 exportOrderRepository.save(order);
             } catch (Exception ignored) {
                 // Do not block import completion if export reservation still cannot be satisfied.

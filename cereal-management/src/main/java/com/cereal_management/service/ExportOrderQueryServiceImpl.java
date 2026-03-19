@@ -65,9 +65,10 @@ public class ExportOrderQueryServiceImpl implements ExportOrderQueryService {
     public void validateEditable(ExportOrder exportOrder) {
         if (ExportStatus.COMPLETED == exportOrder.getStatus()
                 || ExportStatus.APPROVED == exportOrder.getStatus()
+                || ExportStatus.PENDING_APPROVAL == exportOrder.getStatus()
                 || ExportStatus.PENDING_IMPORT == exportOrder.getStatus()
                 || ExportStatus.CANCELLED == exportOrder.getStatus()) {
-            throw new ReadOnlyExportException("Approved, completed, and cancelled exports are read-only.");
+            throw new ReadOnlyExportException("Pending, approved, completed, and cancelled exports are read-only.");
         }
     }
 

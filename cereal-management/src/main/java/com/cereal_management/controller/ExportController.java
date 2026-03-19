@@ -99,7 +99,7 @@ public class ExportController {
      * Mo trang tao don xuat.
      */
     @GetMapping("/create")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
     public String showExportForm(Model model) {
         populateFormData(model);
         return "export-form";
@@ -109,7 +109,7 @@ public class ExportController {
      * Mo form chinh sua don xuat (chi ap dung cho DRAFT).
      */
     @GetMapping("/{id}/edit")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
     public String editExportForm(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
         ExportOrder order = exportOrderService.findById(id);
         if (order == null) {
@@ -164,7 +164,7 @@ public class ExportController {
      * Luu don o trang thai nhap.
      */
     @PostMapping("/draft")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
     public String saveDraft(
             @RequestParam(value = "orderId", required = false) Long orderId,
             @RequestParam("exportCode") String exportCode,
@@ -180,6 +180,7 @@ public class ExportController {
             HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
         String targetRole = hasManagerOrAdmin(authentication) ? "WAREHOUSE_MANAGER" : "WAREHOUSE_STAFF";
+        String redirectTo = "/export";
         try {
             ExportOrder order;
             if (orderId != null) {
@@ -239,6 +240,11 @@ public class ExportController {
                     ? "Đã lưu bản nháp: " + order.getExportCode()
                     : "Đã cập nhật bản nháp: " + order.getExportCode();
             redirectAttributes.addFlashAttribute("successMessage", message);
+            if (hasRole(authentication, "PARTNER")) {
+                redirectTo = orderId != null
+                        ? "/export/" + order.getId() + "/edit"
+                        : "/export/create";
+            }
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             notificationService.createJobFailureAlert(
@@ -258,14 +264,14 @@ public class ExportController {
                     orderId
             );
         }
-        return "redirect:/export";
+        return "redirect:" + redirectTo;
     }
 
     /**
      * Gui don cho quan ly duyet.
      */
     @PostMapping("/submit")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
     public String submitForApproval(
             @RequestParam(value = "orderId", required = false) Long orderId,
             @RequestParam("exportCode") String exportCode,
@@ -283,7 +289,7 @@ public class ExportController {
         boolean managerOrAdmin = hasManagerOrAdmin(authentication);
         String targetRole = managerOrAdmin ? "WAREHOUSE_MANAGER" : "WAREHOUSE_STAFF";
         try {
-            ExportStatus initialStatus = ExportStatus.PENDING_APPROVAL;
+            ExportStatus initialStatus = ExportStatus.DRAFT;
             ExportOrder order;
             if (orderId != null) {
                 order = exportFormService.updateExportOrder(
@@ -313,6 +319,7 @@ public class ExportController {
                         authentication.getName()
                 );
             }
+            order = exportOrderService.submitForApproval(order.getId(), false);
             try {
                 int totalQuantity = exportFormService.calculateNormalizedTotal(productIds, quantities);
                 String warning = transactionAnomalyService.buildExportWarning(totalQuantity);
@@ -338,7 +345,9 @@ public class ExportController {
             } catch (Exception ignored) {
                 // Do not block business flow when audit logging fails.
             }
-            String msg = "Đã gửi duyệt: " + order.getExportCode();
+            String msg = order.getStatus() == ExportStatus.PENDING_IMPORT
+                    ? "Don xuat da chuyen sang cho nhap hang: " + order.getExportCode()
+                    : "Don xuat da chuyen sang cho duyet: " + order.getExportCode();
             redirectAttributes.addFlashAttribute("successMessage", msg);
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -379,14 +388,26 @@ public class ExportController {
         }
         for (GrantedAuthority authority : authentication.getAuthorities()) {
             String role = authority.getAuthority();
-            if ("ROLE_ADMIN".equals(role)
-                    || "ROLE_WAREHOUSE_MANAGER".equals(role)
-                    || "ADMIN".equals(role)
-                    || "WAREHOUSE_MANAGER".equals(role)) {
+            if ("ROLE_WAREHOUSE_MANAGER".equals(role) || "WAREHOUSE_MANAGER".equals(role)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private boolean hasRole(Authentication authentication, String role) {
+        if (authentication == null || role == null || role.isBlank()) {
+            return false;
+        }
+        String normalized = role.trim().toUpperCase(java.util.Locale.ROOT);
+        return authentication.getAuthorities().stream().anyMatch(auth -> {
+            String value = auth.getAuthority();
+            if (value == null) {
+                return false;
+            }
+            String raw = value.trim().toUpperCase(java.util.Locale.ROOT);
+            return raw.equals(normalized) || raw.equals("ROLE_" + normalized);
+        });
     }
 
     private Map<String, String> buildStatusLabels() {

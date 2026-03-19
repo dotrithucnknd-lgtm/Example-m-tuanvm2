@@ -14,35 +14,22 @@ import com.cereal_management.dto.ExportManagementSummaryDTO;
 import com.cereal_management.mapper.ExportOrderMapper;
 import com.cereal_management.dto.ExportWorkflowResponse;
 import com.cereal_management.model.ExportOrder;
-import com.cereal_management.model.ExportOrderItem;
 import com.cereal_management.model.ExportStatus;
-import com.cereal_management.repository.ExportOrderItemRepository;
 import com.cereal_management.repository.ExportOrderRepository;
-import com.cereal_management.repository.WarehouseRepository;
-import com.cereal_management.service.InventoryReservationService;
 
 @Service
 public class ExportManagementServiceImpl implements ExportManagementService {
 
     private final ExportOrderRepository exportOrderRepository;
-    private final ExportOrderItemRepository exportOrderItemRepository;
-    private final WarehouseRepository warehouseRepository;
-    private final InventoryReservationService inventoryReservationService;
     private final ExportOrderMapper exportOrderMapper;
     private final ExportOrderService exportOrderService;
 
     public ExportManagementServiceImpl(
             ExportOrderRepository exportOrderRepository,
-            ExportOrderItemRepository exportOrderItemRepository,
-            WarehouseRepository warehouseRepository,
-            InventoryReservationService inventoryReservationService,
             ExportOrderMapper exportOrderMapper,
             ExportOrderService exportOrderService
     ) {
         this.exportOrderRepository = exportOrderRepository;
-        this.exportOrderItemRepository = exportOrderItemRepository;
-        this.warehouseRepository = warehouseRepository;
-        this.inventoryReservationService = inventoryReservationService;
         this.exportOrderMapper = exportOrderMapper;
         this.exportOrderService = exportOrderService;
     }
@@ -111,17 +98,10 @@ public class ExportManagementServiceImpl implements ExportManagementService {
             throw new IllegalStateException("Workflow quản lý chỉ hỗ trợ đơn ở trạng thái Bản nháp/Chờ duyệt.");
         }
 
-        List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(order.getId());
-        if (items.isEmpty()) {
-            throw new IllegalStateException("Đơn xuất chưa có dòng hàng.");
-        }
-
-        Long warehouseId = resolveWarehouseId(order);
         if (order.getStatus() == ExportStatus.DRAFT) {
-            transition(order, ExportStatus.PENDING_APPROVAL);
+            order = exportOrderService.submitForApproval(order.getId(), false);
         } else {
-            inventoryReservationService.reserveForOrder(order, items, warehouseId);
-            transition(order, ExportStatus.APPROVED);
+            order = exportOrderService.approveOrder(order.getId());
         }
 
         ExportWorkflowResponse response = new ExportWorkflowResponse();
@@ -156,18 +136,6 @@ public class ExportManagementServiceImpl implements ExportManagementService {
     private ExportOrder findOrder(Long exportOrderId) {
         return exportOrderRepository.findById(exportOrderId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn xuất: " + exportOrderId));
-    }
-
-    private Long resolveWarehouseId(ExportOrder order) {
-        if (order == null) {
-            throw new IllegalStateException("Không tìm thấy đơn xuất.");
-        }
-        if (order.getWarehouseId() != null) {
-            return order.getWarehouseId();
-        }
-        return warehouseRepository.findByWarehouseName(order.getWarehouseName())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy kho tương ứng với đơn xuất."))
-                .getWarehouseId();
     }
 
     private void transition(ExportOrder order, ExportStatus toStatus) {
