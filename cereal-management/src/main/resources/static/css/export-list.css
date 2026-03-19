@@ -17,6 +17,7 @@
 .exl-card {
     background: var(--kv-card);
     border: 1px solid var(--kv-border);
+    border-top: 3px solid #f97316;
     border-radius: 16px;
     padding: 20px;
     box-shadow: var(--kv-shadow);
@@ -184,7 +185,7 @@
 }
 
 .exl-bulk-bar {
-    display: flex;
+    display: none;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
@@ -199,6 +200,7 @@
 }
 
 .exl-bulk-bar.is-active {
+    display: flex;
     background: #fff7ed;
     border-color: rgba(255, 106, 0, 0.35);
     opacity: 1;

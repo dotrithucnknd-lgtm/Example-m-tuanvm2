@@ -25,7 +25,9 @@ import com.cereal_management.model.AuditLog;
 import com.cereal_management.model.ExportOrder;
 import com.cereal_management.model.ExportSavedView;
 import com.cereal_management.model.ExportStatus;
+import com.cereal_management.model.Partner;
 import com.cereal_management.model.User;
+import com.cereal_management.repository.PartnerRepository;
 import com.cereal_management.repository.ExportSavedViewRepository;
 import com.cereal_management.repository.UserRepository;
 import com.cereal_management.service.AuditLogService;
@@ -57,6 +59,7 @@ public class ExportListController {
     private final ExportListFeatureService exportListFeatureService;
     private final ExportSavedViewRepository exportSavedViewRepository;
     private final UserRepository userRepository;
+    private final PartnerRepository partnerRepository;
     private final AuditLogService auditLogService;
     private final NotificationService notificationService;
 
@@ -65,6 +68,7 @@ public class ExportListController {
             ExportListFeatureService exportListFeatureService,
             ExportSavedViewRepository exportSavedViewRepository,
             UserRepository userRepository,
+            PartnerRepository partnerRepository,
             AuditLogService auditLogService,
             NotificationService notificationService
     ) {
@@ -72,6 +76,7 @@ public class ExportListController {
         this.exportListFeatureService = exportListFeatureService;
         this.exportSavedViewRepository = exportSavedViewRepository;
         this.userRepository = userRepository;
+        this.partnerRepository = partnerRepository;
         this.auditLogService = auditLogService;
         this.notificationService = notificationService;
     }
@@ -147,9 +152,13 @@ public class ExportListController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
-    public String viewDetails(@PathVariable Long id, Authentication authentication, Model model) {
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
+    public String viewDetails(@PathVariable Long id, Authentication authentication, Model model, RedirectAttributes redirectAttributes) {
         ExportOrder exportOrder = exportOrderService.findById(id);
+        if (!canPartnerAccess(authentication, exportOrder)) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Bạn không có quyền xem đơn xuất này.");
+            return "redirect:/export/create";
+        }
 
         String ownerName = exportOrder.getAssignedTo() == null
                 ? "Chưa phân công"
@@ -166,24 +175,27 @@ public class ExportListController {
         model.addAttribute("statusLabel", statusLabel(exportOrder.getStatus()));
         model.addAttribute("timelineItems", buildTimeline(exportOrder));
         model.addAttribute("auditLogs", auditLogs);
-        boolean isManager = hasRole(authentication, "WAREHOUSE_MANAGER") || hasRole(authentication, "ADMIN");
+        boolean isManager = hasRole(authentication, "WAREHOUSE_MANAGER");
         boolean isStaff = hasRole(authentication, "WAREHOUSE_STAFF");
+        boolean isPartner = hasRole(authentication, "PARTNER");
         boolean isDraft = exportOrder.getStatus() == ExportStatus.DRAFT;
         boolean isPending = exportOrder.getStatus() == ExportStatus.PENDING_APPROVAL;
+        boolean isPendingImport = exportOrder.getStatus() == ExportStatus.PENDING_IMPORT;
         boolean isApproved = exportOrder.getStatus() == ExportStatus.APPROVED;
         boolean isCompleted = exportOrder.getStatus() == ExportStatus.COMPLETED
                 || exportOrder.getStatus() == ExportStatus.CANCELLED;
 
         boolean showSubmit = isDraft && (isStaff || isManager);
-        boolean showApprove = isPending && isManager;
-        boolean showReject = isPending && isManager;
-        boolean showComplete = isApproved && (isManager || isStaff);
+        boolean showApprove = isPending && isStaff;
+        boolean showComplete = isApproved && isManager;
+        boolean showCancel = !isCompleted && (isDraft || isPending || isPendingImport || isApproved)
+                && (isManager || isStaff || isPartner);
 
         model.addAttribute("showSubmit", showSubmit);
         model.addAttribute("showApprove", showApprove);
-        model.addAttribute("showReject", showReject);
         model.addAttribute("showComplete", showComplete);
-        model.addAttribute("showActions", !isCompleted && (showSubmit || showApprove || showReject || showComplete));
+        model.addAttribute("showCancel", showCancel);
+        model.addAttribute("showActions", !isCompleted && (showSubmit || showApprove || showComplete || showCancel));
         model.addAttribute("isCompleted", isCompleted);
         return "export-detail";
     }
@@ -201,7 +213,10 @@ public class ExportListController {
         try {
             ExportOrder beforeOrder = exportOrderService.findById(id);
             ExportOrder updatedOrder = exportOrderService.submitForApproval(id, false);
-            redirectAttributes.addFlashAttribute("successMessage", "Đơn xuất đã gửi cho quản lý duyệt.");
+            String message = updatedOrder.getStatus() == ExportStatus.PENDING_IMPORT
+                    ? "Don xuat da chuyen sang cho nhap hang."
+                    : "Don xuat da chuyen sang cho duyet.";
+            redirectAttributes.addFlashAttribute("successMessage", message);
             try {
                 String action = "SUBMIT_APPROVAL";
                 String oldValue = "status=" + beforeOrder.getStatus();
@@ -231,7 +246,7 @@ public class ExportListController {
     }
 
     @PostMapping("/{id}/complete")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String completeOrder(
             @PathVariable Long id,
             Authentication authentication,
@@ -305,10 +320,14 @@ public class ExportListController {
     }
 
     @PostMapping("/{id}/cancel")
-    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
-    public String cancelOrder(@PathVariable Long id, HttpServletRequest request, RedirectAttributes redirectAttributes) {
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
+    public String cancelOrder(@PathVariable Long id, Authentication authentication, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         try {
             ExportOrder beforeOrder = exportOrderService.findById(id);
+            if (!canPartnerAccess(authentication, beforeOrder)) {
+                redirectAttributes.addFlashAttribute("errorMessage", "Bạn không có quyền hủy đơn xuất này.");
+                return "redirect:/export/create";
+            }
             ExportOrder updatedOrder = exportOrderService.cancelOrder(id);
             redirectAttributes.addFlashAttribute("successMessage", "Đơn xuất đã được hủy.");
             try {
@@ -426,12 +445,15 @@ public class ExportListController {
     }
 
     @PostMapping("/{id}/approve")
-    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String approveOrder(@PathVariable Long id, HttpServletRequest request, RedirectAttributes redirectAttributes) {
         try {
             ExportOrder beforeOrder = exportOrderService.findById(id);
             ExportOrder updatedOrder = exportOrderService.approveOrder(id);
-            redirectAttributes.addFlashAttribute("successMessage", "Đơn xuất đã được duyệt.");
+            String message = updatedOrder.getStatus() == ExportStatus.PENDING_IMPORT
+                    ? "Đơn xuất chuyển sang chờ nhập hàng."
+                    : "Đơn xuất đã kiểm tra tồn kho, chuyển sang chờ xuất kho.";
+            redirectAttributes.addFlashAttribute("successMessage", message);
             try {
                 auditLogService.createForCurrentUser(
                         "APPROVE",
@@ -496,6 +518,7 @@ public class ExportListController {
         return switch (status) {
             case DRAFT -> "Bản nháp";
             case PENDING_APPROVAL -> "Chờ duyệt";
+            case PENDING_IMPORT -> "Cho nhap hang";
             case APPROVED -> "Chờ xuất kho";
             case READY_TO_SHIP -> "Chờ xuất kho";
             case IN_TRANSIT -> "Chờ xuất kho";
@@ -516,6 +539,7 @@ public class ExportListController {
         return List.of(
                 ExportStatus.DRAFT,
                 ExportStatus.PENDING_APPROVAL,
+                ExportStatus.PENDING_IMPORT,
                 ExportStatus.APPROVED,
                 ExportStatus.COMPLETED,
                 ExportStatus.CANCELLED
@@ -524,9 +548,7 @@ public class ExportListController {
 
     private boolean hasManagerOrAdmin(Collection<? extends GrantedAuthority> authorities) {
         return authorities.stream().anyMatch(auth ->
-                "ROLE_ADMIN".equals(auth.getAuthority())
-                        || "ROLE_WAREHOUSE_MANAGER".equals(auth.getAuthority())
-                        || "ADMIN".equals(auth.getAuthority())
+                "ROLE_WAREHOUSE_MANAGER".equals(auth.getAuthority())
                         || "WAREHOUSE_MANAGER".equals(auth.getAuthority()));
     }
 
@@ -545,17 +567,30 @@ public class ExportListController {
         });
     }
 
+    private boolean canPartnerAccess(Authentication authentication, ExportOrder order) {
+        if (!hasRole(authentication, "PARTNER")) {
+            return true;
+        }
+        if (authentication == null || order == null || order.getPartnerName() == null) {
+            return false;
+        }
+        User user = userRepository.findByUsername(authentication.getName()).orElse(null);
+        if (user == null || user.getPartnerId() == null) {
+            return false;
+        }
+        Partner partner = partnerRepository.findById(user.getPartnerId()).orElse(null);
+        if (partner == null || partner.getPartnerName() == null) {
+            return false;
+        }
+        return partner.getPartnerName().equalsIgnoreCase(order.getPartnerName());
+    }
+
     private String resolveViewRole(Authentication authentication) {
         if (authentication == null) {
             return "OPS";
         }
         boolean manager = authentication.getAuthorities().stream()
                 .anyMatch(role -> "ROLE_WAREHOUSE_MANAGER".equals(role.getAuthority()) || "WAREHOUSE_MANAGER".equals(role.getAuthority()));
-        boolean admin = authentication.getAuthorities().stream()
-                .anyMatch(role -> "ROLE_ADMIN".equals(role.getAuthority()) || "ADMIN".equals(role.getAuthority()));
-        if (admin) {
-            return "COMPLIANCE";
-        }
         if (manager) {
             return "MANAGER";
         }

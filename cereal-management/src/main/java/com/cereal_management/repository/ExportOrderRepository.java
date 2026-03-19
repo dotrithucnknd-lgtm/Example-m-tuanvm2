@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -81,4 +83,16 @@ public interface ExportOrderRepository extends JpaRepository<ExportOrder, Long>,
             LocalDateTime startDateTime,
             LocalDateTime endDateTimeExclusive
     );
+
+    Page<ExportOrder> findByStatusOrderByCreatedDateDesc(ExportStatus status, Pageable pageable);
+
+    Page<ExportOrder> findByStatusInOrderByCreatedDateDesc(List<ExportStatus> statuses, Pageable pageable);
+
+    Page<ExportOrder> findByCreatedDateBetweenOrderByCreatedDateDesc(
+            LocalDateTime startDateTime,
+            LocalDateTime endDateTimeExclusive,
+            Pageable pageable
+    );
+
+    List<ExportOrder> findByStatusAndWarehouseId(ExportStatus status, Long warehouseId);
 }

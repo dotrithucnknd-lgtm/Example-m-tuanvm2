@@ -16,6 +16,7 @@
 .efc-card {
     background: var(--kv-card);
     border: 1px solid var(--kv-border);
+    border-top: 3px solid #2563eb;
     border-radius: 16px;
     padding: 20px;
     box-shadow: var(--kv-shadow);
@@ -274,6 +275,12 @@
 .efc-total-card strong {
     font-size: 1.02rem;
     color: #0f172a;
+}
+
+.efc-conversion-hint {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 0.82rem;
 }
 
 .efc-import-box {
