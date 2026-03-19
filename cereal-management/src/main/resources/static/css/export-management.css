@@ -5,6 +5,18 @@
         var(--kv-bg);
     color: var(--kv-ink);
     font-family: "Be Vietnam Pro", "IBM Plex Sans", "Segoe UI", sans-serif;
+    --xmg-draft: #f59e0b;
+    --xmg-draft-soft: rgba(245, 158, 11, 0.14);
+    --xmg-approval: #0ea5e9;
+    --xmg-approval-soft: rgba(14, 165, 233, 0.14);
+    --xmg-import: #14b8a6;
+    --xmg-import-soft: rgba(20, 184, 166, 0.14);
+    --xmg-approved: #f97316;
+    --xmg-approved-soft: rgba(249, 115, 22, 0.14);
+    --xmg-completed: #22c55e;
+    --xmg-completed-soft: rgba(34, 197, 94, 0.14);
+    --xmg-today: #f43f5e;
+    --xmg-today-soft: rgba(244, 63, 94, 0.14);
 }
 
 .xmg-main {
@@ -65,10 +77,75 @@
     box-shadow: var(--kv-shadow);
     padding: 18px;
     animation: xmgFadeUp 0.45s ease;
+    position: relative;
+    overflow: hidden;
+    --xmg-panel-accent: transparent;
+    --xmg-panel-soft: #f8fafc;
+    --xmg-panel-ink: var(--kv-ink);
+    --xmg-panel-border: var(--kv-border);
 }
 
 .xmg-panel-status {
     padding: 18px 18px 14px;
+}
+
+.xmg-panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--xmg-panel-accent), rgba(255, 255, 255, 0));
+    opacity: 0.85;
+}
+
+.xmg-panel--created {
+    --xmg-panel-accent: var(--xmg-draft);
+    --xmg-panel-soft: var(--xmg-draft-soft);
+    --xmg-panel-ink: #b45309;
+    --xmg-panel-border: rgba(245, 158, 11, 0.3);
+    border-color: var(--xmg-panel-border);
+}
+
+.xmg-panel--processing {
+    --xmg-panel-accent: var(--xmg-approval);
+    --xmg-panel-soft: var(--xmg-approval-soft);
+    --xmg-panel-ink: #0369a1;
+    --xmg-panel-border: rgba(14, 165, 233, 0.3);
+    border-color: var(--xmg-panel-border);
+}
+
+.xmg-panel--completed {
+    --xmg-panel-accent: var(--xmg-completed);
+    --xmg-panel-soft: var(--xmg-completed-soft);
+    --xmg-panel-ink: #15803d;
+    --xmg-panel-border: rgba(34, 197, 94, 0.3);
+    border-color: var(--xmg-panel-border);
+}
+
+.xmg-panel--today {
+    --xmg-panel-accent: var(--xmg-today);
+    --xmg-panel-soft: var(--xmg-today-soft);
+    --xmg-panel-ink: #be123c;
+    --xmg-panel-border: rgba(244, 63, 94, 0.3);
+    border-color: var(--xmg-panel-border);
+}
+
+.xmg-panel--created .xmg-panel-head h2,
+.xmg-panel--processing .xmg-panel-head h2,
+.xmg-panel--completed .xmg-panel-head h2,
+.xmg-panel--today .xmg-panel-head h2 {
+    color: var(--xmg-panel-ink);
+}
+
+.xmg-panel--created .xmg-count-pill,
+.xmg-panel--processing .xmg-count-pill,
+.xmg-panel--completed .xmg-count-pill,
+.xmg-panel--today .xmg-count-pill {
+    background: var(--xmg-panel-soft);
+    color: var(--xmg-panel-ink);
+    border-color: var(--xmg-panel-border);
 }
 
 .xmg-panel-head {
@@ -117,7 +194,7 @@
     border: 1px solid var(--kv-border);
     border-radius: 14px;
     padding: 14px 14px 12px;
-    background: #ffffff;
+    background: linear-gradient(135deg, #ffffff 0%, var(--xmg-accent-soft, #ffffff) 100%);
     min-height: 94px;
     text-align: left;
     cursor: pointer;
@@ -127,6 +204,10 @@
     gap: 4px;
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     position: relative;
+    --xmg-accent: var(--kv-primary);
+    --xmg-accent-soft: var(--kv-primary-soft);
+    --xmg-accent-border: rgba(255, 106, 0, 0.35);
+    border-color: var(--xmg-accent-border);
 }
 
 .xmg-status-card::before {
@@ -137,13 +218,13 @@
     bottom: 12px;
     width: 4px;
     border-radius: 999px;
-    background: var(--kv-primary);
+    background: var(--xmg-accent);
     opacity: 0.7;
 }
 
 .xmg-status-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(255, 106, 0, 0.45);
+    border-color: var(--xmg-accent);
     box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
 }
 
@@ -159,6 +240,37 @@
     font-size: 30px;
     font-weight: 700;
     margin-left: 8px;
+    color: var(--xmg-accent);
+}
+
+.xmg-status-card[data-status="DRAFT"] {
+    --xmg-accent: var(--xmg-draft);
+    --xmg-accent-soft: var(--xmg-draft-soft);
+    --xmg-accent-border: rgba(245, 158, 11, 0.35);
+}
+
+.xmg-status-card[data-status="PENDING_APPROVAL"] {
+    --xmg-accent: var(--xmg-approval);
+    --xmg-accent-soft: var(--xmg-approval-soft);
+    --xmg-accent-border: rgba(14, 165, 233, 0.35);
+}
+
+.xmg-status-card[data-status="PENDING_IMPORT"] {
+    --xmg-accent: var(--xmg-import);
+    --xmg-accent-soft: var(--xmg-import-soft);
+    --xmg-accent-border: rgba(20, 184, 166, 0.35);
+}
+
+.xmg-status-card[data-status="APPROVED"] {
+    --xmg-accent: var(--xmg-approved);
+    --xmg-accent-soft: var(--xmg-approved-soft);
+    --xmg-accent-border: rgba(249, 115, 22, 0.35);
+}
+
+.xmg-status-card[data-status="COMPLETED"] {
+    --xmg-accent: var(--xmg-completed);
+    --xmg-accent-soft: var(--xmg-completed-soft);
+    --xmg-accent-border: rgba(34, 197, 94, 0.35);
 }
 
 .xmg-two-col {

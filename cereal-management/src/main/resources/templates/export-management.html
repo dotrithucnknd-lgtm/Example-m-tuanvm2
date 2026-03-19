@@ -20,6 +20,7 @@
         </div>
         <div class="xmg-hero-actions">
             <a class="xmg-btn xmg-btn-ghost" th:href="@{/exports}">Danh sách đơn xuất</a>
+            <a class="xmg-btn xmg-btn-ghost" th:href="@{/export/sync}">&#272;&#7891;ng b&#7897; workflow</a>
             <a class="xmg-btn xmg-btn-solid" th:href="@{/export/create}">Tạo đơn xuất</a>
         </div>
     </section>
@@ -33,7 +34,7 @@
     </section>
 
     <section class="xmg-queue-grid">
-        <article class="xmg-panel">
+        <article class="xmg-panel xmg-panel--created">
             <div class="xmg-panel-head">
                 <h2>Đơn đã tạo <span class="xmg-count-pill" th:text="${summary != null ? #lists.size(summary.createdOrders) : 0}">0</span></h2>
             </div>
@@ -65,7 +66,7 @@
             </div>
         </article>
 
-        <article class="xmg-panel">
+        <article class="xmg-panel xmg-panel--processing">
             <div class="xmg-panel-head">
                 <h2>Đang xử lý <span class="xmg-count-pill" th:text="${summary != null ? #lists.size(summary.processingOrders) : 0}">0</span></h2>
             </div>
@@ -97,7 +98,7 @@
             </div>
         </article>
 
-        <article class="xmg-panel">
+        <article class="xmg-panel xmg-panel--completed">
             <div class="xmg-panel-head">
                 <h2>Hoàn tất <span class="xmg-count-pill" th:text="${summary != null ? #lists.size(summary.completedOrders) : 0}">0</span></h2>
             </div>
@@ -129,7 +130,7 @@
             </div>
         </article>
 
-        <article class="xmg-panel">
+        <article class="xmg-panel xmg-panel--today">
             <div class="xmg-panel-head">
                 <h2>Phiếu hôm nay <span class="xmg-count-pill" th:text="${summary != null ? #lists.size(summary.todayOrders) : 0}">0</span></h2>
             </div>

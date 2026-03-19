@@ -124,41 +124,8 @@ public class ExportOrderServiceImpl implements ExportOrderService {
             throw new IllegalStateException("Chỉ đơn Bản nháp mới được gửi duyệt.");
         }
 
-        Long warehouseId = resolveWarehouseId(order);
-        if (order.getWarehouseId() == null) {
-            order.setWarehouseId(warehouseId);
-        }
-        List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(order.getId());
-        if (items.isEmpty()) {
-            throw new IllegalStateException("Đơn xuất chưa có dòng hàng.");
-        }
-
-        Map<Long, Product> productMap = productRepository.findAllById(
-                items.stream().map(ExportOrderItem::getProductId).toList()
-        ).stream().collect(Collectors.toMap(Product::getProductId, p -> p));
-
-        SplitResult split = splitByAvailability(items, productMap, warehouseId);
-
-        if (split.readyItems.isEmpty()) {
-            order.setStatus(ExportStatus.PENDING_IMPORT);
-            exportOrderRepository.save(order);
-            notifyImportRequest(order, split.pendingItems, productMap);
-            return order;
-        }
-
-        replaceOrderItems(order.getId(), split.readyItems);
-        order.setTotalQuantity(calculateTotalKg(split.readyItems, productMap));
         order.setStatus(ExportStatus.PENDING_APPROVAL);
-        ExportOrder saved = exportOrderRepository.save(order);
-
-        if (!split.pendingItems.isEmpty()) {
-            ExportOrder pendingOrder = buildPendingOrder(order, split.pendingItems, productMap);
-            ExportOrder savedPending = exportOrderRepository.save(pendingOrder);
-            saveOrderItems(savedPending.getId(), split.pendingItems);
-            notifyImportRequest(savedPending, split.pendingItems, productMap);
-        }
-
-        return saved;
+        return exportOrderRepository.save(order);
     }
 
     @Override
@@ -183,9 +150,33 @@ public class ExportOrderServiceImpl implements ExportOrderService {
             throw new IllegalStateException("Đơn xuất chưa có dòng hàng.");
         }
 
-        inventoryReservationService.reserveForOrder(order, items, warehouseId);
+        Map<Long, Product> productMap = productRepository.findAllById(
+                items.stream().map(ExportOrderItem::getProductId).toList()
+        ).stream().collect(Collectors.toMap(Product::getProductId, p -> p));
+
+        SplitResult split = splitByAvailability(items, productMap, warehouseId);
+
+        if (split.readyItems.isEmpty()) {
+            order.setStatus(ExportStatus.PENDING_IMPORT);
+            exportOrderRepository.save(order);
+            notifyImportRequest(order, split.pendingItems, productMap);
+            return order;
+        }
+
+        replaceOrderItems(order.getId(), split.readyItems);
+        order.setTotalQuantity(calculateTotalKg(split.readyItems, productMap));
         order.setStatus(ExportStatus.APPROVED);
-        return exportOrderRepository.save(order);
+        ExportOrder saved = exportOrderRepository.save(order);
+        inventoryReservationService.reserveForOrder(saved, split.readyItems, warehouseId);
+
+        if (!split.pendingItems.isEmpty()) {
+            ExportOrder pendingOrder = buildPendingOrder(order, split.pendingItems, productMap);
+            ExportOrder savedPending = exportOrderRepository.save(pendingOrder);
+            saveOrderItems(savedPending.getId(), split.pendingItems);
+            notifyImportRequest(savedPending, split.pendingItems, productMap);
+        }
+
+        return saved;
     }
 
     @Override
@@ -326,8 +317,11 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         if (order.getStatus() == ExportStatus.COMPLETED || order.getStatus() == ExportStatus.CANCELLED) {
             throw new IllegalStateException("Đơn đã hoàn tất/hủy chỉ được xem.");
         }
-        if (order.getStatus() != ExportStatus.PENDING_APPROVAL) {
-            throw new IllegalStateException("Chỉ đơn Chờ duyệt mới được hủy.");
+        if (order.getStatus() != ExportStatus.DRAFT
+                && order.getStatus() != ExportStatus.PENDING_APPROVAL
+                && order.getStatus() != ExportStatus.PENDING_IMPORT
+                && order.getStatus() != ExportStatus.APPROVED) {
+            throw new IllegalStateException("Chỉ đơn Bản nháp/Chờ duyệt/Chờ nhập hàng/Chờ xuất kho mới được hủy.");
         }
 
         order.setStatus(ExportStatus.CANCELLED);

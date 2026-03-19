@@ -1,7 +1,11 @@
 package com.cereal_management.controller;
 
+import java.time.LocalDate;
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,10 +16,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cereal_management.dto.ExportManagementSummaryDTO;
 import com.cereal_management.dto.ExportOrderDTO;
+import com.cereal_management.dto.ExportAssigneeRequest;
+import com.cereal_management.dto.ExportSyncInfoDTO;
 import com.cereal_management.dto.ExportWorkflowRequest;
 import com.cereal_management.dto.ExportWorkflowResponse;
+import com.cereal_management.dto.InventoryExpiryAlertView;
+import com.cereal_management.repository.InventoryBatchRepository;
 import com.cereal_management.service.ExportManagementService;
 import com.cereal_management.service.ExportOrderQueryService;
+import com.cereal_management.repository.UserRepository;
 
 @RestController
 @RequestMapping("/api/exports")
@@ -23,13 +32,19 @@ public class ExportApiController {
 
     private final ExportOrderQueryService exportOrderQueryService;
     private final ExportManagementService exportManagementService;
+    private final InventoryBatchRepository inventoryBatchRepository;
+    private final UserRepository userRepository;
 
     public ExportApiController(
             ExportOrderQueryService exportOrderQueryService,
-            ExportManagementService exportManagementService
+            ExportManagementService exportManagementService,
+            InventoryBatchRepository inventoryBatchRepository,
+            UserRepository userRepository
     ) {
         this.exportOrderQueryService = exportOrderQueryService;
         this.exportManagementService = exportManagementService;
+        this.inventoryBatchRepository = inventoryBatchRepository;
+        this.userRepository = userRepository;
     }
 
     @GetMapping
@@ -58,6 +73,36 @@ public class ExportApiController {
         return exportManagementService.getManagementSummary();
     }
 
+    @GetMapping("/{id}/sync-info")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public ExportSyncInfoDTO getSyncInfo(@PathVariable("id") Long id) {
+        return exportManagementService.getSyncInfo(id);
+    }
+
+    @PostMapping("/{id}/assign")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public ExportSyncInfoDTO assignAssignee(
+            @PathVariable("id") Long id,
+            @RequestBody ExportAssigneeRequest request
+    ) {
+        if (request == null) {
+            throw new IllegalArgumentException("Vui lòng nhập ID người xử lý.");
+        }
+        return exportManagementService.assignAssignee(id, request.getAssigneeUserId());
+    }
+
+    @PostMapping("/{id}/assign-self")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public ExportSyncInfoDTO assignSelf(@PathVariable("id") Long id, Authentication authentication) {
+        if (authentication == null || authentication.getName() == null) {
+            throw new IllegalArgumentException("Không xác định người dùng hiện tại.");
+        }
+        Long userId = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng: " + authentication.getName()))
+                .getUserId();
+        return exportManagementService.assignAssignee(id, userId);
+    }
+
     @PostMapping("/{id}/management/run")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public ExportWorkflowResponse runManagementWorkflow(
@@ -75,5 +120,18 @@ public class ExportApiController {
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public ExportWorkflowResponse markShipped(@PathVariable("id") Long id) {
         return exportManagementService.markShipped(id);
+    }
+
+    @GetMapping("/alerts/expiry")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    public List<InventoryExpiryAlertView> getExpiryAlerts(
+            @RequestParam(defaultValue = "30") Integer days,
+            @RequestParam(defaultValue = "5") Integer limit
+    ) {
+        int safeDays = days == null || days <= 0 ? 30 : days;
+        int safeLimit = limit == null || limit <= 0 ? 5 : Math.min(limit, 20);
+        LocalDate today = LocalDate.now();
+        LocalDate cutoff = today.plusDays(safeDays);
+        return inventoryBatchRepository.findExpiryAlerts(today, cutoff, safeLimit);
     }
 }

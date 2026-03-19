@@ -14,7 +14,8 @@
 .xmg-page,
 .exl-page,
 .efc-page,
-.exd-page {
+.exd-page,
+.xsync-page {
     margin: 0;
     --base-clr: #ffffff;
     --line-clr: #e5e7eb;
@@ -46,7 +47,8 @@
 .xmg-page main,
 .exl-page main,
 .efc-page main,
-.exd-page main {
+.exd-page main,
+.xsync-page main {
     padding: 0;
 }
 

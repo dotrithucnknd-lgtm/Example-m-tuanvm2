@@ -56,20 +56,8 @@
                 <button type="submit"
                         class="exd-btn exd-btn-success exd-js-confirm"
                         data-action="approve"
-                        data-loading-text="Đang duyệt...">
-                    Duyệt
-                </button>
-            </form>
-            <form class="exd-action-form"
-                  th:if="${showReject}"
-                  th:action="@{/exports/{id}/reject(id=${exportOrder.id})}"
-                  method="post">
-                <input type="hidden" name="target" value="CANCELLED">
-                <button type="submit"
-                        class="exd-btn exd-btn-danger exd-js-confirm"
-                        data-action="reject"
-                        data-loading-text="Đang từ chối...">
-                    Từ chối
+                        data-loading-text="Đang kiểm tra tồn...">
+                    Kiểm tra tồn
                 </button>
             </form>
             <form class="exd-action-form"
@@ -81,6 +69,17 @@
                         data-action="complete"
                         data-loading-text="Đang xuất kho...">
                     Xuất kho
+                </button>
+            </form>
+            <form class="exd-action-form"
+                  th:if="${showCancel}"
+                  th:action="@{/exports/{id}/cancel(id=${exportOrder.id})}"
+                  method="post">
+                <button type="submit"
+                        class="exd-btn exd-btn-danger exd-js-confirm"
+                        data-action="cancel"
+                        data-loading-text="Đang hủy...">
+                    Hủy đơn
                 </button>
             </form>
         </div>

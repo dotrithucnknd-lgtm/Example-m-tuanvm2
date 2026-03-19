@@ -17,6 +17,7 @@
 .exl-card {
     background: var(--kv-card);
     border: 1px solid var(--kv-border);
+    border-top: 3px solid #f97316;
     border-radius: 16px;
     padding: 20px;
     box-shadow: var(--kv-shadow);

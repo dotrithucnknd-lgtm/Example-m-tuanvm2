@@ -16,6 +16,7 @@
 .efc-card {
     background: var(--kv-card);
     border: 1px solid var(--kv-border);
+    border-top: 3px solid #2563eb;
     border-radius: 16px;
     padding: 20px;
     box-shadow: var(--kv-shadow);

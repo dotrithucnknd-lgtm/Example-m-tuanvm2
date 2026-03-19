@@ -96,6 +96,15 @@ public class ExportController {
     }
 
     /**
+     * Mo trang dong bo workflow xuat hang.
+     */
+    @GetMapping("/sync")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public String exportWorkflowSync() {
+        return "export-sync";
+    }
+
+    /**
      * Mo trang tao don xuat.
      */
     @GetMapping("/create")
@@ -288,6 +297,7 @@ public class ExportController {
             RedirectAttributes redirectAttributes) {
         boolean managerOrAdmin = hasManagerOrAdmin(authentication);
         String targetRole = managerOrAdmin ? "WAREHOUSE_MANAGER" : "WAREHOUSE_STAFF";
+        String redirectTo = "/export";
         try {
             ExportStatus initialStatus = ExportStatus.DRAFT;
             ExportOrder order;
@@ -349,6 +359,9 @@ public class ExportController {
                     ? "Don xuat da chuyen sang cho nhap hang: " + order.getExportCode()
                     : "Don xuat da chuyen sang cho duyet: " + order.getExportCode();
             redirectAttributes.addFlashAttribute("successMessage", msg);
+            if (hasRole(authentication, "PARTNER")) {
+                redirectTo = "/exports/" + order.getId();
+            }
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             notificationService.createJobFailureAlert(
@@ -368,7 +381,7 @@ public class ExportController {
                     orderId
             );
         }
-        return "redirect:/export";
+        return "redirect:" + redirectTo;
     }
 
     private void populateFormData(Model model) {

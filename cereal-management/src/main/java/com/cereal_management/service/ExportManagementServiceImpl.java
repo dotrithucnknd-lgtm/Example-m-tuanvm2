@@ -7,15 +7,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.cereal_management.dto.ExportManagementSummaryDTO;
-import com.cereal_management.mapper.ExportOrderMapper;
+import com.cereal_management.dto.ExportSyncInfoDTO;
 import com.cereal_management.dto.ExportWorkflowResponse;
+import com.cereal_management.mapper.ExportOrderMapper;
 import com.cereal_management.model.ExportOrder;
 import com.cereal_management.model.ExportStatus;
 import com.cereal_management.repository.ExportOrderRepository;
+import com.cereal_management.repository.UserRepository;
 
 @Service
 public class ExportManagementServiceImpl implements ExportManagementService {
@@ -23,21 +26,25 @@ public class ExportManagementServiceImpl implements ExportManagementService {
     private final ExportOrderRepository exportOrderRepository;
     private final ExportOrderMapper exportOrderMapper;
     private final ExportOrderService exportOrderService;
+    private final UserRepository userRepository;
 
     public ExportManagementServiceImpl(
             ExportOrderRepository exportOrderRepository,
             ExportOrderMapper exportOrderMapper,
-            ExportOrderService exportOrderService
+            ExportOrderService exportOrderService,
+            UserRepository userRepository
     ) {
         this.exportOrderRepository = exportOrderRepository;
         this.exportOrderMapper = exportOrderMapper;
         this.exportOrderService = exportOrderService;
+        this.userRepository = userRepository;
     }
 
     @Override
     @Transactional(readOnly = true)
     public ExportManagementSummaryDTO getManagementSummary() {
         ExportManagementSummaryDTO summary = new ExportManagementSummaryDTO();
+        int pageSize = 10;
 
         Map<ExportStatus, Long> rawStatusCounts = exportOrderRepository.findAll().stream()
                 .collect(Collectors.groupingBy(ExportOrder::getStatus, () -> new EnumMap<>(ExportStatus.class), Collectors.counting()));
@@ -52,25 +59,25 @@ public class ExportManagementServiceImpl implements ExportManagementService {
         summary.getStatusCounts().put(ExportStatus.CANCELLED.name(), rawStatusCounts.getOrDefault(ExportStatus.CANCELLED, 0L));
 
         summary.setCreatedOrders(
-                exportOrderRepository.findTop8ByStatusOrderByCreatedDateDesc(ExportStatus.DRAFT).stream()
+                exportOrderRepository.findByStatusOrderByCreatedDateDesc(ExportStatus.DRAFT, PageRequest.of(0, pageSize)).stream()
                         .map(exportOrderMapper::toDto)
                         .toList()
         );
 
         summary.setProcessingOrders(
-                exportOrderRepository.findTop8ByStatusInOrderByCreatedDateDesc(List.of(
+                exportOrderRepository.findByStatusInOrderByCreatedDateDesc(List.of(
                         ExportStatus.PENDING_APPROVAL,
                         ExportStatus.PENDING_IMPORT,
                         ExportStatus.APPROVED,
                         ExportStatus.READY_TO_SHIP,
                         ExportStatus.IN_TRANSIT
-                )).stream()
+                ), PageRequest.of(0, pageSize)).stream()
                         .map(exportOrderMapper::toDto)
                         .toList()
         );
 
         summary.setCompletedOrders(
-                exportOrderRepository.findTop8ByStatusOrderByCreatedDateDesc(ExportStatus.COMPLETED).stream()
+                exportOrderRepository.findByStatusOrderByCreatedDateDesc(ExportStatus.COMPLETED, PageRequest.of(0, pageSize)).stream()
                         .map(exportOrderMapper::toDto)
                         .toList()
         );
@@ -79,7 +86,7 @@ public class ExportManagementServiceImpl implements ExportManagementService {
         LocalDateTime startOfDay = today.atStartOfDay();
         LocalDateTime endOfDayExclusive = today.plusDays(1).atStartOfDay();
         summary.setTodayOrders(
-                exportOrderRepository.findTop8ByCreatedDateBetweenOrderByCreatedDateDesc(startOfDay, endOfDayExclusive).stream()
+                exportOrderRepository.findByCreatedDateBetweenOrderByCreatedDateDesc(startOfDay, endOfDayExclusive, PageRequest.of(0, pageSize)).stream()
                         .map(exportOrderMapper::toDto)
                         .toList()
         );
@@ -133,9 +140,47 @@ public class ExportManagementServiceImpl implements ExportManagementService {
         return response;
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public ExportSyncInfoDTO getSyncInfo(Long exportOrderId) {
+        ExportOrder order = findOrder(exportOrderId);
+        return toSyncInfo(order);
+    }
+
+    @Override
+    @Transactional
+    public ExportSyncInfoDTO assignAssignee(Long exportOrderId, Long assigneeUserId) {
+        if (assigneeUserId == null) {
+            throw new IllegalArgumentException("Vui lòng nhập ID người xử lý.");
+        }
+        userRepository.findById(assigneeUserId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người xử lý: " + assigneeUserId));
+        ExportOrder order = findOrder(exportOrderId);
+        order.setAssignedTo(assigneeUserId);
+        exportOrderRepository.save(order);
+        return toSyncInfo(order);
+    }
+
     private ExportOrder findOrder(Long exportOrderId) {
         return exportOrderRepository.findById(exportOrderId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn xuất: " + exportOrderId));
+    }
+
+    private ExportSyncInfoDTO toSyncInfo(ExportOrder order) {
+        ExportSyncInfoDTO dto = new ExportSyncInfoDTO();
+        dto.setId(order.getId());
+        dto.setExportCode(order.getExportCode());
+        dto.setPartnerName(order.getPartnerName());
+        dto.setWarehouseName(order.getWarehouseName());
+        dto.setStatus(order.getStatus() == null ? null : order.getStatus().name());
+        dto.setCreatedDate(order.getCreatedDate());
+        dto.setCreatedBy(order.getCreatedBy());
+        dto.setAssigneeUserId(order.getAssignedTo());
+        if (order.getAssignedTo() != null) {
+            userRepository.findById(order.getAssignedTo())
+                    .ifPresent(user -> dto.setAssigneeUsername(user.getUsername()));
+        }
+        return dto;
     }
 
     private void transition(ExportOrder order, ExportStatus toStatus) {
