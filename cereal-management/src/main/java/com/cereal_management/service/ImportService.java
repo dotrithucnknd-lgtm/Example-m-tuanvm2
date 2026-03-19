@@ -7,6 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.cereal_management.model.ExportOrder;
+import com.cereal_management.model.ExportOrderItem;
+import com.cereal_management.model.ExportStatus;
 import com.cereal_management.model.Import;
 import com.cereal_management.model.Import.ImportStatus;
 import com.cereal_management.model.ImportDetail;
@@ -17,6 +20,8 @@ import com.cereal_management.model.Partner;
 import com.cereal_management.model.Product;
 import com.cereal_management.model.StorageLocation;
 import com.cereal_management.model.User;
+import com.cereal_management.repository.ExportOrderItemRepository;
+import com.cereal_management.repository.ExportOrderRepository;
 import com.cereal_management.repository.ImportDetailRepository;
 import com.cereal_management.repository.ImportRepository;
 import com.cereal_management.repository.InventoryBatchRepository;
@@ -33,6 +38,12 @@ public class ImportService {
     
     @Autowired
     private ImportRepository importRepository;
+
+    @Autowired
+    private ExportOrderRepository exportOrderRepository;
+
+    @Autowired
+    private ExportOrderItemRepository exportOrderItemRepository;
 
     @Autowired
     private ProductRepository productRepository;
@@ -57,6 +68,9 @@ public class ImportService {
 
     @Autowired
     private SettingService settingService;
+
+    @Autowired
+    private InventoryReservationService inventoryReservationService;
     
     /**
      * Save a new import record
@@ -257,8 +271,33 @@ public class ImportService {
             inventorySnapshotRepository.save(snapshot);
         }
 
+        resolvePendingExports(warehouseId);
+
         importRecord.setStatus(ImportStatus.COMPLETED);
         return importRepository.save(importRecord);
+    }
+
+    private void resolvePendingExports(Long warehouseId) {
+        if (warehouseId == null) {
+            return;
+        }
+        List<ExportOrder> pendingOrders = exportOrderRepository.findByStatusAndWarehouseId(ExportStatus.PENDING_IMPORT, warehouseId);
+        if (pendingOrders == null || pendingOrders.isEmpty()) {
+            return;
+        }
+        for (ExportOrder order : pendingOrders) {
+            try {
+                List<ExportOrderItem> items = exportOrderItemRepository.findByExportOrderId(order.getId());
+                if (items == null || items.isEmpty()) {
+                    continue;
+                }
+                inventoryReservationService.reserveForOrder(order, items, warehouseId);
+                order.setStatus(ExportStatus.APPROVED);
+                exportOrderRepository.save(order);
+            } catch (Exception ignored) {
+                // Do not block import completion if export reservation still cannot be satisfied.
+            }
+        }
     }
 
     private Long resolveUserId(String username) {

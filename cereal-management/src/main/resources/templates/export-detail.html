@@ -25,7 +25,7 @@
             </div>
             <span class="exd-badge"
                   th:classappend="${exportOrder.status.name() == 'DRAFT'} ? ' exd-draft'
-                  : (${exportOrder.status.name() == 'PENDING_APPROVAL'} ? ' exd-pending'
+                  : (${exportOrder.status.name() == 'PENDING_APPROVAL' or exportOrder.status.name() == 'PENDING_IMPORT'} ? ' exd-pending'
                   : (${exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT'} ? ' exd-approved'
                   : (${exportOrder.status.name() == 'COMPLETED'} ? ' exd-completed'
                   : (${exportOrder.status.name() == 'CANCELLED'} ? ' exd-cancelled' : ' exd-progress'))))"
@@ -175,28 +175,33 @@
                 <h3 class="exd-subsection-title">Tiến độ xuất kho</h3>
                 <div class="exd-status-wrap">
                     <div class="exd-step"
-                         th:classappend="${exportOrder.status.name() == 'DRAFT' or exportOrder.status.name() == 'PENDING_APPROVAL' or exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED' or exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
+                         th:classappend="${exportOrder.status.name() == 'DRAFT' or exportOrder.status.name() == 'PENDING_APPROVAL' or exportOrder.status.name() == 'PENDING_IMPORT' or exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED' or exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
                         <span class="exd-step-name">1. Bản nháp</span>
                         <span class="exd-step-desc">Tạo đơn và nhập thông tin xuất kho.</span>
                     </div>
                     <div class="exd-step"
-                         th:classappend="${exportOrder.status.name() == 'PENDING_APPROVAL' or exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED' or exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
+                         th:classappend="${exportOrder.status.name() == 'PENDING_APPROVAL' or exportOrder.status.name() == 'PENDING_IMPORT' or exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED' or exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
                         <span class="exd-step-name">2. Chờ duyệt</span>
                         <span class="exd-step-desc">Đơn chờ quản lý xét duyệt.</span>
                     </div>
                     <div class="exd-step"
+                         th:classappend="${exportOrder.status.name() == 'PENDING_IMPORT' or exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED' or exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
+                        <span class="exd-step-name">3. Chờ nhập hàng</span>
+                        <span class="exd-step-desc">Chờ nhập bù khi kho thiếu hàng.</span>
+                    </div>
+                    <div class="exd-step"
                          th:classappend="${exportOrder.status.name() == 'APPROVED' or exportOrder.status.name() == 'READY_TO_SHIP' or exportOrder.status.name() == 'IN_TRANSIT' or exportOrder.status.name() == 'COMPLETED' or exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
-                        <span class="exd-step-name">3. Chờ xuất kho</span>
+                        <span class="exd-step-name">4. Chờ xuất kho</span>
                         <span class="exd-step-desc">Đơn đã duyệt, chờ xuất kho.</span>
                     </div>
                     <div class="exd-step"
                          th:classappend="${exportOrder.status.name() == 'COMPLETED'} ? ' is-active'">
-                        <span class="exd-step-name">4. Hoàn tất</span>
+                        <span class="exd-step-name">5. Hoàn tất</span>
                         <span class="exd-step-desc">Đơn đã hoàn tất và ghi nhận tồn kho.</span>
                     </div>
                     <div class="exd-step"
                          th:classappend="${exportOrder.status.name() == 'CANCELLED'} ? ' is-active'">
-                        <span class="exd-step-name">5. Đã hủy</span>
+                        <span class="exd-step-name">6. Đã hủy</span>
                         <span class="exd-step-desc">Đơn bị hủy và không xử lý tiếp.</span>
                     </div>
                 </div>
