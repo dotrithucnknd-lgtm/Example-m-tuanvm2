@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -15,63 +15,72 @@
         <div th:replace="fragments/sidebar :: sidebar"></div>
         <div class="dashboard-content">
             <section class="efc-card">
-        <h1 class="efc-title">Cập nhật đơn nhập</h1>
-        <p class="efc-subtitle" th:text="'Đơn #' + ${importRecord.importId} + ' - ' + ${importRecord.status}"></p>
-        <div class="efc-alert efc-alert-success" th:if="${success}" th:text="${success}"></div>
-        <div class="efc-alert efc-alert-error" th:if="${error}" th:text="${error}"></div>
+                <h1 class="efc-title">Cập nhật đơn nhập</h1>
+                <p class="efc-subtitle"
+                   th:text="${'Đơn #' + importRecord.importId + ' - ' +
+                    (importRecord.status == null ? '' :
+                        (importRecord.status.name() == 'CREATED' ? 'Đã tạo' :
+                        (importRecord.status.name() == 'PARTNER_CONFIRMED' ? 'Đối tác đã nhập HSD' :
+                        (importRecord.status.name() == 'MANAGER_APPROVED' ? 'Quản lý đã phê duyệt' :
+                        (importRecord.status.name() == 'PROCESSING' ? 'Đang xử lý' :
+                        (importRecord.status.name() == 'COMPLETED' ? 'Hoàn thành' :
+                        (importRecord.status.name() == 'CANCELLED' ? 'Đã hủy' : importRecord.status.name()))))))))}">
+                </p>
+                <div class="efc-alert efc-alert-success" th:if="${success}" th:text="${success}"></div>
+                <div class="efc-alert efc-alert-error" th:if="${error}" th:text="${error}"></div>
 
-        <form class="efc-form" method="post" th:action="@{/import/{id}/update(id=${importRecord.importId})}">
-            <div class="efc-grid">
-                <label class="efc-field">
-                    <span>Kho</span>
-                    <select name="warehouseId" required>
-                        <option th:each="w : ${warehouses}"
-                                th:value="${w.warehouseId}"
-                                th:text="${w.warehouseName}"
-                                th:selected="${importRecord.warehouse != null and importRecord.warehouse.warehouseId == w.warehouseId}">
-                        </option>
-                    </select>
-                </label>
-                <label class="efc-field">
-                    <span>Đối tác</span>
-                    <select name="partnerId" required>
-                        <option th:each="p : ${partners}"
-                                th:value="${p.partnerId}"
-                                th:text="${p.partnerName}"
-                                th:selected="${importRecord.supplierName != null and importRecord.supplierName.equalsIgnoreCase(p.partnerName)}">
-                        </option>
-                    </select>
-                </label>
-                <label class="efc-field">
-                    <span>Ngày nhập</span>
-                    <input type="date" name="importDate" th:value="${importRecord.importDate}" required>
-                </label>
-                <label class="efc-field">
-                    <span>Ngày nhận</span>
-                    <input type="date" name="receiveDate" th:value="${importRecord.receiveDate}" required>
-                </label>
-                <label class="efc-field">
-                    <span>Người nhận</span>
-                    <select name="receivedByUserId">
-                        <option value="">Chọn nhân viên</option>
-                        <option th:each="staff : ${staffUsers}"
-                                th:value="${staff.userId}"
-                                th:text="${staff.username}"
-                                th:selected="${importRecord.receivedBy != null and importRecord.receivedBy.equalsIgnoreCase(staff.username)}">
-                        </option>
-                    </select>
-                </label>
-                <label class="efc-field" style="grid-column: 1 / -1;">
-                    <span>Mô tả</span>
-                    <input type="text" name="description" th:value="${importRecord.description}" placeholder="Ghi chú (không bắt buộc)">
-                </label>
-            </div>
+                <form class="efc-form" method="post" th:action="@{/import/{id}/update(id=${importRecord.importId})}">
+                    <div class="efc-grid">
+                        <label class="efc-field">
+                            <span>Kho</span>
+                            <select name="warehouseId" required>
+                                <option th:each="w : ${warehouses}"
+                                        th:value="${w.warehouseId}"
+                                        th:text="${w.warehouseName}"
+                                        th:selected="${importRecord.warehouse != null and importRecord.warehouse.warehouseId == w.warehouseId}">
+                                </option>
+                            </select>
+                        </label>
+                        <label class="efc-field">
+                            <span>Đối tác</span>
+                            <select name="partnerId" required>
+                                <option th:each="p : ${partners}"
+                                        th:value="${p.partnerId}"
+                                        th:text="${p.partnerName}"
+                                        th:selected="${importRecord.supplierName != null and importRecord.supplierName.equalsIgnoreCase(p.partnerName)}">
+                                </option>
+                            </select>
+                        </label>
+                        <label class="efc-field">
+                            <span>Ngày nhập</span>
+                            <input type="date" name="importDate" th:value="${importRecord.importDate}" required>
+                        </label>
+                        <label class="efc-field">
+                            <span>Ngày nhận</span>
+                            <input type="date" name="receiveDate" th:value="${importRecord.receiveDate}" required>
+                        </label>
+                        <label class="efc-field">
+                            <span>Người nhận</span>
+                            <select name="receivedByUserId">
+                                <option value="">Chọn nhân viên</option>
+                                <option th:each="staff : ${staffUsers}"
+                                        th:value="${staff.userId}"
+                                        th:text="${staff.username}"
+                                        th:selected="${importRecord.receivedBy != null and importRecord.receivedBy.equalsIgnoreCase(staff.username)}">
+                                </option>
+                            </select>
+                        </label>
+                        <label class="efc-field" style="grid-column: 1 / -1;">
+                            <span>Mô tả</span>
+                            <input type="text" name="description" th:value="${importRecord.description}" placeholder="Ghi chú (không bắt buộc)">
+                        </label>
+                    </div>
 
-            <div class="efc-actions">
-                <button type="submit" class="efc-btn efc-btn-primary">Lưu cập nhật</button>
-                <a th:href="@{/import/list}" class="efc-btn efc-btn-secondary">Quay lại danh sách</a>
-            </div>
-        </form>
+                    <div class="efc-actions">
+                        <button type="submit" class="efc-btn efc-btn-primary">Lưu cập nhật</button>
+                        <a th:href="@{/import/list}" class="efc-btn efc-btn-secondary">Quay lại danh sách</a>
+                    </div>
+                </form>
             </section>
         </div>
     </div>

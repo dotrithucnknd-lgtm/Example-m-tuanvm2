@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -14,104 +14,122 @@
         <div th:replace="fragments/sidebar :: sidebar"></div>
         <div class="dashboard-content">
             <div class="container">
-        <div class="page-top">
-            <h1 class="page-title">Danh sách đơn nhập</h1>
-            <a th:href="@{/import/create}" class="btn btn-primary">+ Tạo đơn nhập</a>
-        </div>
+                <div class="page-top">
+                    <h1 class="page-title">Danh sách đơn nhập</h1>
+                    <a th:if="${isManager == true}" th:href="@{/import/create}" class="btn btn-primary">+ Tạo đơn nhập</a>
+                </div>
 
-        <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
-        <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+                <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+                <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
 
-        <form class="filters" method="get" th:action="@{/import/list}">
-            <div class="filter-grid">
-                <label>
-                    <span>Kho</span>
-                    <select name="warehouseId">
-                        <option value="">Tất cả</option>
-                        <option th:each="w : ${warehouses}"
-                                th:value="${w.warehouseId}"
-                                th:text="${w.warehouseName}"
-                                th:selected="${selectedWarehouseId != null and selectedWarehouseId == w.warehouseId}">
-                        </option>
-                    </select>
-                </label>
-                <label>
-                    <span>Nhà cung cấp</span>
-                    <input type="text" name="supplierName" th:value="${supplierName}" placeholder="Tên nhà cung cấp">
-                </label>
-                <label>
-                    <span>Số hóa đơn</span>
-                    <input type="text" name="invoiceNumber" th:value="${invoiceNumber}" placeholder="INV-001">
-                </label>
-                <label>
-                    <span>Trạng thái</span>
-                    <select name="status">
-                        <option value="">Tất cả</option>
-                        <option th:each="st : ${statuses}"
-                                th:value="${st.name()}"
-                                th:text="${st.name()}"
-                                th:selected="${selectedStatus != null and selectedStatus.equalsIgnoreCase(st.name())}">
-                        </option>
-                    </select>
-                </label>
-                <label>
-                    <span>Từ ngày</span>
-                    <input type="date" name="startDate" th:value="${startDate}">
-                </label>
-                <label>
-                    <span>Đến ngày</span>
-                    <input type="date" name="endDate" th:value="${endDate}">
-                </label>
-            </div>
-            <div class="filter-actions">
-                <button type="submit" class="btn btn-primary">Tìm kiếm</button>
-                <a th:href="@{/import/list}" class="btn btn-secondary">Đặt lại</a>
-            </div>
-        </form>
+                <form class="filters" method="get" th:action="@{/import/list}">
+                    <div class="filter-grid">
+                        <label>
+                            <span>Kho</span>
+                            <select name="warehouseId">
+                                <option value="">Tất cả</option>
+                                <option th:each="w : ${warehouses}"
+                                        th:value="${w.warehouseId}"
+                                        th:text="${w.warehouseName}"
+                                        th:selected="${selectedWarehouseId != null and selectedWarehouseId == w.warehouseId}">
+                                </option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>Nhà cung cấp</span>
+                            <input type="text" name="supplierName" th:value="${supplierName}" placeholder="Tên nhà cung cấp">
+                        </label>
+                        <label>
+                            <span>Số hóa đơn</span>
+                            <input type="text" name="invoiceNumber" th:value="${invoiceNumber}" placeholder="INV-001">
+                        </label>
+                        <label>
+                            <span>Trạng thái</span>
+                            <select name="status">
+                                <option value="">Tất cả</option>
+                                <option th:each="st : ${statuses}"
+                                        th:value="${st.name()}"
+                                        th:text="${
+                                            st.name() == 'CREATED' ? 'Đã tạo' :
+                                            st.name() == 'PARTNER_CONFIRMED' ? 'Đối tác đã nhập HSD' :
+                                            st.name() == 'MANAGER_APPROVED' ? 'Quản lý đã phê duyệt' :
+                                            st.name() == 'PROCESSING' ? 'Đang xử lý' :
+                                            st.name() == 'COMPLETED' ? 'Hoàn thành' :
+                                            st.name() == 'CANCELLED' ? 'Đã hủy' :
+                                            st.name()
+                                        }"
+                                        th:selected="${selectedStatus != null and selectedStatus.equalsIgnoreCase(st.name())}">
+                                </option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>Từ ngày</span>
+                            <input type="date" name="startDate" th:value="${startDate}">
+                        </label>
+                        <label>
+                            <span>Đến ngày</span>
+                            <input type="date" name="endDate" th:value="${endDate}">
+                        </label>
+                    </div>
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+                        <a th:href="@{/import/list}" class="btn btn-secondary">Đặt lại</a>
+                    </div>
+                </form>
 
-        <table class="table">
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Kho</th>
-                <th>Nhà cung cấp</th>
-                <th>Ngày nhập</th>
-                <th>Số hóa đơn</th>
-                <th>Trạng thái</th>
-                <th>Hành động</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="imp : ${imports}">
-                <td th:text="${imp.importId}"></td>
-                <td th:text="${imp.warehouse != null ? imp.warehouse.warehouseName : ''}"></td>
-                <td th:text="${imp.supplierName}"></td>
-                <td th:text="${imp.importDate}"></td>
-                <td th:text="${imp.invoiceNumber}"></td>
-                <td>
-                    <span class="status-pill"
-                          th:classappend="${imp.status != null ? ' status-' + imp.status.name().toLowerCase() : ''}"
-                          th:text="${imp.status}">
-                    </span>
-                </td>
-                <td class="actions">
-                    <a th:href="@{/import/{id}(id=${imp.importId})}" class="action-link">Chi tiết</a>
-                    <a th:if="${imp.status != null and imp.status.name() != 'COMPLETED'}"
-                       th:href="@{/import/{id}/edit(id=${imp.importId})}" class="action-link">Sửa</a>
-                    <form th:if="${imp.status != null and imp.status.name() != 'COMPLETED'}"
-                          th:action="@{/import/{id}/delete(id=${imp.importId})}"
-                          method="post"
-                          onsubmit="return confirm('Xác nhận xóa đơn nhập này?');">
-                        <button type="submit" class="btn-link-danger">Xóa</button>
-                    </form>
-                </td>
-            </tr>
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Kho</th>
+                        <th>Nhà cung cấp</th>
+                        <th>Ngày nhập</th>
+                        <th>Số hóa đơn</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="imp : ${imports}">
+                        <td th:text="${imp.importId}"></td>
+                        <td th:text="${imp.warehouse != null ? imp.warehouse.warehouseName : ''}"></td>
+                        <td th:text="${imp.supplierName}"></td>
+                        <td th:text="${imp.importDate}"></td>
+                        <td th:text="${imp.invoiceNumber}"></td>
+                        <td>
+                            <span class="status-pill"
+                                  th:classappend="${imp.status != null ? ' status-' + imp.status.name().toLowerCase() : ''}"
+                                  th:text="${
+                                    imp.status == null ? '' :
+                                    imp.status.name() == 'CREATED' ? 'Đã tạo' :
+                                    imp.status.name() == 'PARTNER_CONFIRMED' ? 'Đối tác đã nhập HSD' :
+                                    imp.status.name() == 'MANAGER_APPROVED' ? 'Quản lý đã phê duyệt' :
+                                    imp.status.name() == 'PROCESSING' ? 'Đang xử lý' :
+                                    imp.status.name() == 'COMPLETED' ? 'Hoàn thành' :
+                                    imp.status.name() == 'CANCELLED' ? 'Đã hủy' :
+                                    imp.status.name()
+                                  }">
+                            </span>
+                        </td>
+                        <td class="actions">
+                            <a th:href="@{/import/{id}(id=${imp.importId})}" class="action-link">Chi tiết</a>
+                            <a th:if="${isManager == true and imp.status != null and imp.status.name() == 'CREATED'}"
+                               th:href="@{/import/{id}/edit(id=${imp.importId})}" class="action-link">Sửa</a>
+                            <form th:if="${imp.status != null and imp.status.name() != 'COMPLETED' and imp.status.name() != 'CANCELLED'}"
+                                  th:action="@{/import/{id}/cancel(id=${imp.importId})}"
+                                  method="post"
+                                  onsubmit="return confirm('Xác nhận hủy đơn nhập này?');">
+                                <input type="hidden" name="reason" value="Cancelled from import list">
+                                <button type="submit" class="btn-link-danger">Hủy</button>
+                            </form>
+                        </td>
+                    </tr>
 
-            <tr th:if="${#lists.isEmpty(imports)}">
-                <td colspan="7">Không có đơn nhập phù hợp điều kiện tìm kiếm</td>
-            </tr>
-            </tbody>
-        </table>
+                    <tr th:if="${#lists.isEmpty(imports)}">
+                        <td colspan="7">Không có đơn nhập phù hợp với điều kiện tìm kiếm</td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>

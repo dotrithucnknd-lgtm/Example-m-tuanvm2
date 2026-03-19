@@ -28,7 +28,16 @@
                     </a>
                 </div>
 
-                <div th:if="${tab == 'process'}">
+                <div th:if="${tab == 'process'}"
+                     th:with="
+                        statusName=${import.status != null ? import.status.name() : ''},
+                        statusLabel=${statusName == 'CREATED' ? 'Đã tạo'
+                                : (statusName == 'PARTNER_CONFIRMED' ? 'Đối tác đã nhập HSD'
+                                : (statusName == 'MANAGER_APPROVED' ? 'Quản lý đã phê duyệt'
+                                : (statusName == 'PROCESSING' ? 'Đang xử lý'
+                                : (statusName == 'COMPLETED' ? 'Hoàn thành'
+                                : (statusName == 'CANCELLED' ? 'Đã hủy' : statusName)))))}
+                     ">
                     <div class="card">
                         <h3>Thông tin cơ bản</h3>
                         <p><b>ID:</b> <span th:text="${import.importId}"></span></p>
@@ -39,19 +48,24 @@
                         <p>
                             <b>Trạng thái:</b>
                             <span class="status-badge"
-                                  th:classappend="' status-' + ${#strings.toLowerCase(import.status)}"
-                                  th:text="${import.status}">
+                                  th:classappend="' status-' + ${#strings.toLowerCase(statusName)}"
+                                  th:text="${statusLabel}">
                             </span>
                         </p>
                     </div>
 
-                    <div class="card" th:if="${canApprove or canComplete}">
+                    <div class="card" th:if="${canManagerApprove or canConfirmDelivery or canCancel}">
                         <h3>Hành động</h3>
-                        <form th:if="${canApprove}" th:action="@{/import/{id}/approve(id=${import.importId})}" method="post" style="display:inline-block; margin-right: 8px;">
-                            <button type="submit">Duyệt</button>
+                        <form th:if="${canManagerApprove}" th:action="@{/import/{id}/approve(id=${import.importId})}" method="post" style="display:inline-block; margin-right: 8px;">
+                            <button type="submit">Phê duyệt đơn nhập</button>
                         </form>
-                        <form th:if="${canComplete}" th:action="@{/import/{id}/complete(id=${import.importId})}" method="post" style="display:inline-block;">
-                            <button type="submit">Hoàn tất</button>
+                        <form th:if="${canConfirmDelivery}" th:action="@{/import/{id}/confirm-delivery(id=${import.importId})}" method="post" style="display:inline-block; margin-right: 8px;">
+                            <button type="submit">Xác nhận giao kho</button>
+                        </form>
+                        <form th:if="${canCancel}" th:action="@{/import/{id}/cancel(id=${import.importId})}" method="post" style="display:inline-block;"
+                              onsubmit="return confirm('Xác nhận từ chối/hủy đơn nhập này?');">
+                            <input type="hidden" name="reason" value="Rejected in workflow">
+                            <button type="submit">Từ chối / Hủy</button>
                         </form>
                     </div>
 
@@ -59,29 +73,77 @@
                     <div class="status-progress">
                         <div class="progress-track">
                             <div class="progress-fill"
-                                 th:style="${import.status == 'COMPLETED'} ? 'width: 100%' : (${import.status == 'PROCESSING'} ? 'width: 66%' : 'width: 33%')">
+                                 th:style="${
+                                    statusName == 'COMPLETED' ? 'width: 100%' :
+                                    (statusName == 'MANAGER_APPROVED' or statusName == 'PROCESSING') ? 'width: 75%' :
+                                    statusName == 'PARTNER_CONFIRMED' ? 'width: 50%' :
+                                    statusName == 'CREATED' ? 'width: 25%' :
+                                    'width: 0%'
+                                 }">
                             </div>
                         </div>
                     </div>
                     <div class="timeline">
-                        <div class="step" th:classappend="${import.status == 'CREATED' or import.status == 'PROCESSING' or import.status == 'COMPLETED'} ? ' completed'">
+                        <div class="step" th:classappend="${statusName == 'CREATED' or statusName == 'PARTNER_CONFIRMED' or statusName == 'MANAGER_APPROVED' or statusName == 'PROCESSING' or statusName == 'COMPLETED'} ? ' completed'">
                             <div class="circle"></div>
                             <p>Tạo đơn</p>
                         </div>
                         <div class="line"></div>
-                        <div class="step" th:classappend="${import.status == 'PROCESSING' or import.status == 'COMPLETED'} ? ' completed'">
+                        <div class="step" th:classappend="${statusName == 'PARTNER_CONFIRMED' or statusName == 'MANAGER_APPROVED' or statusName == 'PROCESSING' or statusName == 'COMPLETED'} ? ' completed'">
                             <div class="circle"></div>
-                            <p>Đã duyệt</p>
+                            <p>Đối tác lưu HSD</p>
                         </div>
                         <div class="line"></div>
-                        <div class="step" th:classappend="${import.status == 'COMPLETED'} ? ' completed'">
+                        <div class="step" th:classappend="${statusName == 'MANAGER_APPROVED' or statusName == 'PROCESSING' or statusName == 'COMPLETED'} ? ' completed'">
                             <div class="circle"></div>
-                            <p>Hoàn tất</p>
+                            <p>Quản lý phê duyệt</p>
+                        </div>
+                        <div class="line"></div>
+                        <div class="step" th:classappend="${statusName == 'COMPLETED'} ? ' completed'">
+                            <div class="circle"></div>
+                            <p>Xác nhận giao kho</p>
                         </div>
                     </div>
 
                     <h3>Danh sách sản phẩm nhập</h3>
-                    <table class="table table-products">
+                    <form th:if="${canPartnerSubmitExpiry}" th:action="@{/import/{id}/partner-expiry(id=${import.importId})}" method="post">
+                        <table class="table table-products">
+                            <thead>
+                            <tr>
+                                <th>Ảnh</th>
+                                <th>Mã SP</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Số lượng</th>
+                                <th>Đơn vị</th>
+                                <th>Mã lô</th>
+                                <th>Hạn sử dụng</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="detail : ${details}">
+                                <td>
+                                    <img class="product-thumb"
+                                         th:src="${detail.product.imagePath != null and !#strings.isEmpty(detail.product.imagePath)} ? ${detail.product.imagePath} : '/images/products/default.svg'"
+                                         th:alt="${detail.product.productName}">
+                                </td>
+                                <td th:text="${detail.product.productCode}"></td>
+                                <td th:text="${detail.product.productName}"></td>
+                                <td th:text="${detail.quantity}"></td>
+                                <td th:text="${detail.unit}"></td>
+                                <td th:text="${detail.batchCode}"></td>
+                                <td>
+                                    <input type="hidden" name="detailIds" th:value="${detail.importDetailId}">
+                                    <input type="date" name="expiryDates" th:value="${detail.expiryDate}" required>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(details)}">
+                                <td colspan="7" class="empty">Chưa có sản phẩm</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <button type="submit">Lưu hạn sử dụng</button>
+                    </form>
+                    <table class="table table-products" th:if="${!canPartnerSubmitExpiry}">
                         <thead>
                         <tr>
                             <th>Ảnh</th>
@@ -90,6 +152,7 @@
                             <th>Số lượng</th>
                             <th>Đơn vị</th>
                             <th>Mã lô</th>
+                            <th>Hạn sử dụng</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -104,9 +167,10 @@
                             <td th:text="${detail.quantity}"></td>
                             <td th:text="${detail.unit}"></td>
                             <td th:text="${detail.batchCode}"></td>
+                            <td th:text="${detail.expiryDate != null ? detail.expiryDate : '-'}"></td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(details)}">
-                            <td colspan="6" class="empty">Chưa có sản phẩm</td>
+                            <td colspan="7" class="empty">Chưa có sản phẩm</td>
                         </tr>
                         </tbody>
                     </table>
