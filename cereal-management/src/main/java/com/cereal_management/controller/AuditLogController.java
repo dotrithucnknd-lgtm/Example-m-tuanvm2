@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -32,6 +33,8 @@ import com.cereal_management.service.AuditLogService;
 @PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER')")
 public class AuditLogController {
 
+    private static final int PAGE_SIZE = 10;
+
     private final AuditLogService auditLogService;
 
     public AuditLogController(AuditLogService auditLogService) {
@@ -47,10 +50,11 @@ public class AuditLogController {
             @RequestParam(required = false) String action,
             @RequestParam(required = false) String entityName,
             @RequestParam(defaultValue = "false") boolean warningOnly,
+            @RequestParam(defaultValue = "0") int page,
             Model model,
             HttpServletRequest request
     ) {
-        List<AuditLog> auditLogs = auditLogService.getAuditLogs(
+        List<AuditLog> filteredAuditLogs = auditLogService.getAuditLogs(
                 logDate,
                 fromDate,
                 toDate,
@@ -59,7 +63,19 @@ public class AuditLogController {
                 entityName,
                 warningOnly
         );
-        long warningCount = auditLogs.stream().filter(this::isWarningActive).count();
+        long warningCount = filteredAuditLogs.stream().filter(this::isWarningActive).count();
+        int safePage = Math.max(page, 0);
+        int totalItems = filteredAuditLogs.size();
+        int totalPages = Math.max(1, (int) Math.ceil((double) totalItems / PAGE_SIZE));
+        if (safePage >= totalPages) {
+            safePage = totalPages - 1;
+        }
+
+        int fromIndex = safePage * PAGE_SIZE;
+        int toIndex = Math.min(fromIndex + PAGE_SIZE, totalItems);
+        List<AuditLog> auditLogs = fromIndex >= totalItems
+                ? Collections.emptyList()
+                : filteredAuditLogs.subList(fromIndex, toIndex);
 
         model.addAttribute("auditLogs", auditLogs);
         model.addAttribute("warningCount", warningCount);
@@ -70,6 +86,12 @@ public class AuditLogController {
         model.addAttribute("action", action);
         model.addAttribute("entityName", entityName);
         model.addAttribute("warningOnly", warningOnly);
+        model.addAttribute("currentPage", safePage);
+        model.addAttribute("pageSize", PAGE_SIZE);
+        model.addAttribute("totalItems", totalItems);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("hasPrevious", safePage > 0);
+        model.addAttribute("hasNext", safePage + 1 < totalPages);
         model.addAttribute("currentUrl", buildCurrentUrl(request));
         return "audit-logs";
     }

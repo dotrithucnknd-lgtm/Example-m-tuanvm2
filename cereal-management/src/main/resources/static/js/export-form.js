@@ -34,6 +34,8 @@
         destinationCountrySelect.value = "VN";
     }
 
+    var partnerFilter = createPartnerBloomFilter(partnerSelect);
+
     renderStep();
     bindStepTabs();
     bindMasterPrefill();
@@ -178,6 +180,9 @@
 
         inputs.forEach(function (input) {
             input.addEventListener("change", function () {
+                if (input === partnerSelect) {
+                    validatePartnerSelection(partnerSelect, partnerFilter);
+                }
                 renderReviewIfActive();
             });
         });
@@ -192,6 +197,9 @@
                     alert("Vui lòng nhập đầy đủ các trường bắt buộc ở bước Thông tin chung.");
                     return false;
                 }
+            }
+            if (!validatePartnerSelection(partnerSelect, partnerFilter)) {
+                return false;
             }
             return true;
         }
@@ -376,6 +384,109 @@
             }
         }
         return true;
+    }
+
+    function validatePartnerSelection(partnerSelect, partnerFilter) {
+        if (!partnerSelect || !partnerSelect.value) {
+            return true;
+        }
+
+        var selected = partnerSelect.options[partnerSelect.selectedIndex];
+        var partnerName = selected ? (selected.getAttribute("data-name") || selected.textContent || "") : "";
+        var isValid = !!partnerFilter && partnerFilter.validate(partnerName);
+
+        partnerSelect.setCustomValidity(isValid ? "" : "Nhà cung cấp không hợp lệ hoặc không còn hoạt động.");
+        if (!isValid) {
+            partnerSelect.reportValidity();
+        }
+        return isValid;
+    }
+
+    function createPartnerBloomFilter(partnerSelect) {
+        var partnerNames = [];
+        if (partnerSelect) {
+            Array.prototype.forEach.call(partnerSelect.options, function (option) {
+                if (!option.value) {
+                    return;
+                }
+                var partnerName = option.getAttribute("data-name") || option.textContent || "";
+                var normalized = normalizePartnerName(partnerName);
+                if (normalized) {
+                    partnerNames.push(normalized);
+                }
+            });
+        }
+
+        var uniqueNames = Array.from(new Set(partnerNames));
+        var bitSize = Math.max(1, Math.ceil((Math.max(1, uniqueNames.length) * -Math.log(0.01)) / (Math.log(2) * Math.log(2))));
+        var hashFunctions = Math.max(1, Math.ceil((bitSize / Math.max(1, uniqueNames.length)) * Math.log(2)));
+        var bits = new Uint8Array(bitSize);
+
+        uniqueNames.forEach(function (name) {
+            addToBloom(bits, bitSize, hashFunctions, name);
+        });
+
+        return {
+            validate: function (value) {
+                var normalized = normalizePartnerName(value);
+                if (!normalized) {
+                    return false;
+                }
+                if (!mightContain(bits, bitSize, hashFunctions, normalized)) {
+                    return false;
+                }
+                return uniqueNames.indexOf(normalized) !== -1;
+            }
+        };
+    }
+
+    function normalizePartnerName(value) {
+        if (!value) {
+            return null;
+        }
+        var normalized = String(value).trim().toLowerCase();
+        if (!normalized) {
+            return null;
+        }
+        if (normalized.normalize) {
+            normalized = normalized.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+        normalized = normalized.replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ");
+        return normalized || null;
+    }
+
+    function addToBloom(bits, bitSize, hashFunctions, value) {
+        for (var i = 0; i < hashFunctions; i++) {
+            bits[indexFor(value, i, bitSize)] = 1;
+        }
+    }
+
+    function mightContain(bits, bitSize, hashFunctions, value) {
+        for (var i = 0; i < hashFunctions; i++) {
+            if (!bits[indexFor(value, i, bitSize)]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function indexFor(value, iteration, bitSize) {
+        var h1 = stringHash(value);
+        var h2 = rotateLeft(h1, 16) ^ 0x5bd1e995;
+        var combined = (h1 >>> 0) + (iteration * (h2 >>> 0));
+        return (combined & 0x7fffffff) % bitSize;
+    }
+
+    function stringHash(value) {
+        var hash = 0;
+        for (var i = 0; i < value.length; i++) {
+            hash = ((hash * 31) + value.charCodeAt(i)) | 0;
+        }
+        return hash;
+    }
+
+    function rotateLeft(value, bits) {
+        return (value << bits) | (value >>> (32 - bits));
     }
 
     function getSelectedText(select) {

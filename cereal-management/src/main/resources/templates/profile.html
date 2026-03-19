@@ -27,19 +27,11 @@
                                 aria-haspopup="dialog"
                                 aria-controls="avatarModal">
                             <img th:src="${avatarUrl}" alt="Ảnh đại diện">
-                            <div class="avatar-hover-actions" aria-hidden="true">
-                                <button type="button" class="avatar-action" data-avatar-action="change">Đổi ảnh</button>
-                                <a class="avatar-action"
-                                   data-avatar-action="view"
-                                   th:href="${avatarUrl}"
-                                   target="_blank"
-                                   rel="noopener">Xem ảnh</a>
-                            </div>
                         </button>
                         <div class="profile-text">
                             <h1 class="page-title">Hồ sơ cá nhân</h1>
                             <p class="profile-subtitle">Quản lý thông tin tài khoản và bảo mật.</p>
-                            <div class="profile-meta">Ảnh đại diện (tuỳ chọn)</div>
+                            <div class="profile-meta">Ảnh đại diện</div>
                         </div>
                     </div>
                     <div class="profile-actions">
@@ -88,15 +80,6 @@
                             <strong th:text="${(user == null || user.createdAt == null) ? '-' : #temporals.format(user.createdAt, 'dd/MM/yyyy HH:mm')}">-</strong>
                         </div>
                     </div>
-
-                    <div class="card security-card">
-                        <h2>Bảo mật</h2>
-                        <p>Đổi mật khẩu định kỳ và không chia sẻ thông tin đăng nhập.</p>
-                        <div class="security-actions">
-                            <a class="btn btn-primary" th:href="@{/change-password}">Đổi mật khẩu</a>
-                            <a class="btn btn-secondary" th:href="@{/logout}">Đăng xuất</a>
-                        </div>
-                    </div>
                 </section>
             </div>
         </div>
@@ -108,7 +91,7 @@
     <div class="avatar-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="avatarModalTitle">
         <button type="button" class="modal-close" data-close aria-label="Đóng">×</button>
         <h2 id="avatarModalTitle">Ảnh đại diện</h2>
-        <p class="modal-note">Tuỳ chọn. Hỗ trợ JPG/PNG/WebP, tối đa 10MB.</p>
+        <p class="modal-note">Tải ảnh JPG/PNG/WebP, tối đa 10MB.</p>
         <div class="modal-preview">
             <img data-avatar-preview th:src="${avatarUrl}" alt="Xem trước ảnh đại diện">
         </div>

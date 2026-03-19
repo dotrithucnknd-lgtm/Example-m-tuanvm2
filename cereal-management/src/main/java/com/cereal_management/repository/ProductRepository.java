@@ -56,10 +56,11 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
               AND (:status IS NULL OR :status = '' OR p.status = :status)
             ORDER BY p.productName ASC
             """)
-    List<Product> searchApprovedProducts(
+    Page<Product> searchApprovedProducts(
             @Param("search") String search,
             @Param("category") String category,
-            @Param("status") String status
+            @Param("status") String status,
+            Pageable pageable
     );
 
     @Query("""

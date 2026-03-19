@@ -1,6 +1,8 @@
 package com.cereal_management.controller;
 
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.cereal_management.dto.NotificationView;
 import com.cereal_management.model.Notification;
 import com.cereal_management.model.NotificationType;
 import com.cereal_management.service.NotificationService;
@@ -17,6 +20,8 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
 public class NotificationController {
+
+    private static final int PAGE_SIZE = 10;
 
     private final NotificationService notificationService;
     public NotificationController(
@@ -32,15 +37,30 @@ public class NotificationController {
             @RequestParam(required = false) NotificationType type,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page,
             HttpServletRequest request,
             Model model
     ) {
         notificationService.ensureAuditWarningDigest();
+        List<NotificationView> allNotifications = notificationService.getNotificationViews(
+                fromDate, toDate, type, keyword, status
+        );
+        int safePage = Math.max(page, 0);
+        int totalItems = allNotifications.size();
+        int totalPages = Math.max(1, (int) Math.ceil((double) totalItems / PAGE_SIZE));
+        if (safePage >= totalPages) {
+            safePage = totalPages - 1;
+        }
+
+        int fromIndex = safePage * PAGE_SIZE;
+        int toIndex = Math.min(fromIndex + PAGE_SIZE, totalItems);
+        List<NotificationView> notifications = fromIndex >= totalItems
+                ? Collections.emptyList()
+                : allNotifications.subList(fromIndex, toIndex);
+
         model.addAttribute(
                 "notifications",
-                notificationService.getNotificationViews(
-                        fromDate, toDate, type, keyword, status
-                )
+                notifications
         );
         model.addAttribute("types", NotificationType.values());
         model.addAttribute("fromDate", fromDate);
@@ -48,6 +68,12 @@ public class NotificationController {
         model.addAttribute("type", type);
         model.addAttribute("keyword", keyword);
         model.addAttribute("status", status);
+        model.addAttribute("currentPage", safePage);
+        model.addAttribute("pageSize", PAGE_SIZE);
+        model.addAttribute("totalItems", totalItems);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("hasPrevious", safePage > 0);
+        model.addAttribute("hasNext", safePage + 1 < totalPages);
         model.addAttribute("currentUrl", buildCurrentUrl(request));
 
         return "notifications";

@@ -13,6 +13,8 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -36,6 +38,8 @@ import com.cereal_management.service.CountryService;
 
 @Controller
 public class ProductController {
+
+    private static final int PUBLIC_PRODUCT_PAGE_SIZE = 12;
 
     @Autowired
     private ProductRepository productRepository;
@@ -76,13 +80,20 @@ public class ProductController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page,
             Authentication authentication,
             Model model) {
-        List<Product> approvedProducts = productRepository.searchApprovedProducts(search, category, status);
+        int safePage = Math.max(page, 0);
+        Page<Product> approvedProducts = productRepository.searchApprovedProducts(
+                search,
+                category,
+                status,
+                PageRequest.of(safePage, PUBLIC_PRODUCT_PAGE_SIZE)
+        );
         boolean isManager = hasRole(authentication, "ROLE_WAREHOUSE_MANAGER");
         boolean isStaff = hasRole(authentication, "ROLE_WAREHOUSE_STAFF");
         boolean isAdmin = hasRole(authentication, "ROLE_ADMIN");
-        model.addAttribute("listProducts", approvedProducts != null ? approvedProducts : new ArrayList<>());
+        model.addAttribute("listProducts", approvedProducts != null ? approvedProducts.getContent() : new ArrayList<>());
         model.addAttribute("title", "Danh Sách Sản Phẩm");
         model.addAttribute("isManager", !isAdmin && isManager);
         model.addAttribute("canAddProduct", !isAdmin && (isManager || isStaff));
@@ -91,6 +102,9 @@ public class ProductController {
         model.addAttribute("search", search);
         model.addAttribute("category", category);
         model.addAttribute("status", status);
+        model.addAttribute("currentPage", safePage);
+        model.addAttribute("totalPages", approvedProducts == null ? 1 : Math.max(approvedProducts.getTotalPages(), 1));
+        model.addAttribute("totalItems", approvedProducts == null ? 0 : approvedProducts.getTotalElements());
         return "publicProduct";
     }
 

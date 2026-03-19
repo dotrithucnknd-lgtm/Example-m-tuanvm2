@@ -37,6 +37,7 @@ import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ImportService;
 import com.cereal_management.service.NotificationService;
+import com.cereal_management.service.PartnerBloomFilterService;
 import com.cereal_management.service.TransactionAnomalyService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -72,6 +73,9 @@ public class ImportController {
 
     @Autowired
     private NotificationService notificationService;
+
+    @Autowired
+    private PartnerBloomFilterService partnerBloomFilterService;
 
     @Autowired
     private TransactionAnomalyService transactionAnomalyService;
@@ -202,6 +206,7 @@ public class ImportController {
                 redirectAttributes.addFlashAttribute("error", "Partner khong ton tai.");
                 return "redirect:/import";
             }
+            partnerBloomFilterService.validatePartnerName(partner.getPartnerName());
 
             String receiverValue = null;
             if (receivedByUserId != null) {
@@ -240,15 +245,16 @@ public class ImportController {
             try {
                 int totalQuantity = calculateTotalQuantity(quantities, productIds.length);
                 String warning = transactionAnomalyService.buildImportWarning(totalQuantity);
-                String newValue = String.format(
-                        "invoice=%s; supplier=%s; warehouseId=%s; status=%s; itemCount=%d; totalQuantity=%d%s",
+                String newValue = formatImportAuditValue(
                         savedImport.getInvoiceNumber(),
                         savedImport.getSupplierName(),
-                        warehouse.getWarehouseId(),
-                        savedImport.getStatus(),
+                        warehouse == null ? null : warehouse.getWarehouseId(),
+                        savedImport.getStatus() == null ? null : savedImport.getStatus().name(),
                         productIds.length,
                         totalQuantity,
-                        warning == null ? "" : "; warning=" + warning
+                        null,
+                        null,
+                        warning
                 );
                 auditLogService.createForCurrentUser(
                         "CREATE",
@@ -361,6 +367,7 @@ public class ImportController {
                 redirectAttributes.addFlashAttribute("error", "Thong tin cap nhat khong hop le.");
                 return "redirect:/import/" + importId + "/edit";
             }
+            partnerBloomFilterService.validatePartnerName(partner.getPartnerName());
 
             String receiverValue = null;
             if (receivedByUserId != null) {
@@ -368,13 +375,16 @@ public class ImportController {
                 receiverValue = receiver == null ? null : receiver.getUsername();
             }
 
-            String oldValue = String.format(
-                    "invoice=%s; supplier=%s; warehouseId=%s; importDate=%s; receiveDate=%s",
+            String oldValue = formatImportAuditValue(
                     existingImport.getInvoiceNumber(),
                     existingImport.getSupplierName(),
                     existingImport.getWarehouse() == null ? null : existingImport.getWarehouse().getWarehouseId(),
+                    null,
+                    null,
+                    null,
                     existingImport.getImportDate(),
-                    existingImport.getReceiveDate()
+                    existingImport.getReceiveDate(),
+                    null
             );
 
             existingImport.setWarehouse(warehouse);
@@ -388,13 +398,16 @@ public class ImportController {
             redirectAttributes.addFlashAttribute("success", "Cap nhat don nhap thanh cong.");
 
             try {
-                String newValue = String.format(
-                        "invoice=%s; supplier=%s; warehouseId=%s; importDate=%s; receiveDate=%s",
+                String newValue = formatImportAuditValue(
                         updated.getInvoiceNumber(),
                         updated.getSupplierName(),
                         updated.getWarehouse() == null ? null : updated.getWarehouse().getWarehouseId(),
+                        null,
+                        null,
+                        null,
                         updated.getImportDate(),
-                        updated.getReceiveDate()
+                        updated.getReceiveDate(),
+                        null
                 );
                 auditLogService.createForCurrentUser(
                         "UPDATE",
@@ -562,11 +575,16 @@ public class ImportController {
             Import existingImport = importService.getImportById(importId);
             String oldValue = null;
             if (existingImport != null) {
-                oldValue = String.format(
-                        "invoice=%s; supplier=%s; warehouseId=%s",
+                oldValue = formatImportAuditValue(
                         existingImport.getInvoiceNumber(),
                         existingImport.getSupplierName(),
-                        existingImport.getWarehouse() == null ? null : existingImport.getWarehouse().getWarehouseId()
+                        existingImport.getWarehouse() == null ? null : existingImport.getWarehouse().getWarehouseId(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
                 );
             }
 
@@ -623,6 +641,48 @@ public class ImportController {
             }
         }
         return total;
+    }
+
+    private String formatImportAuditValue(
+            String invoiceNumber,
+            String supplierName,
+            Long warehouseId,
+            String status,
+            Integer itemCount,
+            Integer totalQuantity,
+            LocalDate importDate,
+            LocalDate receiveDate,
+            String warning
+    ) {
+        List<String> lines = new ArrayList<>();
+        lines.add("So hoa don: " + safeAuditValue(invoiceNumber));
+        lines.add("Nha cung cap: " + safeAuditValue(supplierName));
+        lines.add("Kho ID: " + safeAuditValue(warehouseId));
+
+        if (status != null && !status.isBlank()) {
+            lines.add("Trang thai: " + status);
+        }
+        if (itemCount != null) {
+            lines.add("So mat hang: " + itemCount);
+        }
+        if (totalQuantity != null) {
+            lines.add("Tong so luong: " + totalQuantity);
+        }
+        if (importDate != null) {
+            lines.add("Ngay nhap: " + importDate);
+        }
+        if (receiveDate != null) {
+            lines.add("Ngay nhan: " + receiveDate);
+        }
+        if (warning != null && !warning.isBlank()) {
+            lines.add("warning=" + warning);
+        }
+
+        return String.join("\n", lines);
+    }
+
+    private String safeAuditValue(Object value) {
+        return value == null ? "-" : value.toString();
     }
 
     private boolean hasRole(Authentication authentication, String role) {

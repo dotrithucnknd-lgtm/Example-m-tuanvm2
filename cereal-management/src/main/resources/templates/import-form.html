@@ -36,9 +36,13 @@
                 </label>
                 <label class="efc-field">
                     <span>Đối tác</span>
-                    <select name="partnerId" required>
+                    <select id="partnerId" name="partnerId" required>
                         <option value="">Chọn đối tác</option>
-                        <option th:each="p : ${partners}" th:value="${p.partnerId}" th:text="${p.partnerName}"></option>
+                        <option th:each="p : ${partners}"
+                                th:value="${p.partnerId}"
+                                th:text="${p.partnerName}"
+                                th:data-name="${p.partnerName}"
+                                th:data-status="${p.status}"></option>
                     </select>
                 </label>
                 <label class="efc-field">

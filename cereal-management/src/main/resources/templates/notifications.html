@@ -16,92 +16,103 @@
         <div th:replace="fragments/sidebar :: sidebar"></div>
         <div class="dashboard-content">
             <div class="container">
-        <section class="noti-head">
-            <h1>Thông báo</h1>
-            <p>Theo dõi cảnh báo hệ thống và điều kiện thời tiết.</p>
-        </section>
+                <div class="alert success" th:if="${success}" th:text="${success}"></div>
+                <div class="alert error" th:if="${error}" th:text="${error}"></div>
 
-        <div class="alert success" th:if="${success}" th:text="${success}"></div>
-        <div class="alert error" th:if="${error}" th:text="${error}"></div>
-
-        <section class="weather-mini">
-            <div class="item">
-                <span>Nhiệt độ</span>
-                <strong id="temp">--</strong>
-            </div>
-            <div class="item">
-                <span>Độ ẩm</span>
-                <strong id="humidity">--</strong>
-            </div>
-            <div class="item">
-                <span>Lượng mưa</span>
-                <strong id="rain">--</strong>
-            </div>
-            <div class="item">
-                <span>Trạng thái</span>
-                <strong id="rainStatus">--</strong>
-            </div>
-        </section>
-
-        <section class="noti-panel">
-            <form class="filter-form" method="get" th:action="@{/notifications}">
-                <input type="date" name="fromDate" th:value="${fromDate}">
-                <input type="date" name="toDate" th:value="${toDate}">
-                <select name="type">
-                    <option value="">Tất cả loại</option>
-                    <option th:each="t : ${types}" th:value="${t}" th:text="${t}"
-                            th:selected="${type != null and type.name() == t.name()}"></option>
-                </select>
-                <select name="status">
-                    <option value="">Tất cả trạng thái</option>
-                    <option value="OPEN" th:selected="${status == 'OPEN'}">Chưa đọc</option>
-                    <option value="READ" th:selected="${status == 'READ'}">Đã đọc</option>
-                    <option value="PROCESSED" th:selected="${status == 'PROCESSED'}">Đã xử lý</option>
-                </select>
-                <input type="text" name="keyword" placeholder="Tìm theo tiêu đề/nội dung"
-                       th:value="${keyword}">
-                <button type="submit" class="btn-filter"><i class="fas fa-filter"></i> Lọc</button>
-            </form>
-        </section>
-
-        <section class="noti-list">
-            <article class="noti-card"
-                     th:each="row : ${notifications}"
-                     th:classappend="${row.notification.type.name() == 'CRITICAL'} ? ' critical' :
-                     (${row.notification.type.name() == 'MANAGEMENT'} ? ' management' : ' system')">
-                <div class="top">
-                    <h3 th:text="${row.notification.title}">Tiêu đề</h3>
-                    <div class="chip-group">
-                        <span class="chip" th:text="${row.notification.type}">SYSTEM</span>
-                        <span class="chip chip-status"
-                              th:classappend="${row.notification.status == 'PROCESSED'} ? ' processed' :
-                                              (${row.notification.status == 'READ'} ? ' read' : ' open')"
-                              th:text="${row.notification.status != null ? row.notification.status : 'OPEN'}">OPEN</span>
+                <section class="weather-mini">
+                    <div class="item">
+                        <span>Nhiệt độ</span>
+                        <strong id="temp">--</strong>
                     </div>
-                </div>
-                <p class="content" th:text="${row.notification.content}">Nội dung</p>
+                    <div class="item">
+                        <span>Độ ẩm</span>
+                        <strong id="humidity">--</strong>
+                    </div>
+                    <div class="item">
+                        <span>Lượng mưa</span>
+                        <strong id="rain">--</strong>
+                    </div>
+                    <div class="item">
+                        <span>Trạng thái</span>
+                        <strong id="rainStatus">--</strong>
+                    </div>
+                </section>
 
-                <small th:text="${#temporals.format(row.notification.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</small>
-                <div class="noti-actions">
-                    <form method="post"
-                          th:if="${row.notification.status == null or row.notification.status == 'OPEN'}"
-                          th:action="@{/notifications/{id}/read(id=${row.notification.id})}">
-                        <input type="hidden" name="redirectTo" th:value="${currentUrl}">
-                        <button type="submit" class="btn-ghost">Đã đọc</button>
+                <section class="noti-panel">
+                    <form class="filter-form" method="get" th:action="@{/notifications}">
+                        <input type="date" name="fromDate" th:value="${fromDate}">
+                        <input type="date" name="toDate" th:value="${toDate}">
+                        <input type="hidden" name="page" value="0">
+                        <select name="type">
+                            <option value="">Tất cả loại</option>
+                            <option th:each="t : ${types}" th:value="${t}" th:text="${t}"
+                                    th:selected="${type != null and type.name() == t.name()}"></option>
+                        </select>
+                        <select name="status">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="OPEN" th:selected="${status == 'OPEN'}">Chưa đọc</option>
+                            <option value="READ" th:selected="${status == 'READ'}">Đã đọc</option>
+                            <option value="PROCESSED" th:selected="${status == 'PROCESSED'}">Đã xử lý</option>
+                        </select>
+                        <input type="text" name="keyword" placeholder="Tìm theo tiêu đề/nội dung"
+                               th:value="${keyword}">
+                        <button type="submit" class="btn-filter"><i class="fas fa-filter"></i> Lọc</button>
                     </form>
-                    <form method="post"
-                          th:if="${row.notification.status == null or row.notification.status != 'PROCESSED'}"
-                          th:action="@{/notifications/{id}/process(id=${row.notification.id})}">
-                        <input type="hidden" name="redirectTo" th:value="${currentUrl}">
-                        <button type="submit" class="btn-ghost primary">Đã xử lý</button>
-                    </form>
-                </div>
-            </article>
+                </section>
 
-            <div class="empty" th:if="${#lists.isEmpty(notifications)}">
-                Không có thông báo nào theo bộ lọc hiện tại.
-            </div>
-        </section>
+                <section class="noti-list">
+                    <article class="noti-card"
+                             th:each="row : ${notifications}"
+                             th:classappend="${row.notification.type.name() == 'CRITICAL'} ? ' critical' :
+                             (${row.notification.type.name() == 'MANAGEMENT'} ? ' management' : ' system')">
+                        <div class="top">
+                            <h3 th:text="${row.notification.title}">Tiêu đề</h3>
+                            <div class="chip-group">
+                                <span class="chip" th:text="${row.notification.type}">SYSTEM</span>
+                                <span class="chip chip-status"
+                                      th:classappend="${row.notification.status == 'PROCESSED'} ? ' processed' :
+                                                      (${row.notification.status == 'READ'} ? ' read' : ' open')"
+                                      th:text="${row.notification.status != null ? row.notification.status : 'OPEN'}">OPEN</span>
+                            </div>
+                        </div>
+                        <p class="content" th:text="${row.notification.content}">Nội dung</p>
+
+                        <small th:text="${#temporals.format(row.notification.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</small>
+                        <div class="noti-actions">
+                            <form method="post"
+                                  th:if="${row.notification.status == null or row.notification.status == 'OPEN'}"
+                                  th:action="@{/notifications/{id}/read(id=${row.notification.id})}">
+                                <input type="hidden" name="redirectTo" th:value="${currentUrl}">
+                                <button type="submit" class="btn-ghost">Đã đọc</button>
+                            </form>
+                            <form method="post"
+                                  th:if="${row.notification.status == null or row.notification.status != 'PROCESSED'}"
+                                  th:action="@{/notifications/{id}/process(id=${row.notification.id})}">
+                                <input type="hidden" name="redirectTo" th:value="${currentUrl}">
+                                <button type="submit" class="btn-ghost primary">Đã xử lý</button>
+                            </form>
+                        </div>
+                    </article>
+
+                    <div class="empty" th:if="${#lists.isEmpty(notifications)}">
+                        Không có thông báo nào theo bộ lọc hiện tại.
+                    </div>
+                </section>
+
+                <nav class="noti-pagination" th:if="${totalPages > 1}">
+                    <a class="page-link"
+                       th:if="${hasPrevious}"
+                       th:href="@{/notifications(page=${currentPage - 1}, fromDate=${fromDate}, toDate=${toDate}, type=${type}, keyword=${keyword}, status=${status})}">Trước</a>
+                    <span class="page-link disabled" th:unless="${hasPrevious}">Trước</span>
+                    <span class="page-summary">
+                        Trang <strong th:text="${currentPage + 1}">1</strong> / <strong th:text="${totalPages}">1</strong>
+                        <span th:text="${'(Tổng ' + totalItems + ' thông báo)'}">(Tổng 0 thông báo)</span>
+                    </span>
+                    <a class="page-link"
+                       th:if="${hasNext}"
+                       th:href="@{/notifications(page=${currentPage + 1}, fromDate=${fromDate}, toDate=${toDate}, type=${type}, keyword=${keyword}, status=${status})}">Sau</a>
+                    <span class="page-link disabled" th:unless="${hasNext}">Sau</span>
+                </nav>
             </div>
         </div>
     </div>
