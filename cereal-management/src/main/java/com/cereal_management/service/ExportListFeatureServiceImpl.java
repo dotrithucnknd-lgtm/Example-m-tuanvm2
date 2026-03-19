@@ -221,6 +221,9 @@ public class ExportListFeatureServiceImpl implements ExportListFeatureService {
         if (status == ExportStatus.PENDING_APPROVAL) {
             return "Duyệt";
         }
+        if (status == ExportStatus.PENDING_IMPORT) {
+            return "Cho nhap hang";
+        }
         if (status == ExportStatus.APPROVED) {
             return "Xuất kho";
         }

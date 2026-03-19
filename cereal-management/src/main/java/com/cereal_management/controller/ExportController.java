@@ -393,6 +393,7 @@ public class ExportController {
         Map<String, String> labels = new LinkedHashMap<>();
         labels.put(ExportStatus.DRAFT.name(), "Bản nháp");
         labels.put(ExportStatus.PENDING_APPROVAL.name(), "Chờ duyệt");
+        labels.put(ExportStatus.PENDING_IMPORT.name(), "Cho nhap hang");
         labels.put(ExportStatus.APPROVED.name(), "Chờ xuất kho");
         labels.put(ExportStatus.READY_TO_SHIP.name(), "Chờ xuất kho");
         labels.put(ExportStatus.IN_TRANSIT.name(), "Chờ xuất kho");

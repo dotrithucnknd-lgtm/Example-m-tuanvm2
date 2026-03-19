@@ -496,6 +496,7 @@ public class ExportListController {
         return switch (status) {
             case DRAFT -> "Bản nháp";
             case PENDING_APPROVAL -> "Chờ duyệt";
+            case PENDING_IMPORT -> "Cho nhap hang";
             case APPROVED -> "Chờ xuất kho";
             case READY_TO_SHIP -> "Chờ xuất kho";
             case IN_TRANSIT -> "Chờ xuất kho";
@@ -516,6 +517,7 @@ public class ExportListController {
         return List.of(
                 ExportStatus.DRAFT,
                 ExportStatus.PENDING_APPROVAL,
+                ExportStatus.PENDING_IMPORT,
                 ExportStatus.APPROVED,
                 ExportStatus.COMPLETED,
                 ExportStatus.CANCELLED

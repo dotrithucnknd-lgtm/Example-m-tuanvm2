@@ -55,4 +55,6 @@ public interface ExportOrderRepository extends JpaRepository<ExportOrder, Long>,
             LocalDateTime startDateTime,
             LocalDateTime endDateTimeExclusive
     );
+
+    List<ExportOrder> findByStatusAndWarehouseId(ExportStatus status, Long warehouseId);
 }

@@ -59,6 +59,7 @@ public class ExportManagementServiceImpl implements ExportManagementService {
                 + rawStatusCounts.getOrDefault(ExportStatus.IN_TRANSIT, 0L);
         summary.getStatusCounts().put(ExportStatus.DRAFT.name(), rawStatusCounts.getOrDefault(ExportStatus.DRAFT, 0L));
         summary.getStatusCounts().put(ExportStatus.PENDING_APPROVAL.name(), rawStatusCounts.getOrDefault(ExportStatus.PENDING_APPROVAL, 0L));
+        summary.getStatusCounts().put(ExportStatus.PENDING_IMPORT.name(), rawStatusCounts.getOrDefault(ExportStatus.PENDING_IMPORT, 0L));
         summary.getStatusCounts().put(ExportStatus.APPROVED.name(), approvedCount);
         summary.getStatusCounts().put(ExportStatus.COMPLETED.name(), rawStatusCounts.getOrDefault(ExportStatus.COMPLETED, 0L));
         summary.getStatusCounts().put(ExportStatus.CANCELLED.name(), rawStatusCounts.getOrDefault(ExportStatus.CANCELLED, 0L));
@@ -72,6 +73,7 @@ public class ExportManagementServiceImpl implements ExportManagementService {
         summary.setProcessingOrders(
                 exportOrderRepository.findTop8ByStatusInOrderByCreatedDateDesc(List.of(
                         ExportStatus.PENDING_APPROVAL,
+                        ExportStatus.PENDING_IMPORT,
                         ExportStatus.APPROVED,
                         ExportStatus.READY_TO_SHIP,
                         ExportStatus.IN_TRANSIT
