@@ -15,8 +15,14 @@ public class HomeController {
 
     @GetMapping("about")
     public String about(Model model) {
-        model.addAttribute("title", "Ve Chung Toi");
+        model.addAttribute("title", "Về Chúng Tôi");
         return "about";
+    }
+
+    @GetMapping("help")
+    public String help(Model model) {
+        model.addAttribute("title", "Trợ Giúp và Hỗ Trợ");
+        return "help";
     }
 
     @GetMapping("403")

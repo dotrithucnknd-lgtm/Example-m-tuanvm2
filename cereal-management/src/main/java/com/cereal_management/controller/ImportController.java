@@ -39,6 +39,7 @@ import com.cereal_management.service.ImportService;
 import com.cereal_management.service.NotificationService;
 import com.cereal_management.service.PartnerBloomFilterService;
 import com.cereal_management.service.TransactionAnomalyService;
+import com.cereal_management.service.UnitConversion;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -250,30 +251,27 @@ public class ImportController {
                     notes
             );
 
-            try {
-                int totalQuantity = calculateTotalQuantity(quantities, productIds.length);
-                String warning = transactionAnomalyService.buildImportWarning(totalQuantity);
-                String newValue = formatImportAuditValue(
-                        savedImport.getInvoiceNumber(),
-                        savedImport.getSupplierName(),
-                        warehouse == null ? null : warehouse.getWarehouseId(),
-                        savedImport.getStatus() == null ? null : savedImport.getStatus().name(),
-                        productIds.length,
-                        totalQuantity,
-                        null,
-                        null,
-                        warning
-                );
-                auditLogService.createForCurrentUser(
-                        "CREATE",
-                        "IMPORT_ORDER",
-                        savedImport.getImportId(),
-                        null,
-                        newValue,
-                        request.getRemoteAddr()
-                );
-            } catch (Exception ignored) {
-            }
+            int totalQuantity = calculateNormalizedTotalQuantity(quantities, units, productIds.length);
+            String warning = transactionAnomalyService.buildImportWarning(totalQuantity);
+            String newValue = formatImportAuditValue(
+                    savedImport.getInvoiceNumber(),
+                    savedImport.getSupplierName(),
+                    warehouse == null ? null : warehouse.getWarehouseId(),
+                    savedImport.getStatus() == null ? null : savedImport.getStatus().name(),
+                    productIds.length,
+                    totalQuantity,
+                    null,
+                    null,
+                    warning
+            );
+            auditLogService.createForCurrentUserOrThrow(
+                    "CREATE",
+                    "IMPORT_ORDER",
+                    savedImport.getImportId(),
+                    null,
+                    newValue,
+                    request.getRemoteAddr()
+            );
 
             redirectAttributes.addFlashAttribute(
                     "success",
@@ -408,28 +406,25 @@ public class ImportController {
             Import updated = importService.updateImport(existingImport);
             redirectAttributes.addFlashAttribute("success", "Cap nhat don nhap thanh cong.");
 
-            try {
-                String newValue = formatImportAuditValue(
-                        updated.getInvoiceNumber(),
-                        updated.getSupplierName(),
-                        updated.getWarehouse() == null ? null : updated.getWarehouse().getWarehouseId(),
-                        null,
-                        null,
-                        null,
-                        updated.getImportDate(),
-                        updated.getReceiveDate(),
-                        null
-                );
-                auditLogService.createForCurrentUser(
-                        "UPDATE",
-                        "IMPORT_ORDER",
-                        importId,
-                        oldValue,
-                        newValue,
-                        request.getRemoteAddr()
-                );
-            } catch (Exception ignored) {
-            }
+            String newValue = formatImportAuditValue(
+                    updated.getInvoiceNumber(),
+                    updated.getSupplierName(),
+                    updated.getWarehouse() == null ? null : updated.getWarehouse().getWarehouseId(),
+                    null,
+                    null,
+                    null,
+                    updated.getImportDate(),
+                    updated.getReceiveDate(),
+                    null
+            );
+            auditLogService.createForCurrentUserOrThrow(
+                    "UPDATE",
+                    "IMPORT_ORDER",
+                    importId,
+                    oldValue,
+                    newValue,
+                    request.getRemoteAddr()
+            );
             return "redirect:/import/list";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Loi khi cap nhat: " + e.getMessage());
@@ -504,17 +499,14 @@ public class ImportController {
             }
             Import updated = importService.submitPartnerExpiry(importId, detailIds, expiryDates);
             redirectAttributes.addFlashAttribute("success", "Doi tac da luu han su dung san pham.");
-            try {
-                auditLogService.createForCurrentUser(
-                        "PARTNER_SUBMIT_EXPIRY",
-                        "IMPORT_ORDER",
-                        importId,
-                        "status=" + (before == null ? null : before.getStatus()),
-                        "status=" + updated.getStatus(),
-                        request.getRemoteAddr()
-                );
-            } catch (Exception ignored) {
-            }
+            auditLogService.createForCurrentUserOrThrow(
+                    "PARTNER_SUBMIT_EXPIRY",
+                    "IMPORT_ORDER",
+                    importId,
+                    "status=" + (before == null ? null : before.getStatus()),
+                    "status=" + updated.getStatus(),
+                    request.getRemoteAddr()
+            );
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         } catch (Exception ex) {
@@ -533,17 +525,14 @@ public class ImportController {
             Import before = importService.getImportById(importId);
             Import updated = importService.approveImport(importId);
             redirectAttributes.addFlashAttribute("success", "Quan ly da phe duyet thong tin don nhap.");
-            try {
-                auditLogService.createForCurrentUser(
-                        "APPROVE",
-                        "IMPORT_ORDER",
-                        importId,
-                        "status=" + (before == null ? null : before.getStatus()),
-                        "status=" + updated.getStatus(),
-                        request.getRemoteAddr()
-                );
-            } catch (Exception ignored) {
-            }
+            auditLogService.createForCurrentUserOrThrow(
+                    "APPROVE",
+                    "IMPORT_ORDER",
+                    importId,
+                    "status=" + (before == null ? null : before.getStatus()),
+                    "status=" + updated.getStatus(),
+                    request.getRemoteAddr()
+            );
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
             notificationService.createJobFailureAlert(
@@ -578,17 +567,14 @@ public class ImportController {
             String username = authentication == null ? null : authentication.getName();
             Import updated = importService.completeImport(importId, username);
             redirectAttributes.addFlashAttribute("success", "Xac nhan hang da giao den kho va cap nhat ton kho thanh cong.");
-            try {
-                auditLogService.createForCurrentUser(
-                        "CONFIRM_DELIVERY",
-                        "IMPORT_ORDER",
-                        importId,
-                        "status=" + (before == null ? null : before.getStatus()),
-                        "status=" + updated.getStatus(),
-                        request.getRemoteAddr()
-                );
-            } catch (Exception ignored) {
-            }
+            auditLogService.createForCurrentUserOrThrow(
+                    "CONFIRM_DELIVERY",
+                    "IMPORT_ORDER",
+                    importId,
+                    "status=" + (before == null ? null : before.getStatus()),
+                    "status=" + updated.getStatus(),
+                    request.getRemoteAddr()
+            );
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
             notificationService.createJobFailureAlert(
@@ -636,17 +622,14 @@ public class ImportController {
             }
             Import updated = importService.cancelImport(importId);
             redirectAttributes.addFlashAttribute("success", "Don nhap da chuyen sang trang thai CANCELLED.");
-            try {
-                auditLogService.createForCurrentUser(
-                        "CANCEL",
-                        "IMPORT_ORDER",
-                        importId,
-                        "status=" + before.getStatus(),
-                        "status=" + updated.getStatus() + (reason == null || reason.isBlank() ? "" : "; reason=" + reason.trim()),
-                        request.getRemoteAddr()
-                );
-            } catch (Exception ignored) {
-            }
+            auditLogService.createForCurrentUserOrThrow(
+                    "CANCEL",
+                    "IMPORT_ORDER",
+                    importId,
+                    "status=" + before.getStatus(),
+                    "status=" + updated.getStatus() + (reason == null || reason.isBlank() ? "" : "; reason=" + reason.trim()),
+                    request.getRemoteAddr()
+            );
             return "redirect:/import/" + importId;
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("error", "Loi khi huy don: " + ex.getMessage());
@@ -684,17 +667,14 @@ public class ImportController {
 
             importService.deleteImport(importId);
 
-            try {
-                auditLogService.createForCurrentUser(
-                        "DELETE",
-                        "IMPORT_ORDER",
-                        importId,
-                        oldValue,
-                        null,
-                        request.getRemoteAddr()
-                );
-            } catch (Exception ignored) {
-            }
+            auditLogService.createForCurrentUserOrThrow(
+                    "DELETE",
+                    "IMPORT_ORDER",
+                    importId,
+                    oldValue,
+                    null,
+                    request.getRemoteAddr()
+            );
 
             redirectAttributes.addFlashAttribute("success", "Xoa don nhap thanh cong.");
             return "redirect:/import/list";
@@ -729,7 +709,7 @@ public class ImportController {
         return listImports(null, supplierName, null, null, null, null, authentication, model);
     }
 
-    private int calculateTotalQuantity(Integer[] quantities, int itemCount) {
+    private int calculateNormalizedTotalQuantity(Integer[] quantities, String[] units, int itemCount) {
         if (quantities == null || itemCount <= 0) {
             return 0;
         }
@@ -738,7 +718,8 @@ public class ImportController {
         for (int i = 0; i < max; i++) {
             Integer value = quantities[i];
             if (value != null && value > 0) {
-                total += value;
+                String unit = units != null && units.length > i ? units[i] : null;
+                total += UnitConversion.toKg(value, unit);
             }
         }
         return total;

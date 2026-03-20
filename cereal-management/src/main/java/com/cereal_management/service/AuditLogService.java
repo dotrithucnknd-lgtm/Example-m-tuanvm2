@@ -106,6 +106,19 @@ public class AuditLogService {
     }
 
     @Transactional
+    public AuditLog createForCurrentUserOrThrow(
+            String action,
+            String entityName,
+            Long entityId,
+            String oldValue,
+            String newValue,
+            String ipAddress
+    ) {
+        return createForCurrentUser(action, entityName, entityId, oldValue, newValue, ipAddress)
+                .orElseThrow(() -> new IllegalStateException("Khong the ghi audit log cho nguoi dung hien tai."));
+    }
+
+    @Transactional
     public Optional<AuditLog> createForUsername(
             String usernameOrEmail,
             String action,
