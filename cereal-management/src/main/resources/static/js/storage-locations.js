@@ -18,18 +18,14 @@ document.addEventListener("DOMContentLoaded", function () {
     var fieldId = document.getElementById("slcId");
     var fieldCode = document.getElementById("slcCode");
     var fieldName = document.getElementById("slcName");
-    var fieldType = document.getElementById("slcType");
     var fieldWarehouse = document.getElementById("slcWarehouse");
-    var fieldParent = document.getElementById("slcParent");
     var fieldStatus = document.getElementById("slcStatusSelect");
-    var generateBtn = document.getElementById("slcGenerateCode");
-    var parentField = document.getElementById("slcParentField");
-    var parentHelp = document.getElementById("slcParentHelp");
 
     var locations = [];
     var tree = [];
     var selectedLocationId = null;
     var inventoryRows = [];
+    var currentMode = null;
 
     if (!warehouseSelect || !form) {
         return;
@@ -38,6 +34,9 @@ document.addEventListener("DOMContentLoaded", function () {
     warehouseSelect.addEventListener("change", function () {
         fieldWarehouse.value = warehouseSelect.value || "";
         loadData();
+        if (currentMode === "create") {
+            refreshGeneratedCode();
+        }
     });
 
     addBtn.addEventListener("click", function () {
@@ -72,29 +71,15 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    fieldType.addEventListener("change", function () {
-        updateParentOptions();
-        suggestCodeIfEmpty();
-    });
-
-    fieldParent.addEventListener("change", function () {
-        suggestCodeIfEmpty();
-    });
     fieldWarehouse.addEventListener("change", function () {
         if (fieldWarehouse.value && warehouseSelect.value !== fieldWarehouse.value) {
             warehouseSelect.value = fieldWarehouse.value;
             loadData();
-        } else {
-            updateParentOptions();
-            suggestCodeIfEmpty();
+        }
+        if (currentMode === "create") {
+            refreshGeneratedCode();
         }
     });
-
-    if (generateBtn) {
-        generateBtn.addEventListener("click", function () {
-            fieldCode.value = buildSuggestedCode() || fieldCode.value;
-        });
-    }
 
     form.addEventListener("submit", function (event) {
         event.preventDefault();
@@ -149,7 +134,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
                 renderInventory();
                 renderTree();
-                updateParentOptions();
                 showStatus("Đã tải " + locations.length + " vị trí.");
             })
             .catch(function (error) {
@@ -272,6 +256,8 @@ document.addEventListener("DOMContentLoaded", function () {
         fieldId.value = "";
         fieldWarehouse.value = warehouseSelect.value || "";
         fieldStatus.value = "ACTIVE";
+        fieldWarehouse.disabled = false;
+        currentMode = mode;
 
         if (mode === "edit") {
             var location = locations.find(function (loc) {
@@ -281,19 +267,18 @@ document.addEventListener("DOMContentLoaded", function () {
                 showStatus("Không tìm thấy vị trí để chỉnh sửa.");
                 return;
             }
-            modalTitle.textContent = "Edit Location";
+            modalTitle.textContent = "Chỉnh sửa vị trí";
             fieldId.value = location.id;
             fieldCode.value = location.code || "";
             fieldName.value = location.name || location.code || "";
-            fieldType.value = location.type || "";
             fieldWarehouse.value = location.warehouseId || warehouseSelect.value || "";
-            fieldParent.setAttribute("data-current", location.parentId || "");
             fieldStatus.value = location.status || "ACTIVE";
+            fieldWarehouse.disabled = true;
         } else {
-            modalTitle.textContent = "Add Location";
+            modalTitle.textContent = "Thêm vị trí";
+            refreshGeneratedCode();
         }
 
-        updateParentOptions();
         modal.classList.add("is-open");
         modal.setAttribute("aria-hidden", "false");
     }
@@ -301,146 +286,30 @@ document.addEventListener("DOMContentLoaded", function () {
     function closeModal() {
         modal.classList.remove("is-open");
         modal.setAttribute("aria-hidden", "true");
-    }
-
-    function updateParentOptions() {
-        if (!fieldParent) {
-            return;
-        }
-        var warehouseId = fieldWarehouse.value || warehouseSelect.value;
-        var type = fieldType.value;
-        var currentId = fieldId.value;
-
-        var allowedParentType = type === "SHELF" ? "ZONE" : null;
-        var descendants = currentId ? getDescendantIds(Number(currentId)) : new Set();
-
-        var options = ["<option value=''>Không có</option>"];
-        var parentCount = 0;
-        locations.forEach(function (loc) {
-            if (!warehouseId || String(loc.warehouseId) !== String(warehouseId)) {
-                return;
-            }
-            if (!allowedParentType) {
-                return;
-            }
-            if (loc.type !== allowedParentType) {
-                return;
-            }
-            if (currentId && String(loc.id) === String(currentId)) {
-                return;
-            }
-            if (descendants.has(loc.id)) {
-                return;
-            }
-            parentCount += 1;
-            options.push("<option value='" + loc.id + "'>" + escapeHtml(loc.code) + "</option>");
-        });
-
-        fieldParent.innerHTML = options.join("");
-        fieldParent.disabled = !allowedParentType;
-        if (parentField) {
-            parentField.classList.toggle("slc-hidden", !allowedParentType);
-        }
-        if (parentHelp) {
-            if (!allowedParentType) {
-                parentHelp.textContent = "ZONE không có cha.";
-            } else if (parentCount === 0) {
-                parentHelp.textContent = "Chưa có vị trí cha phù hợp trong kho này. Hãy tạo " +
-                    (allowedParentType === "ZONE" ? "ZONE" : "SHELF") + " trước.";
-            } else {
-                parentHelp.textContent = "SHELF phải thuộc ZONE.";
-            }
-        }
-        var currentParent = fieldParent.getAttribute("data-current");
-        if (allowedParentType && currentParent) {
-            fieldParent.value = currentParent;
-            fieldParent.removeAttribute("data-current");
-        } else {
-            fieldParent.value = "";
-        }
-    }
-
-    function suggestCodeIfEmpty() {
-        if (!fieldCode.value || !fieldCode.value.trim()) {
-            var suggested = buildSuggestedCode();
-            if (suggested) {
-                fieldCode.value = suggested;
-            }
-        }
-    }
-
-    function buildSuggestedCode() {
-        var type = fieldType.value;
-        var warehouseId = fieldWarehouse.value || warehouseSelect.value;
-        if (!type || !warehouseId) {
-            return "";
-        }
-        if (type === "ZONE") {
-            var zoneCount = locations.filter(function (loc) {
-                return loc.type === "ZONE" && String(loc.warehouseId) === String(warehouseId);
-            }).length;
-            return "ZONE-" + pad2(zoneCount + 1);
-        }
-        var parentId = fieldParent.value;
-        if (!parentId) {
-            return "";
-        }
-        var parent = locations.find(function (loc) {
-            return String(loc.id) === String(parentId);
-        });
-        if (!parent) {
-            return "";
-        }
-        var suffix = "SHELF";
-        var siblingCount = locations.filter(function (loc) {
-            return String(loc.parentId) === String(parentId) && loc.type === type;
-        }).length;
-        return parent.code + "-" + suffix + "-" + pad2(siblingCount + 1);
-    }
-
-    function pad2(number) {
-        return number < 10 ? "0" + number : String(number);
+        fieldWarehouse.disabled = false;
+        currentMode = null;
     }
 
     function submitForm() {
         var payload = {
             code: fieldCode.value.trim(),
             name: fieldName.value.trim(),
-            type: fieldType.value,
+            type: "ZONE",
             warehouseId: fieldWarehouse.value ? Number(fieldWarehouse.value) : null,
-            parentId: fieldParent.value ? Number(fieldParent.value) : null,
+            parentId: null,
             status: fieldStatus.value
         };
 
         if (!payload.code) {
-            showFormError("Mã vị trí là bắt buộc.");
-            return;
-        }
-        if (!payload.type) {
-            showFormError("Vui lòng chọn loại vị trí.");
+            showFormError("M?? v??? tr?? ch??a s???n s??ng. Vui l??ng ch???n kho.");
             return;
         }
         if (!payload.warehouseId) {
-            showFormError("Vui lòng chọn kho.");
-            return;
-        }
-        if (payload.type === "ZONE") {
-            payload.parentId = null;
-        }
-        if (payload.type === "SHELF" && !payload.parentId) {
-            showFormError("Vui lòng chọn vị trí cha.");
+            showFormError("Vui l??ng ch???n kho.");
             return;
         }
         if (!payload.name) {
             payload.name = payload.code;
-        }
-
-        var parent = locations.find(function (loc) {
-            return String(loc.id) === String(payload.parentId);
-        });
-        if (payload.type === "SHELF" && parent && parent.type !== "ZONE") {
-            showFormError("SHELF phải thuộc ZONE.");
-            return;
         }
 
         var method = fieldId.value ? "PUT" : "POST";
@@ -458,7 +327,25 @@ document.addEventListener("DOMContentLoaded", function () {
                 loadData();
             })
             .catch(function (error) {
-                showFormError(error.message || "Không thể lưu vị trí.");
+                showFormError(error.message || "Kh??ng th??? l??u v??? tr??.");
+            });
+    }
+
+
+    function refreshGeneratedCode() {
+        var warehouseId = fieldWarehouse.value || warehouseSelect.value;
+        if (!warehouseId) {
+            fieldCode.value = "";
+            return;
+        }
+        fetchJson("/api/locations/next-code?warehouseId=" + encodeURIComponent(warehouseId))
+            .then(function (data) {
+                if (data && data.code) {
+                    fieldCode.value = data.code;
+                }
+            })
+            .catch(function (error) {
+                console.error(error);
             });
     }
 
