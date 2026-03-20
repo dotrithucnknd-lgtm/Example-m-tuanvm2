@@ -202,8 +202,8 @@ public class ImportService {
         }
 
         Long warehouseId = importRecord.getWarehouse().getWarehouseId();
-        StorageLocation location = storageLocationRepository.findFirstByWarehouseIdOrderByLocationIdAsc(warehouseId)
-                .orElseThrow(() -> new IllegalStateException("Kho chưa có vị trí lưu trữ. Vui lòng cấu hình STORAGE_LOCATION."));
+        StorageLocation location = storageLocationRepository.findFirstEmptyLeafLocation(warehouseId)
+                .orElseThrow(() -> new IllegalStateException("Kho kh??ng c??n v??? tr?? tr???ng ph?? h???p. Vui l??ng th??m v??? tr?? l??u tr???."));
         Long userId = resolveUserId(completedBy);
 
         List<Long> touchedProducts = new java.util.ArrayList<>();
