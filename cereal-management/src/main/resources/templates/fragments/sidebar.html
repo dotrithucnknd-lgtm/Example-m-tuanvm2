@@ -9,12 +9,12 @@
         <div class="dashboard-nav-title">Menu chức năng</div>
 
         <a th:href="@{/dashboard}" class="dashboard-link"
-           sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
+           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
             <span class="dashboard-link-title">Dashboard</span>
         </a>
 
         <a th:href="@{/inventory}" class="dashboard-link"
-           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
+           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
             <span class="dashboard-link-title">Tồn kho</span>
         </a>
 

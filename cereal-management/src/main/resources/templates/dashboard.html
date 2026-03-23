@@ -16,17 +16,8 @@
 
         <div class="dashboard-content operations-dashboard">
             <section class="dashboard-hero">
-                <div class="hero-copy">
-                    <p class="eyebrow">Dashboard điều hành</p>
-                    <h1>Nhìn một lần là biết kho đang ra sao và nên làm gì tiếp theo.</h1>
-                    <p class="hero-text">
-                        Trang này không chỉ tóm tắt số liệu. Nó chỉ ra vấn đề đang nằm ở đâu, chức năng nào nên dùng,
-                        và vì sao chức năng đó là bước xử lý phù hợp nhất trong bối cảnh hiện tại.
-                    </p>
-                </div>
-
                 <div class="hero-metrics">
-                    <article class="hero-metric" th:each="item : ${heroSummary}" th:classappend="' tone-' + ${item.tone}">
+                    <article class="hero-metric" th:each="item : ${heroSummary}" th:classappend="${' tone-' + item.tone}">
                         <span th:text="${item.label}">Kho đang quản lý</span>
                         <strong th:text="${item.value}">0</strong>
                         <p th:text="${item.detail}">Chi tiết</p>
@@ -40,7 +31,7 @@
                         <p class="section-kicker">Xu hướng nhập xuất</p>
                         <h2>Nhịp vận hành 7 ngày và 30 ngày gần nhất</h2>
                     </div>
-                    <div class="direction-chip" th:classappend="' tone-' + *{tone}">
+                    <div class="direction-chip" th:classappend="${' tone-' + movementSummary.tone}">
                         <strong th:text="*{directionTitle}">Nhập và xuất đang khá cân bằng</strong>
                         <span th:text="*{directionNote}">Mô tả xu hướng</span>
                     </div>
@@ -67,12 +58,12 @@
 
                 <div class="flow-rail">
                     <div class="flow-labels">
-                        <span>Nhập kho đang chiếm <strong th:text="*{importShare} + '%'">50%</strong> tổng luồng</span>
-                        <span>Xuất kho đang chiếm <strong th:text="*{exportShare} + '%'">50%</strong> tổng luồng</span>
+                        <span>Nhập kho đang chiếm <strong th:text="${movementSummary.importShare + '%'}">50%</strong> tổng luồng</span>
+                        <span>Xuất kho đang chiếm <strong th:text="${movementSummary.exportShare + '%'}">50%</strong> tổng luồng</span>
                     </div>
                     <div class="flow-bar">
-                        <div class="flow-segment import-segment" th:style="'width:' + *{importShare} + '%'"></div>
-                        <div class="flow-segment export-segment" th:style="'width:' + *{exportShare} + '%'"></div>
+                        <div class="flow-segment import-segment" th:style="${'width:' + movementSummary.importShare + '%'}"></div>
+                        <div class="flow-segment export-segment" th:style="${'width:' + movementSummary.exportShare + '%'}"></div>
                     </div>
                 </div>
             </section>
@@ -86,7 +77,7 @@
                 </div>
 
                 <div class="warehouse-grid">
-                    <article class="warehouse-card" th:each="warehouse : ${warehouseSpotlights}" th:classappend="' tone-' + ${warehouse.tone}">
+                    <article class="warehouse-card" th:each="warehouse : ${warehouseSpotlights}" th:classappend="${' tone-' + warehouse.tone}">
                         <div class="warehouse-head">
                             <div>
                                 <h3 th:text="${warehouse.warehouseName}">Kho A</h3>
@@ -106,45 +97,6 @@
                         </div>
                         <p class="warehouse-alert" th:text="${warehouse.alertSummary}">0 lô cần theo dõi</p>
                         <p class="warehouse-hint" th:text="${warehouse.actionHint}">Gợi ý hành động</p>
-                    </article>
-                </div>
-            </section>
-
-            <section class="action-panel">
-                <div class="section-heading">
-                    <div>
-                        <p class="section-kicker">Nên dùng chức năng nào</p>
-                        <h2>Mỗi lựa chọn đều gắn với một vấn đề cụ thể</h2>
-                    </div>
-                </div>
-
-                <div class="action-grid">
-                    <article class="action-card" th:each="guide : ${actionGuides}" th:classappend="' tone-' + ${guide.tone}">
-                        <h3 th:text="${guide.title}">Kiểm tra tồn kho</h3>
-                        <p><strong>Vấn đề:</strong> <span th:text="${guide.problem}">Mô tả vấn đề</span></p>
-                        <p><strong>Giải quyết:</strong> <span th:text="${guide.impact}">Tác động khi vào chức năng</span></p>
-                        <p><strong>Vì sao đúng:</strong> <span th:text="${guide.reason}">Lý do chức năng phù hợp</span></p>
-                        <a class="action-link" th:href="${guide.href}" th:text="${guide.cta}">Đi tới chức năng</a>
-                    </article>
-                </div>
-            </section>
-
-            <section class="signals-panel">
-                <div class="section-heading">
-                    <div>
-                        <p class="section-kicker">Tình hình thế giới và bối cảnh ngoài kho</p>
-                        <h2>Tín hiệu bên ngoài nào đang ảnh hưởng đến quyết định trong kho</h2>
-                    </div>
-                </div>
-
-                <div class="signal-grid">
-                    <article class="signal-card" th:each="signal : ${worldSignals}" th:classappend="' tone-' + ${signal.tone}">
-                        <h3 th:text="${signal.title}">Tín hiệu</h3>
-                        <p th:text="${signal.summary}">Tóm tắt</p>
-                        <div class="signal-note">
-                            <span>Nên phản ứng thế nào</span>
-                            <strong th:text="${signal.recommendation}">Khuyến nghị</strong>
-                        </div>
                     </article>
                 </div>
             </section>

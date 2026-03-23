@@ -61,8 +61,11 @@ public class DashboardController {
     private static final int EXPIRY_LOOKAHEAD_DAYS = 14;
 
     @GetMapping("dashboard")
-    @PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
     public String dashboard(Model model, Authentication authentication) {
+        if (hasAnyRole(authentication, "ROLE_PARTNER")) {
+            return "redirect:/home";
+        }
         model.addAttribute("title", "Dashboard vận hành");
         addWeatherData(model);
         addOperationsDashboardData(model, authentication);
@@ -194,11 +197,6 @@ public class DashboardController {
         int exportShare = 100 - importShare;
 
         boolean rainAlert = Boolean.TRUE.equals(model.getAttribute("rainAlert"));
-        double humidity = asDouble(model.getAttribute("humidity"));
-        double temperature = asDouble(model.getAttribute("temperature"));
-        String storageSuggestion = String.valueOf(model.getAttribute("storageSuggestion") != null
-                ? model.getAttribute("storageSuggestion")
-                : "Duy trì rà soát kho theo điều kiện hiện tại.");
         long operationalWarehouses = warehouses.stream().filter(w -> isOperationalStatus(w.getStatus())).count();
 
         model.addAttribute("heroSummary", buildHeroSummary(
@@ -225,25 +223,6 @@ public class DashboardController {
                 rainAlert
         ));
         model.addAttribute("expiryAlerts", expiryAlerts);
-        model.addAttribute("worldSignals", buildWorldSignals(
-                rainAlert,
-                humidity,
-                temperature,
-                completedImport7Days,
-                completedExport7Days,
-                expiryAlerts.size(),
-                storageSuggestion
-        ));
-        model.addAttribute("actionGuides", buildActionGuides(
-                authentication,
-                rainAlert,
-                expiryAlerts.size(),
-                openNotifications.size(),
-                criticalNotifications.size(),
-                completedImport7Days,
-                completedExport7Days,
-                occupiedWarehouses
-        ));
     }
 
     private List<SummaryMetric> buildHeroSummary(
@@ -334,216 +313,6 @@ public class DashboardController {
         return items;
     }
 
-    private List<WorldSignal> buildWorldSignals(
-            boolean rainAlert,
-            double humidity,
-            double temperature,
-            long import7Days,
-            long export7Days,
-            int expiryAlerts,
-            String storageSuggestion
-    ) {
-        List<WorldSignal> signals = new ArrayList<>();
-
-        if (rainAlert || humidity >= 75) {
-            signals.add(new WorldSignal(
-                    "Khí hậu đang gây áp lực lên chất lượng lưu kho",
-                    "Độ ẩm hoặc mưa cao làm tăng rủi ro ẩm mốc, vón cục và suy giảm bao bì.",
-                    storageSuggestion,
-                    "rose"
-            ));
-        } else if (temperature >= 34) {
-            signals.add(new WorldSignal(
-                    "Nhiệt độ môi trường đang ở mức nhạy cảm",
-                    "Nhiệt độ cao dễ ảnh hưởng chất lượng hạt và độ bền bao gói nếu kho thông gió chưa tốt.",
-                    storageSuggestion,
-                    "amber"
-            ));
-        } else {
-            signals.add(new WorldSignal(
-                    "Điều kiện môi trường đang tương đối ổn định",
-                    "Kho có thể tập trung nhiều hơn vào tối ưu dòng nhập xuất và xử lý tồn đọng.",
-                    storageSuggestion,
-                    "teal"
-            ));
-        }
-
-        if (export7Days > import7Days) {
-            signals.add(new WorldSignal(
-                    "Tín hiệu thị trường cho thấy nhu cầu đầu ra đang tăng",
-                    "7 ngày gần đây lượng xuất cao hơn nhập, áp lực thiếu hàng sẽ tăng nếu không bổ sung sớm.",
-                    "Nên kiểm tra Nhập kho để lấp khoảng trống cung ứng trước khi tồn kho chạm ngưỡng thấp.",
-                    "amber"
-            ));
-        } else if (import7Days > export7Days) {
-            signals.add(new WorldSignal(
-                    "Nguồn hàng vào đang cao hơn nhu cầu xuất",
-                    "Kho có nguy cơ dồn hàng nếu vị trí chứa và kế hoạch điều phối chưa theo kịp.",
-                    "Ưu tiên Tồn kho và Quản lý vị trí để sắp xếp chỗ chứa, sau đó đẩy hàng bằng Xuất kho.",
-                    "teal"
-            ));
-        } else {
-            signals.add(new WorldSignal(
-                    "Nhịp cung cầu đang khá cân bằng",
-                    "Đây là thời điểm phù hợp để tinh gọn quy trình và xử lý các cảnh báo nhỏ trước khi chúng lớn lên.",
-                    "Tập trung vào Thông báo và Tồn kho để dọn các điểm nghẽn vận hành.",
-                    "navy"
-            ));
-        }
-
-        signals.add(new WorldSignal(
-                expiryAlerts > 0
-                        ? "Áp lực hạn dùng cần được xem như tín hiệu chuỗi cung ứng"
-                        : "Vòng đời lô hàng đang nằm trong vùng an toàn",
-                expiryAlerts > 0
-                        ? "Khi lô gần hết hạn tăng, chi phí lưu kho và rủi ro huỷ hàng cũng tăng theo."
-                        : "Chưa có nhiều lô cận hạn, hệ thống có khoảng đệm để tối ưu vòng quay.",
-                expiryAlerts > 0
-                        ? "Nên vào Tồn kho để ưu tiên FEFO và dùng Xuất kho để đẩy các lô cần xử lý sớm."
-                        : "Tiếp tục theo dõi bằng Báo cáo và thống kê để phát hiện thay đổi xu hướng sớm.",
-                expiryAlerts > 0 ? "rose" : "teal"
-        ));
-
-        return signals;
-    }
-
-    private List<ActionGuide> buildActionGuides(
-            Authentication authentication,
-            boolean rainAlert,
-            int expiryAlerts,
-            int openNotifications,
-            int criticalNotifications,
-            long import7Days,
-            long export7Days,
-            int occupiedWarehouses
-    ) {
-        boolean isAdmin = hasAnyRole(authentication, "ROLE_ADMIN");
-        boolean isManager = hasAnyRole(authentication, "ROLE_WAREHOUSE_MANAGER");
-        boolean isStaff = hasAnyRole(authentication, "ROLE_WAREHOUSE_STAFF");
-        boolean isPartner = hasAnyRole(authentication, "ROLE_PARTNER");
-
-        List<ActionGuide> guides = new ArrayList<>();
-
-        if (isManager || isStaff) {
-            guides.add(new ActionGuide(
-                    "Kiểm tra tồn kho",
-                    "/inventory",
-                    "Mở Tồn kho",
-                    expiryAlerts > 0
-                            ? "Kho đang có lô gần hết hạn hoặc cần rà soát vòng quay."
-                            : "Bạn cần biết kho nào đang đầy, kho nào đang thiếu hàng để ra quyết định.",
-                    "Trang Tồn kho cho bạn thấy lượng hàng thực tế, vị trí và tình trạng từng lô để xử lý đúng điểm nghẽn.",
-                    "Vì vấn đề đang nằm ở số lượng và trạng thái từng lô, nên Tồn kho là nơi trả lời nhanh nhất.",
-                    expiryAlerts > 0 ? "rose" : "navy"
-            ));
-        }
-
-        if (isManager || isStaff || isPartner) {
-            guides.add(new ActionGuide(
-                    "Bổ sung nguồn hàng",
-                    "/import",
-                    "Đi tới Nhập kho",
-                    export7Days > import7Days
-                            ? "Đầu ra đang cao hơn đầu vào, nguy cơ thiếu hàng sẽ tăng nếu chưa nhập bù."
-                            : "Khi có nhu cầu bổ sung hoặc cập nhật lô mới, đây là nơi khởi tạo luồng nhập chính xác.",
-                    "Nhập kho giúp giải quyết bài toán thiếu cung vì nó gắn trực tiếp với số lượng, nhà cung cấp và thời điểm hàng về.",
-                    "Vì muốn bổ sung nguồn hàng thì phải tạo luồng nhập có kiểm soát, nên chức năng này là đúng điểm xử lý.",
-                    export7Days > import7Days ? "amber" : "teal"
-            ));
-        }
-
-        if (isManager || isStaff) {
-            guides.add(new ActionGuide(
-                    "Điều phối đầu ra",
-                    "/export",
-                    "Mở Xuất kho",
-                    import7Days >= export7Days
-                            ? "Khi hàng vào nhiều, bạn cần đẩy hàng ra đúng lúc để tránh dồn kho."
-                            : "Khi thị trường đang hút hàng, bạn cần kiểm soát đơn xuất để không vượt khả năng đáp ứng.",
-                    "Xuất kho là chức năng giải quyết trực tiếp bài toán vòng quay vì nó chuyển tồn kho thành luồng giao hàng thực tế.",
-                    "Vì mục tiêu là điều phối đầu ra, nên phải đi qua quy trình xuất để tránh xuất sai hoặc vượt tồn.",
-                    "teal"
-            ));
-        }
-
-        if (isManager || isStaff) {
-            guides.add(new ActionGuide(
-                    "Sắp xếp lại vị trí kho",
-                    "/storage-locations",
-                    "Vào Quản lý vị trí",
-                    rainAlert
-                            ? "Điều kiện môi trường đang nhạy cảm, hàng cần được đặt ở vị trí an toàn hơn."
-                            : "Khi số kho có hàng tăng lên, việc bố trí lại vị trí sẽ giúp thao tác nhập xuất nhanh và chính xác hơn.",
-                    "Quản lý vị trí giải quyết vấn đề tìm chỗ chứa, giảm nhầm lẫn và giúp bảo vệ chất lượng hàng trong kho.",
-                    "Vì bài toán ở đây là chỗ chứa và điều kiện bảo quản, nên Quản lý vị trí là công cụ phù hợp nhất.",
-                    rainAlert ? "rose" : "navy"
-            ));
-        }
-
-        if (isManager) {
-            guides.add(new ActionGuide(
-                    "Phân tích số liệu",
-                    "/report",
-                    "Xem Báo cáo và thống kê",
-                    "Bạn cần xác nhận xu hướng nhập xuất thay vì chỉ nhìn từng giao dịch rời rạc.",
-                    "Trang báo cáo phù hợp cho cấp quản lý vì gom dữ liệu thành biểu đồ và xu hướng dễ đọc để ra quyết định.",
-                    "Vì quyết định quản lý cần xu hướng tổng hợp chứ không chỉ từng phiếu lẻ, nên nên vào trang báo cáo.",
-                    "navy"
-            ));
-        }
-
-        if (isAdmin) {
-            guides.add(new ActionGuide(
-                    "Rà soát hệ thống",
-                    "/audit-logs",
-                    "Mở Nhật ký hệ thống",
-                    criticalNotifications > 0
-                            ? "Hệ thống đang có cảnh báo khẩn cần truy vết nhanh người thao tác và thời điểm thay đổi."
-                            : "Bạn cần theo dõi thay đổi dữ liệu và kiểm soát rủi ro vận hành toàn hệ thống.",
-                    "Nhật ký hệ thống phù hợp vì nó trả lời được ai đã thay đổi gì và khi nào, từ đó khoanh vùng lỗi nhanh hơn.",
-                    "Vì vấn đề thuộc về truy vết và trách nhiệm thao tác, nên Nhật ký hệ thống là nơi xử lý đúng bản chất.",
-                    criticalNotifications > 0 ? "rose" : "navy"
-            ));
-            guides.add(new ActionGuide(
-                    "Điều chỉnh cấu hình",
-                    "/settings",
-                    "Mở Cấu hình",
-                    "Khi quy trình hoặc chuẩn dữ liệu thay đổi, cấu hình hệ thống cần được cập nhật kịp thời.",
-                    "Cấu hình giúp xử lý nguyên nhân gốc thay vì chỉ chữa triệu chứng ở từng màn hình nghiệp vụ.",
-                    "Vì thay đổi ở mức chuẩn hệ thống phải được xử lý từ gốc, nên chỉnh cấu hình sẽ hiệu quả hơn.",
-                    "amber"
-            ));
-        }
-
-        guides.add(new ActionGuide(
-                "Theo dõi thông báo",
-                "/notifications",
-                "Mở Thông báo",
-                openNotifications > 0
-                        ? "Hệ thống đang có " + openNotifications + " thông báo mở cần được xử lý."
-                        : "Ngay cả khi chưa có cảnh báo lớn, đây vẫn là nơi kiểm tra tín hiệu vận hành mới nhất.",
-                "Thông báo là điểm tập trung mọi tín hiệu bất thường, giúp bạn quyết định bước xử lý tiếp theo nhanh hơn.",
-                "Vì đây là nơi gom tín hiệu từ nhiều nguồn, nên mở Thông báo trước sẽ giúp không bỏ sót việc cần làm.",
-                openNotifications > 0 ? "amber" : "navy"
-        ));
-
-        if (isPartner) {
-            guides.add(new ActionGuide(
-                    "Cập nhật phối hợp đối tác",
-                    "/profile",
-                    "Mở Hồ sơ cá nhân",
-                    occupiedWarehouses == 0
-                            ? "Nếu chưa có hàng được ghi nhận, bạn nên xác nhận lại thông tin liên hệ và luồng phối hợp."
-                            : "Khi luồng nhập đang vận hành, hồ sơ rõ ràng giúp việc đối soát và liên hệ thuận lợi hơn.",
-                    "Hồ sơ cá nhân giải quyết vấn đề phối hợp vì mọi trao đổi nghiệp vụ đều cần thông tin liên hệ và định danh chính xác.",
-                    "Vì việc phối hợp phụ thuộc vào thông tin liên hệ đúng và đủ, nên cập nhật hồ sơ là bước nền cần thiết.",
-                    "teal"
-            ));
-        }
-
-        return guides;
-    }
-
     private List<String> resolveDashboardRoles(Authentication authentication) {
         Set<String> roles = new LinkedHashSet<>();
         if (authentication != null && authentication.getAuthorities() != null) {
@@ -632,13 +401,6 @@ public class DashboardController {
             return "-" + formatQuantity(Math.abs(quantity));
         }
         return formatQuantity(0);
-    }
-
-    private double asDouble(Object value) {
-        if (value instanceof Number number) {
-            return number.doubleValue();
-        }
-        return 0.0;
     }
 
     private List<Long> getImportDataByDay(LocalDate date) {
@@ -889,51 +651,5 @@ public class DashboardController {
         public int getPriority() { return priority; }
     }
 
-    public static class WorldSignal {
-        private final String title;
-        private final String summary;
-        private final String recommendation;
-        private final String tone;
-
-        public WorldSignal(String title, String summary, String recommendation, String tone) {
-            this.title = title;
-            this.summary = summary;
-            this.recommendation = recommendation;
-            this.tone = tone;
-        }
-
-        public String getTitle() { return title; }
-        public String getSummary() { return summary; }
-        public String getRecommendation() { return recommendation; }
-        public String getTone() { return tone; }
-    }
-
-    public static class ActionGuide {
-        private final String title;
-        private final String href;
-        private final String cta;
-        private final String problem;
-        private final String impact;
-        private final String reason;
-        private final String tone;
-
-        public ActionGuide(String title, String href, String cta, String problem, String impact, String reason, String tone) {
-            this.title = title;
-            this.href = href;
-            this.cta = cta;
-            this.problem = problem;
-            this.impact = impact;
-            this.reason = reason;
-            this.tone = tone;
-        }
-
-        public String getTitle() { return title; }
-        public String getHref() { return href; }
-        public String getCta() { return cta; }
-        public String getProblem() { return problem; }
-        public String getImpact() { return impact; }
-        public String getReason() { return reason; }
-        public String getTone() { return tone; }
-    }
 }
 

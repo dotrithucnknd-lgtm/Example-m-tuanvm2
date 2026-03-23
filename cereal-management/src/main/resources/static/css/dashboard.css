@@ -12,8 +12,6 @@
 .dashboard-hero,
 .movement-panel,
 .warehouse-panel,
-.action-panel,
-.signals-panel,
 .expiry-panel {
     background:
         radial-gradient(circle at top right, rgba(24, 117, 91, 0.14), transparent 28%),
@@ -26,10 +24,7 @@
 
 .dashboard-hero {
     padding: 30px;
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 24px;
-    align-items: start;
+    display: block;
 }
 
 .eyebrow,
@@ -46,32 +41,16 @@
     text-transform: uppercase;
 }
 
-.dashboard-hero h1 {
-    margin: 0;
-    font-size: 2.4rem;
-    line-height: 1.12;
-    color: #133654;
-}
-
-.hero-text {
-    margin: 16px 0 0;
-    max-width: 760px;
-    color: #4c6378;
-    font-size: 1rem;
-    line-height: 1.75;
-}
-
 .hero-metrics {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
 }
 
 .hero-metric,
 .movement-card,
 .warehouse-card,
-.action-card,
-.signal-card {
+.warehouse-card {
     position: relative;
     overflow: hidden;
 }
@@ -108,8 +87,6 @@
 
 .movement-panel,
 .warehouse-panel,
-.action-panel,
-.signals-panel,
 .expiry-panel {
     padding: 26px;
 }
@@ -200,17 +177,13 @@
     background: linear-gradient(90deg, #d7831b, #f3b14d);
 }
 
-.warehouse-grid,
-.action-grid,
-.signal-grid {
+.warehouse-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
 }
 
-.warehouse-card,
-.action-card,
-.signal-card {
+.warehouse-card {
     padding: 20px;
     border-radius: 22px;
     border: 1px solid #e2e8f0;
@@ -226,8 +199,6 @@
 }
 
 .warehouse-head h3,
-.action-card h3,
-.signal-card h3,
 .expiry-item h3 {
     margin: 0;
     color: #153b5c;
@@ -235,8 +206,6 @@
 }
 
 .warehouse-head p,
-.action-card p,
-.signal-card p,
 .warehouse-hint,
 .warehouse-alert,
 .expiry-item p {
@@ -263,7 +232,7 @@
 }
 
 .warehouse-meta strong,
-.signal-note strong {
+.expiry-meta strong {
     display: block;
     margin-top: 6px;
     color: #133654;
@@ -280,11 +249,6 @@
     margin-top: 10px;
 }
 
-.action-card p strong {
-    color: #153b5c;
-}
-
-.action-link,
 .panel-link {
     display: inline-flex;
     align-items: center;
@@ -299,19 +263,10 @@
     transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
-.action-link:hover,
 .panel-link:hover {
     transform: translateY(-1px);
     box-shadow: 0 10px 20px rgba(21, 59, 92, 0.2);
     background: #204d76;
-}
-
-.signal-note {
-    margin-top: 16px;
-    padding: 14px 16px;
-    border-radius: 16px;
-    background: #f3f8fd;
-    border: 1px solid #e2eaf3;
 }
 
 .expiry-list {
@@ -371,10 +326,7 @@
 }
 
 @media (max-width: 1280px) {
-    .dashboard-hero,
-    .warehouse-grid,
-    .action-grid,
-    .signal-grid {
+    .warehouse-grid {
         grid-template-columns: 1fr;
     }
 
@@ -407,7 +359,7 @@
         grid-template-columns: 1fr;
     }
 
-    .dashboard-hero h1 {
-        font-size: 1.9rem;
+    .hero-metrics {
+        grid-template-columns: 1fr;
     }
 }

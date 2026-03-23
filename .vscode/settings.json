@@ -1,7 +1,5 @@
 {
-<<<<<<< HEAD
-    "liveServer.settings.port": 8081
-=======
-    "java.compile.nullAnalysis.mode": "automatic"
->>>>>>> Thucdt
+    "liveServer.settings.port": 8081,
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.debug.settings.onBuildFailureProceed": true
 }
