@@ -8,66 +8,64 @@
     <nav class="dashboard-nav">
         <div class="dashboard-nav-title">Menu chức năng</div>
 
+        <a th:href="@{/dashboard}" class="dashboard-link"
+           sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
+            <span class="dashboard-link-title">Dashboard</span>
+        </a>
+
         <a th:href="@{/inventory}" class="dashboard-link"
            sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Tồn kho</span>
-            <span class="dashboard-link-sub">Xem tồn, cảnh báo thiếu hàng</span>
         </a>
 
         <a th:href="@{/import}" class="dashboard-link"
            sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Nhập kho</span>
-            <span class="dashboard-link-sub">Tạo và quản lý phiếu nhập</span>
         </a>
 
         <a th:href="@{/export}" class="dashboard-link"
            sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
             <span class="dashboard-link-title">Xuất kho</span>
-            <span class="dashboard-link-sub">Tạo và quản lý phiếu xuất</span>
         </a>
 
-        
+        <a th:href="@{/report}" class="dashboard-link"
+           sec:authorize="hasRole('WAREHOUSE_MANAGER')">
+            <span class="dashboard-link-title">Báo cáo và thống kê</span>
+        </a>
 
         <a th:href="@{/storage-locations}" class="dashboard-link"
            sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
             <span class="dashboard-link-title">Quản lý vị trí</span>
-            <span class="dashboard-link-sub">Zone, kệ và bin trong kho</span>
         </a>
 
         <a th:href="@{/notifications}" class="dashboard-link"
            sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Thông báo</span>
-            <span class="dashboard-link-sub">Cảnh báo tồn kho và hệ thống</span>
         </a>
 
         <a th:href="@{/weather}" class="dashboard-link"
            sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Thời tiết</span>
-            <span class="dashboard-link-sub">Xem điều kiện thời tiết chi tiết</span>
         </a>
 
         <a th:href="@{/profile}" class="dashboard-link"
            sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Hồ sơ cá nhân</span>
-            <span class="dashboard-link-sub">Thông tin người dùng và mật khẩu</span>
         </a>
 
         <a th:href="@{/audit-logs}" class="dashboard-link"
            sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')">
             <span class="dashboard-link-title">Nhật ký hệ thống</span>
-            <span class="dashboard-link-sub">Lịch sử thao tác và thay đổi dữ liệu</span>
         </a>
 
         <a th:href="@{/users}" class="dashboard-link"
            sec:authorize="hasRole('ADMIN')">
             <span class="dashboard-link-title">Quản lý người dùng</span>
-            <span class="dashboard-link-sub">Tạo, chỉnh sửa và phân quyền</span>
         </a>
 
         <a th:href="@{/settings}" class="dashboard-link"
            sec:authorize="hasRole('ADMIN')">
             <span class="dashboard-link-title">Cấu hình</span>
-            <span class="dashboard-link-sub">Thiết lập hệ thống và dữ liệu chuẩn</span>
         </a>
     </nav>
 

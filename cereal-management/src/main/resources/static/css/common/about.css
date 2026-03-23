@@ -269,6 +269,10 @@ body {
     transform: translateX(5px);
 }
 
+.member-item-alert:hover {
+    border-left: 5px solid #c62828;
+}
+
 .avatar-box {
     width: 70px;
     height: 70px;
@@ -291,6 +295,11 @@ body {
     margin: 0;
     color: var(--navy);
     font-size: 1rem;
+    transition: color 0.3s ease;
+}
+
+.member-item:hover .member-name-alert {
+    color: #c62828;
 }
 
 .member-info span {

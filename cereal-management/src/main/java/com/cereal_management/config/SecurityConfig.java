@@ -39,7 +39,6 @@ public class SecurityConfig {
                 ).permitAll()
 
                 .requestMatchers(
-                        "/dashboard",
                         "/profile",
                         "/profile/**",
                         "/change-password",
@@ -49,6 +48,10 @@ public class SecurityConfig {
                         "/notification/**"
                 )
                     .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
+                .requestMatchers("/dashboard")
+                    .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
+                .requestMatchers("/report", "/api/report/**")
+                    .hasRole("WAREHOUSE_MANAGER")
                 .requestMatchers("/weather/**", "/api/weather/**")
                     .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
                 .requestMatchers("/inventory/**")
