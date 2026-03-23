@@ -15,118 +15,200 @@
         <div th:replace="fragments/sidebar :: sidebar"></div>
 
         <div class="dashboard-content operations-dashboard">
-            <section class="dashboard-hero">
-                <div class="hero-metrics">
-                    <article class="hero-metric" th:each="item : ${heroSummary}" th:classappend="${' tone-' + item.tone}">
-                        <span th:text="${item.label}">Kho đang quản lý</span>
-                        <strong th:text="${item.value}">0</strong>
-                        <p th:text="${item.detail}">Chi tiết</p>
-                    </article>
-                </div>
-            </section>
-
-            <section class="movement-panel" th:object="${movementSummary}">
-                <div class="section-heading">
-                    <div>
-                        <p class="section-kicker">Xu hướng nhập xuất</p>
-                        <h2>Nhịp vận hành 7 ngày và 30 ngày gần nhất</h2>
-                    </div>
-                    <div class="direction-chip" th:classappend="${' tone-' + movementSummary.tone}">
-                        <strong th:text="*{directionTitle}">Nhập và xuất đang khá cân bằng</strong>
-                        <span th:text="*{directionNote}">Mô tả xu hướng</span>
-                    </div>
-                </div>
-
-                <div class="movement-grid">
-                    <article class="movement-card tone-teal">
-                        <span>Nhập 7 ngày</span>
-                        <strong th:text="*{import7Days}">0 kg</strong>
-                    </article>
-                    <article class="movement-card tone-amber">
-                        <span>Xuất 7 ngày</span>
-                        <strong th:text="*{export7Days}">0 kg</strong>
-                    </article>
-                    <article class="movement-card tone-navy">
-                        <span>Nhập 30 ngày</span>
-                        <strong th:text="*{import30Days}">0 kg</strong>
-                    </article>
-                    <article class="movement-card tone-rose">
-                        <span>Cán cân 30 ngày</span>
-                        <strong th:text="*{balance30Days}">0 kg</strong>
-                    </article>
-                </div>
-
-                <div class="flow-rail">
-                    <div class="flow-labels">
-                        <span>Nhập kho đang chiếm <strong th:text="${movementSummary.importShare + '%'}">50%</strong> tổng luồng</span>
-                        <span>Xuất kho đang chiếm <strong th:text="${movementSummary.exportShare + '%'}">50%</strong> tổng luồng</span>
-                    </div>
-                    <div class="flow-bar">
-                        <div class="flow-segment import-segment" th:style="${'width:' + movementSummary.importShare + '%'}"></div>
-                        <div class="flow-segment export-segment" th:style="${'width:' + movementSummary.exportShare + '%'}"></div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="warehouse-panel">
-                <div class="section-heading">
-                    <div>
-                        <p class="section-kicker">Tình trạng kho</p>
-                        <h2>Kho nào đang ổn, kho nào cần chú ý ngay</h2>
-                    </div>
-                </div>
-
-                <div class="warehouse-grid">
-                    <article class="warehouse-card" th:each="warehouse : ${warehouseSpotlights}" th:classappend="${' tone-' + warehouse.tone}">
-                        <div class="warehouse-head">
-                            <div>
-                                <h3 th:text="${warehouse.warehouseName}">Kho A</h3>
-                                <p th:text="${warehouse.address}">Địa chỉ</p>
-                            </div>
-                            <span class="status-pill" th:text="${warehouse.status}">Đang vận hành</span>
+            <div sec:authorize="hasRole('PARTNER')" class="partner-dashboard">
+                <section class="partner-hero">
+                    <div class="partner-hero-copy">
+                        <p class="section-kicker">Không gian dành cho đối tác</p>
+                        <h1>Chào mừng bạn đến với Drygoo</h1>
+                        <p class="partner-lead">
+                            Đây là khu vực dành riêng cho đối tác, nơi bạn có thể xem giới thiệu nhanh về website
+                            và tìm thông tin liên hệ hỗ trợ bất cứ khi nào cần được hướng dẫn.
+                        </p>
+                        <div class="partner-actions">
+                            <a class="panel-link" th:href="@{/about}">Giới thiệu website</a>
+                            <a class="panel-link secondary-link" th:href="@{/help}">Thông tin hỗ trợ</a>
                         </div>
-                        <div class="warehouse-meta">
+                    </div>
+
+                    <div class="partner-highlight-card">
+                        <span class="highlight-label">Drygoo đồng hành cùng đối tác</span>
+                        <strong>Thông tin dễ theo dõi, chức năng dễ truy cập, hỗ trợ để kết nối nhanh</strong>
+                        <p>
+                            Drygoo được xây dựng để quy trình làm việc trở nên rõ ràng hơn,
+                            dễ sử dụng hơn và giúp đối tác tiếp cận thông tin cần thiết nhanh hơn.
+                        </p>
+                    </div>
+                </section>
+
+                <section class="partner-info-grid">
+                    <article class="partner-info-panel">
+                        <div class="section-heading">
                             <div>
-                                <span>Điều kiện kho</span>
-                                <strong th:text="${warehouse.conditionType}">Điều kiện thường</strong>
-                            </div>
-                            <div>
-                                <span>Tồn hiện tại</span>
-                                <strong th:text="${warehouse.inventory}">0 kg</strong>
+                                <p class="section-kicker">Giới thiệu web</p>
+                                <h2>Drygoo có gì dành cho đối tác?</h2>
                             </div>
                         </div>
-                        <p class="warehouse-alert" th:text="${warehouse.alertSummary}">0 lô cần theo dõi</p>
-                        <p class="warehouse-hint" th:text="${warehouse.actionHint}">Gợi ý hành động</p>
+
+                        <div class="partner-feature-list">
+                            <div class="partner-feature-item">
+                                <strong>Giao diện dễ theo dõi</strong>
+                                <p>Thông tin được trình bày rõ ràng, gọn gàng và dễ tiếp cận trong quá trình sử dụng.</p>
+                            </div>
+                            <div class="partner-feature-item">
+                                <strong>Kết nối nhanh với hệ thống</strong>
+                                <p>Bạn có thể di chuyển từ trang chủ đến dashboard, trang giới thiệu và mục hỗ trợ dễ dàng.</p>
+                            </div>
+                            <div class="partner-feature-item">
+                                <strong>Trải nghiệm thân thiện</strong>
+                                <p>Website được thiết kế theo hướng đơn giản, dễ hiểu và phù hợp với công việc hằng ngày.</p>
+                            </div>
+                        </div>
                     </article>
-                </div>
-            </section>
 
-            <section class="expiry-panel" th:if="${expiryAlerts != null and !expiryAlerts.isEmpty()}">
-                <div class="section-heading">
-                    <div>
-                        <p class="section-kicker">Danh sách cần ưu tiên</p>
-                        <h2>Các lô cận hạn nên được xử lý sớm</h2>
+                    <article class="partner-info-panel support-panel">
+                        <div class="section-heading">
+                            <div>
+                                <p class="section-kicker">Thông tin liên hệ hỗ trợ</p>
+                                <h2>Cần hỗ trợ? Liên hệ ngay với chúng tôi</h2>
+                            </div>
+                        </div>
+
+                        <div class="support-list">
+                            <div class="support-item primary-support">
+                                <span>Số điện thoại hỗ trợ</span>
+                                <a href="tel:0834347969">0834347969</a>
+                            </div>
+                            <div class="support-item">
+                                <span>Email công ty</span>
+                                <a href="mailto:Drygoo@gmail.com">Drygoo@gmail.com</a>
+                            </div>
+                            <div class="support-item">
+                                <span>Thời gian tiếp nhận</span>
+                                <strong>08:00 - 17:30 | Thứ 2 - Thứ 7</strong>
+                            </div>
+                            <div class="support-item">
+                                <span>Trang hướng dẫn</span>
+                                <a th:href="@{/help}">Mở trang trợ giúp và hỗ trợ</a>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+            </div>
+
+            <div sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
+                <section class="dashboard-hero">
+                    <div class="hero-metrics">
+                        <article class="hero-metric" th:each="item : ${heroSummary}" th:classappend="${' tone-' + item.tone}">
+                            <span th:text="${item.label}">Kho dang quan ly</span>
+                            <strong th:text="${item.value}">0</strong>
+                            <p th:text="${item.detail}">Chi tiet</p>
+                        </article>
                     </div>
-                    <a class="panel-link" th:href="@{/inventory}">Mở tồn kho để xử lý</a>
-                </div>
+                </section>
 
-                <div class="expiry-list">
-                    <article class="expiry-item" th:each="alert : ${expiryAlerts}">
+                <section class="movement-panel" th:object="${movementSummary}">
+                    <div class="section-heading">
                         <div>
-                            <h3 th:text="${alert.productName}">Tên sản phẩm</h3>
-                            <p>
-                                <span th:text="${alert.warehouseName}">Kho</span>
-                                <span>•</span>
-                                <span th:text="${alert.batchCode}">Batch</span>
-                            </p>
+                            <p class="section-kicker">Xu huong nhap xuat</p>
+                            <h2>Nhip van hanh 7 ngay va 30 ngay gan nhat</h2>
                         </div>
-                        <div class="expiry-meta">
-                            <strong th:text="${alert.quantity} + ' kg'">0 kg</strong>
-                            <span th:text="${#temporals.format(alert.expiryDate, 'dd/MM/yyyy')}">01/01/2026</span>
+                        <div class="direction-chip" th:classappend="${' tone-' + movementSummary.tone}">
+                            <strong th:text="*{directionTitle}">Nhap va xuat dang kha can bang</strong>
+                            <span th:text="*{directionNote}">Mo ta xu huong</span>
                         </div>
-                    </article>
-                </div>
-            </section>
+                    </div>
+
+                    <div class="movement-grid">
+                        <article class="movement-card tone-teal">
+                            <span>Nhap 7 ngay</span>
+                            <strong th:text="*{import7Days}">0 kg</strong>
+                        </article>
+                        <article class="movement-card tone-amber">
+                            <span>Xuat 7 ngay</span>
+                            <strong th:text="*{export7Days}">0 kg</strong>
+                        </article>
+                        <article class="movement-card tone-navy">
+                            <span>Nhap 30 ngay</span>
+                            <strong th:text="*{import30Days}">0 kg</strong>
+                        </article>
+                        <article class="movement-card tone-rose">
+                            <span>Can can 30 ngay</span>
+                            <strong th:text="*{balance30Days}">0 kg</strong>
+                        </article>
+                    </div>
+
+                    <div class="flow-rail">
+                        <div class="flow-labels">
+                            <span>Nhap kho dang chiem <strong th:text="${movementSummary.importShare + '%'}">50%</strong> tong luong</span>
+                            <span>Xuat kho dang chiem <strong th:text="${movementSummary.exportShare + '%'}">50%</strong> tong luong</span>
+                        </div>
+                        <div class="flow-bar">
+                            <div class="flow-segment import-segment" th:style="${'width:' + movementSummary.importShare + '%'}"></div>
+                            <div class="flow-segment export-segment" th:style="${'width:' + movementSummary.exportShare + '%'}"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="warehouse-panel">
+                    <div class="section-heading">
+                        <div>
+                            <p class="section-kicker">Tinh trang kho</p>
+                            <h2>Kho nao dang on, kho nao can chu y ngay</h2>
+                        </div>
+                    </div>
+
+                    <div class="warehouse-grid">
+                        <article class="warehouse-card" th:each="warehouse : ${warehouseSpotlights}" th:classappend="${' tone-' + warehouse.tone}">
+                            <div class="warehouse-head">
+                                <div>
+                                    <h3 th:text="${warehouse.warehouseName}">Kho A</h3>
+                                    <p th:text="${warehouse.address}">Dia chi</p>
+                                </div>
+                                <span class="status-pill" th:text="${warehouse.status}">Dang van hanh</span>
+                            </div>
+                            <div class="warehouse-meta">
+                                <div>
+                                    <span>Dieu kien kho</span>
+                                    <strong th:text="${warehouse.conditionType}">Dieu kien thong thuong</strong>
+                                </div>
+                                <div>
+                                    <span>Ton hien tai</span>
+                                    <strong th:text="${warehouse.inventory}">0 kg</strong>
+                                </div>
+                            </div>
+                            <p class="warehouse-alert" th:text="${warehouse.alertSummary}">0 lo can theo doi</p>
+                            <p class="warehouse-hint" th:text="${warehouse.actionHint}">Goi y hanh dong</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="expiry-panel" th:if="${expiryAlerts != null and !expiryAlerts.isEmpty()}">
+                    <div class="section-heading">
+                        <div>
+                            <p class="section-kicker">Danh sach can uu tien</p>
+                            <h2>Cac lo can han nen duoc xu ly som</h2>
+                        </div>
+                        <a class="panel-link" th:href="@{/inventory}">Mo ton kho de xu ly</a>
+                    </div>
+
+                    <div class="expiry-list">
+                        <article class="expiry-item" th:each="alert : ${expiryAlerts}">
+                            <div>
+                                <h3 th:text="${alert.productName}">Ten san pham</h3>
+                                <p>
+                                    <span th:text="${alert.warehouseName}">Kho</span>
+                                    <span>&bull;</span>
+                                    <span th:text="${alert.batchCode}">Batch</span>
+                                </p>
+                            </div>
+                            <div class="expiry-meta">
+                                <strong th:text="${alert.quantity} + ' kg'">0 kg</strong>
+                                <span th:text="${#temporals.format(alert.expiryDate, 'dd/MM/yyyy')}">01/01/2026</span>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </div>
         </div>
     </div>
 </main>

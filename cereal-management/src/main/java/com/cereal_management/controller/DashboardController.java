@@ -61,11 +61,8 @@ public class DashboardController {
     private static final int EXPIRY_LOOKAHEAD_DAYS = 14;
 
     @GetMapping("dashboard")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
+    @PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
     public String dashboard(Model model, Authentication authentication) {
-        if (hasAnyRole(authentication, "ROLE_PARTNER")) {
-            return "redirect:/home";
-        }
         model.addAttribute("title", "Dashboard vận hành");
         addWeatherData(model);
         addOperationsDashboardData(model, authentication);

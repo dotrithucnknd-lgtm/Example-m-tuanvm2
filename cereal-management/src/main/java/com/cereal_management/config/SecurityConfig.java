@@ -49,7 +49,7 @@ public class SecurityConfig {
                 )
                     .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
                 .requestMatchers("/dashboard")
-                    .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
+                    .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
                 .requestMatchers("/report", "/api/report/**")
                     .hasRole("WAREHOUSE_MANAGER")
                 .requestMatchers("/weather/**", "/api/weather/**")
