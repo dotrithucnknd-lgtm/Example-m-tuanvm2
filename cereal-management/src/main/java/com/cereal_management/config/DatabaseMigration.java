@@ -122,6 +122,16 @@ public class DatabaseMigration {
                 + "CONSTRAINT DF_INVENTORY_BATCH_RESERVED DEFAULT 0";
         jdbcTemplate.execute(addInventoryBatchReserved);
 
+        String addInventoryBatchIssue = "IF OBJECT_ID('INVENTORY_BATCH', 'U') IS NOT NULL "
+                + "AND COL_LENGTH('INVENTORY_BATCH', 'issue') IS NULL "
+                + "ALTER TABLE INVENTORY_BATCH ADD issue VARCHAR(30) NULL";
+        jdbcTemplate.execute(addInventoryBatchIssue);
+
+        String addInventoryBatchIssueStatus = "IF OBJECT_ID('INVENTORY_BATCH', 'U') IS NOT NULL "
+                + "AND COL_LENGTH('INVENTORY_BATCH', 'issue_status') IS NULL "
+                + "ALTER TABLE INVENTORY_BATCH ADD issue_status VARCHAR(30) NULL";
+        jdbcTemplate.execute(addInventoryBatchIssueStatus);
+
         String addExportOrderItemHsCode = "IF OBJECT_ID('EXPORT_ORDER_ITEM', 'U') IS NOT NULL "
                 + "AND COL_LENGTH('EXPORT_ORDER_ITEM', 'hs_code') IS NULL "
                 + "ALTER TABLE EXPORT_ORDER_ITEM ADD hs_code VARCHAR(12) NULL";

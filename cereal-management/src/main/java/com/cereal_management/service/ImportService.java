@@ -327,10 +327,16 @@ public class ImportService {
             inventorySnapshotRepository.save(snapshot);
         }
 
-        resolvePendingExports(warehouseId);
-
         importRecord.setStatus(ImportStatus.COMPLETED);
         return importRepository.save(importRecord);
+    }
+
+    public void resolvePendingExportsAfterImport(Long warehouseId) {
+        try {
+            resolvePendingExports(warehouseId);
+        } catch (Exception ignored) {
+            // Do not block import completion if export reservation still cannot be satisfied.
+        }
     }
 
     @Transactional

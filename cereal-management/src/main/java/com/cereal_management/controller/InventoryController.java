@@ -2,6 +2,7 @@ package com.cereal_management.controller;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.cereal_management.dto.InventoryBatchRowView;
+import com.cereal_management.dto.InventoryIssueRowView;
+import com.cereal_management.dto.InventoryTransactionRowView;
 import com.cereal_management.model.InventoryBatch;
 import com.cereal_management.model.InventorySnapshot;
 import com.cereal_management.model.InventoryTransaction;
@@ -100,7 +103,8 @@ public class InventoryController {
                 ? Sort.by(sortProperty).descending()
                 : Sort.by(sortProperty).ascending();
 
-        Pageable pageable = PageRequest.of(page, size, sort);
+        int pageSize = 10;
+        Pageable pageable = PageRequest.of(page, pageSize, sort);
 
         Page<InventoryBatchRowView> inventoryPage = inventoryBatchRepository.searchInventoryBatches(
                 search,
@@ -121,7 +125,7 @@ public class InventoryController {
         model.addAttribute("rows", inventoryPage.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", inventoryPage.getTotalPages());
-        model.addAttribute("pageSize", size);
+        model.addAttribute("pageSize", pageSize);
 
         model.addAttribute("search", search);
         model.addAttribute("category", category);
@@ -133,6 +137,27 @@ public class InventoryController {
         model.addAttribute("sortDir", sortDir);
 
         return "inventory";
+    }
+
+    /**
+     * Lich su nhap xuat.
+     */
+    @GetMapping("/history")
+    public String inventoryHistory(
+            @RequestParam(defaultValue = "0") int page,
+            Model model
+    ) {
+        int pageSize = 10;
+        Pageable pageable = PageRequest.of(page, pageSize);
+        Page<InventoryTransactionRowView> historyPage = inventoryTransactionRepository.findInventoryHistory(pageable);
+
+        model.addAttribute("historyPage", historyPage);
+        model.addAttribute("rows", historyPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", historyPage.getTotalPages());
+        model.addAttribute("pageSize", pageSize);
+
+        return "inventory-history";
     }
 
     /**

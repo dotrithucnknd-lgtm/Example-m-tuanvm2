@@ -148,6 +148,8 @@ CREATE TABLE INVENTORY_BATCH (
     import_date DATE,
     expiry_date DATE,
     status VARCHAR(20),
+    issue VARCHAR(30),
+    issue_status VARCHAR(30),
     CONSTRAINT FK_BATCH_PRODUCT FOREIGN KEY (product_id)
         REFERENCES PRODUCT(product_id),
     CONSTRAINT FK_BATCH_LOCATION FOREIGN KEY (location_id)
@@ -1625,6 +1627,30 @@ BEGIN
     SELECT p.product_id, l.location_id, 'BATCH-RICE-002', 300, DATEADD(DAY, -30, CAST(GETDATE() AS DATE)), DATEADD(DAY, 330, CAST(GETDATE() AS DATE)), 'AVAILABLE'
     FROM PRODUCT p, STORAGE_LOCATION l
     WHERE p.product_code = 'RICE-01' AND l.location_code = 'ZONE-A-SHELF-03';
+END;
+
+/* Batch 5 - EXPIRED RICE for testing expired inventory */
+IF NOT EXISTS (SELECT 1 FROM INVENTORY_BATCH WHERE batch_code = 'BATCH-RICE-EXPIRED-001')
+BEGIN
+    INSERT INTO INVENTORY_BATCH(product_id, location_id, batch_code, quantity, import_date, expiry_date, status, issue, issue_status)
+    SELECT p.product_id, l.location_id, 'BATCH-RICE-EXPIRED-001', 120,
+           DATEADD(DAY, -200, CAST(GETDATE() AS DATE)),
+           DATEADD(DAY, -10, CAST(GETDATE() AS DATE)),
+           'EXPIRED', 'EXPIRED', 'OPEN'
+    FROM PRODUCT p, STORAGE_LOCATION l
+    WHERE p.product_code = 'RICE-01' AND l.location_code = 'ZONE-A-SHELF-01';
+END;
+
+/* Batch 6 - DAMAGED CORN for testing damaged inventory */
+IF NOT EXISTS (SELECT 1 FROM INVENTORY_BATCH WHERE batch_code = 'BATCH-CORN-DAMAGED-001')
+BEGIN
+    INSERT INTO INVENTORY_BATCH(product_id, location_id, batch_code, quantity, import_date, expiry_date, status, issue, issue_status)
+    SELECT p.product_id, l.location_id, 'BATCH-CORN-DAMAGED-001', 80,
+           DATEADD(DAY, -40, CAST(GETDATE() AS DATE)),
+           DATEADD(DAY, 200, CAST(GETDATE() AS DATE)),
+           'DAMAGED', 'DAMAGED', 'OPEN'
+    FROM PRODUCT p, STORAGE_LOCATION l
+    WHERE p.product_code = 'CORN-01' AND l.location_code = 'ZONE-A-SHELF-02';
 END;
 
 /* 15) Sample EXPORT ORDERS - Multiple statuses for testing */

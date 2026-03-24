@@ -566,6 +566,9 @@ public class ImportController {
             Import before = importService.getImportById(importId);
             String username = authentication == null ? null : authentication.getName();
             Import updated = importService.completeImport(importId, username);
+            if (updated != null && updated.getWarehouse() != null) {
+                importService.resolvePendingExportsAfterImport(updated.getWarehouse().getWarehouseId());
+            }
             redirectAttributes.addFlashAttribute("success", "Xac nhan hang da giao den kho va cap nhat ton kho thanh cong.");
             auditLogService.createForCurrentUserOrThrow(
                     "CONFIRM_DELIVERY",

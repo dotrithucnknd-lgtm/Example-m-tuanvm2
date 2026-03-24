@@ -34,18 +34,10 @@
                 </button>
             </form>
 
-            <div class="inventory-actions">
-                <a class="action-btn" th:href="@{/dashboard}">
-                    <i class="fas fa-arrow-left"></i>
-                    Quay lại
-                </a>
-                <a class="action-btn primary" th:href="@{/import}">
-                    <i class="fas fa-file-import"></i>
-                    Nhập kho
-                </a>
-                <a class="action-btn" th:href="@{/export}">
-                    <i class="fas fa-file-export"></i>
-                    Xuất kho
+            <div class="inventory-actions">
+                <a class="action-btn" th:href="@{/inventory/history}">
+                    <i class="fas fa-clock-rotate-left"></i>
+                    Lịch sử nhập xuất cụ thể
                 </a>
                 <form class="inventory-sync-form"
                       th:action="@{/inventory/sync}"

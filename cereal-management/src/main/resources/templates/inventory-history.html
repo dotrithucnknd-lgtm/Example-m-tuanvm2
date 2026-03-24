@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử nhập xuất cụ thể</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="inventory-page inventory-history">
+    <div th:replace="~{fragments/header :: header}"></div>
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+        <div class="dashboard-content">
+            <div class="inventory-shell">
+                <header class="inventory-topbar">
+                    <div class="inventory-title">Lịch sử nhập xuất cụ thể</div>
+                    <div></div>
+                    <div class="inventory-actions">
+                    </div>
+                </header>
+
+                <section class="inventory-panel">
+                    <div class="inventory-table-wrapper">
+                        <table class="inventory-table inventory-grid">
+                            <thead>
+                                <tr>
+                                    <th>Thời gian</th>
+                                    <th>Loại</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Batch</th>
+                                    <th>Số lượng</th>
+                                    <th>Người thực hiện</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(rows)}">
+                                    <td class="inventory-empty" colspan="6">Chưa có lịch sử nhập xuất.</td>
+                                </tr>
+                                <tr th:each="row : ${rows}">
+                                    <td th:text="${row.transactionDate != null ? #temporals.format(row.transactionDate, 'dd/MM/yyyy HH:mm') : '-'}">10:30</td>
+                                    <td th:text="${row.transactionType == 'IMPORT' ? 'Nhập kho' : (row.transactionType == 'EXPORT' ? 'Xuất kho' : (row.transactionType == 'ADJUSTMENT' ? 'Điều chỉnh' : row.transactionType))}">Import</td>
+                                    <td>
+                                        <div th:text="${row.productName}">Rice</div>
+                                        <small th:text="${row.productCode}">RICE-01</small>
+                                    </td>
+                                    <td th:text="${row.batchCode} ?: '-'">B001</td>
+                                    <td th:text="${row.quantity}">0</td>
+                                    <td th:text="${(row.userFullName != null and row.userFullName != '') ? row.userFullName : row.username}">Minh</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination-wrapper" th:if="${totalPages > 1}">
+                        <div class="pagination-info">
+                            <span th:text="'Page ' + ${currentPage + 1} + ' of ' + ${totalPages}"></span>
+                        </div>
+                        <div class="pagination-controls">
+                            <a class="pagination-btn"
+                               th:if="${currentPage > 0}"
+                               th:href="@{/inventory/history(page=${currentPage - 1})}">
+                                Previous
+                            </a>
+                            <span class="pagination-page"
+                                  th:text="'Page ' + ${currentPage + 1} + ' of ' + ${totalPages}"></span>
+                            <a class="pagination-btn"
+                               th:if="${currentPage + 1 < totalPages}"
+                               th:href="@{/inventory/history(page=${currentPage + 1})}">
+                                Next
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+
+</html>

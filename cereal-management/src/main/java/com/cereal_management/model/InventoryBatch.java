@@ -45,6 +45,12 @@ public class InventoryBatch {
     @Column(name = "status", length = 20)
     private String status;
 
+    @Column(name = "issue", length = 30)
+    private String issue;
+
+    @Column(name = "issue_status", length = 30)
+    private String issueStatus;
+
     public Long getBatchId() {
         return batchId;
     }
@@ -123,5 +129,21 @@ public class InventoryBatch {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getIssue() {
+        return issue;
+    }
+
+    public void setIssue(String issue) {
+        this.issue = issue;
+    }
+
+    public String getIssueStatus() {
+        return issueStatus;
+    }
+
+    public void setIssueStatus(String issueStatus) {
+        this.issueStatus = issueStatus;
     }
 }

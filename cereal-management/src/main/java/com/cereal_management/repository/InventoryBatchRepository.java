@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import com.cereal_management.dto.InventoryBatchRowView;
 import com.cereal_management.dto.InventoryExpiryAlertView;
 import com.cereal_management.dto.InventorySnapshotAggregate;
+import com.cereal_management.dto.InventoryIssueRowView;
 import com.cereal_management.dto.LocationInventoryView;
 import com.cereal_management.model.InventoryBatch;
 
@@ -104,6 +105,52 @@ public interface InventoryBatchRepository extends JpaRepository<InventoryBatch, 
             @Param("warehouseId") Long warehouseId,
             @Param("dateFrom") java.time.LocalDate dateFrom,
             @Param("dateTo") java.time.LocalDate dateTo,
+            Pageable pageable
+    );
+
+    @Query(
+            value = """
+                    SELECT b.batch_id AS batchId,
+                           b.batch_code AS batchCode,
+                           p.product_code AS productCode,
+                           p.product_name AS productName,
+                           b.quantity AS quantity,
+                           CASE
+                               WHEN (b.issue IS NULL OR b.issue = '')
+                                   AND b.expiry_date IS NOT NULL
+                                   AND b.expiry_date < :today
+                                   THEN 'Expired'
+                               ELSE b.issue
+                           END AS issue,
+                           b.issue_status AS issueStatus,
+                           l.location_code AS locationCode,
+                           w.warehouse_name AS warehouseName,
+                           b.expiry_date AS expiryDate
+                    FROM INVENTORY_BATCH b
+                    INNER JOIN PRODUCT p ON p.product_id = b.product_id
+                    INNER JOIN STORAGE_LOCATION l ON l.location_id = b.location_id
+                    INNER JOIN WAREHOUSE w ON w.warehouse_id = l.warehouse_id
+                    WHERE b.quantity > 0
+                      AND ((b.expiry_date IS NOT NULL AND b.expiry_date < :today)
+                           OR (b.issue IS NOT NULL AND b.issue <> ''))
+                    ORDER BY CASE WHEN b.expiry_date IS NULL THEN 1 ELSE 0 END,
+                             b.expiry_date ASC,
+                             b.batch_id ASC
+                    """,
+            countQuery = """
+                    SELECT COUNT(1)
+                    FROM INVENTORY_BATCH b
+                    INNER JOIN PRODUCT p ON p.product_id = b.product_id
+                    INNER JOIN STORAGE_LOCATION l ON l.location_id = b.location_id
+                    INNER JOIN WAREHOUSE w ON w.warehouse_id = l.warehouse_id
+                    WHERE b.quantity > 0
+                      AND ((b.expiry_date IS NOT NULL AND b.expiry_date < :today)
+                           OR (b.issue IS NOT NULL AND b.issue <> ''))
+                    """,
+            nativeQuery = true
+    )
+    Page<InventoryIssueRowView> findIssueBatches(
+            @Param("today") java.time.LocalDate today,
             Pageable pageable
     );
 

@@ -1112,6 +1112,20 @@ body.inventory-page {
     gap: 0.4rem;
 }
 
+.issue-form {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.issue-select {
+    border: 1px solid #d7def0;
+    border-radius: 8px;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.85rem;
+    background: #f8f9ff;
+    color: #1f2a44;
+}
+
 .damage-input {
     width: 90px;
     border: 1px solid #d7def0;
