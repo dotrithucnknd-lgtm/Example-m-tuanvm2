@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.cereal_management.dto.ExportManagementSummaryDTO;
 import com.cereal_management.dto.ExportOrderDTO;
 import com.cereal_management.dto.ExportAssigneeRequest;
+import com.cereal_management.dto.ExportHistoryPageDTO;
 import com.cereal_management.dto.ExportSyncInfoDTO;
 import com.cereal_management.dto.ExportWorkflowRequest;
 import com.cereal_management.dto.ExportWorkflowResponse;
@@ -71,6 +72,16 @@ public class ExportApiController {
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public ExportManagementSummaryDTO getManagementSummary() {
         return exportManagementService.getManagementSummary();
+    }
+
+    @GetMapping("/history")
+    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
+    public ExportHistoryPageDTO getWeeklyHistory(
+            @RequestParam(defaultValue = "7") Integer days,
+            @RequestParam(defaultValue = "0") Integer page,
+            @RequestParam(defaultValue = "10") Integer size
+    ) {
+        return exportManagementService.getRecentHistory(days, page, size);
     }
 
     @GetMapping("/{id}/sync-info")

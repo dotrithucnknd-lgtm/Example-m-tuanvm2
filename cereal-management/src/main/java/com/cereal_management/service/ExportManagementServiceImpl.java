@@ -5,18 +5,25 @@ import java.time.LocalDateTime;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.cereal_management.dto.ExportHistoryItemDTO;
+import com.cereal_management.dto.ExportHistoryPageDTO;
 import com.cereal_management.dto.ExportManagementSummaryDTO;
 import com.cereal_management.dto.ExportSyncInfoDTO;
 import com.cereal_management.dto.ExportWorkflowResponse;
 import com.cereal_management.mapper.ExportOrderMapper;
+import com.cereal_management.model.AuditLog;
 import com.cereal_management.model.ExportOrder;
 import com.cereal_management.model.ExportStatus;
+import com.cereal_management.repository.AuditLogRepository;
 import com.cereal_management.repository.ExportOrderRepository;
 import com.cereal_management.repository.UserRepository;
 
@@ -27,17 +34,20 @@ public class ExportManagementServiceImpl implements ExportManagementService {
     private final ExportOrderMapper exportOrderMapper;
     private final ExportOrderService exportOrderService;
     private final UserRepository userRepository;
+    private final AuditLogRepository auditLogRepository;
 
     public ExportManagementServiceImpl(
             ExportOrderRepository exportOrderRepository,
             ExportOrderMapper exportOrderMapper,
             ExportOrderService exportOrderService,
-            UserRepository userRepository
+            UserRepository userRepository,
+            AuditLogRepository auditLogRepository
     ) {
         this.exportOrderRepository = exportOrderRepository;
         this.exportOrderMapper = exportOrderMapper;
         this.exportOrderService = exportOrderService;
         this.userRepository = userRepository;
+        this.auditLogRepository = auditLogRepository;
     }
 
     @Override
@@ -159,6 +169,51 @@ public class ExportManagementServiceImpl implements ExportManagementService {
         order.setAssignedTo(assigneeUserId);
         exportOrderRepository.save(order);
         return toSyncInfo(order);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ExportHistoryPageDTO getRecentHistory(Integer days, Integer page, Integer size) {
+        int safeDays = days == null || days <= 0 ? 7 : Math.min(days, 30);
+        int safeSize = size == null || size <= 0 ? 10 : Math.min(size, 50);
+        int safePage = page == null || page < 0 ? 0 : page;
+        LocalDateTime cutoff = LocalDateTime.now().minusDays(safeDays);
+        Page<AuditLog> logPage = auditLogRepository.findByEntityNameAndActionInAndCreatedAtAfter(
+                "EXPORT_ORDER",
+                List.of("CANCEL", "COMPLETE"),
+                cutoff,
+                PageRequest.of(safePage, safeSize, Sort.by("createdAt").descending())
+        );
+        List<AuditLog> logs = logPage.getContent();
+
+        Map<Long, String> codeMap = exportOrderRepository.findAllById(
+                        logs.stream()
+                                .map(AuditLog::getEntityId)
+                                .filter(Objects::nonNull)
+                                .distinct()
+                                .toList()
+                ).stream()
+                .collect(Collectors.toMap(ExportOrder::getId, ExportOrder::getExportCode));
+
+        List<ExportHistoryItemDTO> items = logs.stream().map(log -> {
+            ExportHistoryItemDTO dto = new ExportHistoryItemDTO();
+            dto.setExportOrderId(log.getEntityId());
+            dto.setExportCode(codeMap.getOrDefault(
+                    log.getEntityId(),
+                    log.getEntityId() == null ? null : "#" + log.getEntityId()
+            ));
+            dto.setAction(log.getAction());
+            dto.setTimestamp(log.getCreatedAt());
+            return dto;
+        }).toList();
+
+        ExportHistoryPageDTO pageDto = new ExportHistoryPageDTO();
+        pageDto.setItems(items);
+        pageDto.setPage(safePage);
+        pageDto.setSize(safeSize);
+        pageDto.setTotalPages(logPage.getTotalPages());
+        pageDto.setTotalItems(logPage.getTotalElements());
+        return pageDto;
     }
 
     private ExportOrder findOrder(Long exportOrderId) {

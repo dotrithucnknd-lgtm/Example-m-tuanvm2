@@ -1,5 +1,6 @@
 package com.cereal_management.service;
 
+import com.cereal_management.dto.ExportHistoryPageDTO;
 import com.cereal_management.dto.ExportManagementSummaryDTO;
 import com.cereal_management.dto.ExportSyncInfoDTO;
 import com.cereal_management.dto.ExportWorkflowResponse;
@@ -15,4 +16,6 @@ public interface ExportManagementService {
     ExportSyncInfoDTO getSyncInfo(Long exportOrderId);
 
     ExportSyncInfoDTO assignAssignee(Long exportOrderId, Long assigneeUserId);
+
+    ExportHistoryPageDTO getRecentHistory(Integer days, Integer page, Integer size);
 }
