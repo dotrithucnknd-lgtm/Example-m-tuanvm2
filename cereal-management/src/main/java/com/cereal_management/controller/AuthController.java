@@ -34,10 +34,6 @@ public class AuthController {
 
     @GetMapping("/")
     public String index(Model model, Authentication authentication) {
-        String redirectPath = resolveHomeRedirect(authentication);
-        if (redirectPath != null) {
-            return "redirect:" + redirectPath;
-        }
         model.addAttribute("title", "Trang Chu - Quan Ly Kho Xuat Nhap Khau");
         if (authentication != null && authentication.isAuthenticated()) {
             model.addAttribute("username", authentication.getName());
@@ -47,10 +43,6 @@ public class AuthController {
 
     @GetMapping("/home")
     public String home(Model model, Authentication authentication) {
-        String redirectPath = resolveHomeRedirect(authentication);
-        if (redirectPath != null) {
-            return "redirect:" + redirectPath;
-        }
         model.addAttribute("title", "Trang Chu - Quan Ly Kho Xuat Nhap Khau");
         if (authentication != null && authentication.isAuthenticated()) {
             model.addAttribute("username", authentication.getName());
@@ -237,20 +229,4 @@ public class AuthController {
         return "/uploads/avatars/" + fileName;
     }
 
-    private String resolveHomeRedirect(Authentication authentication) {
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return null;
-        }
-
-        if (hasRole(authentication, "ROLE_WAREHOUSE_MANAGER")
-                || hasRole(authentication, "ROLE_WAREHOUSE_STAFF")) {
-            return "/dashboard";
-        }
-        return null;
-    }
-
-    private boolean hasRole(Authentication authentication, String role) {
-        return authentication.getAuthorities().stream()
-                .anyMatch(authority -> role.equalsIgnoreCase(authority.getAuthority()));
-    }
 }
