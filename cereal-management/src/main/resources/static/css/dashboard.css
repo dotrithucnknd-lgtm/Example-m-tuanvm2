@@ -1,200 +1,504 @@
 .dashboard-page {
-    padding: 16px 18px 24px;
-    max-width: 1400px;
+    padding: 18px 18px 28px;
+    max-width: 1480px;
     width: 100%;
 }
 
-.dashboard-head {
-    background: linear-gradient(120deg, #12395c, #1f5f8e);
-    border-radius: 14px;
-    color: #ffffff;
-    padding: 22px;
-}
-
-.dashboard-head h1 {
-    margin-bottom: 6px;
-    font-size: 1.8rem;
-}
-
-.dashboard-menu,
-.weather-panel,
-.analytics-panel,
-.staff-note {
-    background: #ffffff;
-    border: 1px solid #e4e8ef;
-    border-radius: 14px;
-    padding: 14px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
-}
-
-.weather-panel {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    padding: 0 0 6px;
-}
-
-.dashboard-menu h2,
-.weather-panel h2,
-.analytics-panel h2 {
-    margin-bottom: 10px;
-    font-size: 1.05rem;
-}
-
-.menu-grid {
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 12px;
-}
-
-.menu-item {
-    border: 1px solid #dbe5f2;
-    border-radius: 10px;
-    padding: 12px;
-    gap: 4px;
-    color: #12395c;
-    background: #f7faff;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.menu-item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 14px rgba(17, 57, 92, 0.14);
-}
-
-.menu-item strong {
-    font-size: 1rem;
-}
-
-.menu-item span {
-    font-size: 0.9rem;
-    color: #4d6278;
-}
-
-.weather-grid,
-.stats-grid {
+.operations-dashboard {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+    gap: 22px;
 }
 
-.weather-panel .weather-grid {
-    background: #f7f9fc;
-    border: 1px solid #e4e8ef;
-    border-radius: 12px;
-    padding: 8px 12px;
+.partner-dashboard {
+    display: grid;
+    gap: 22px;
 }
 
-.weather-panel .info-box {
+.partner-hero,
+.partner-info-panel {
+    background:
+        radial-gradient(circle at top right, rgba(24, 117, 91, 0.14), transparent 28%),
+        radial-gradient(circle at left bottom, rgba(196, 73, 0, 0.12), transparent 24%),
+        #ffffff;
+    border: 1px solid #e5ebf3;
+    border-radius: 24px;
+    box-shadow: 0 16px 42px rgba(17, 48, 75, 0.08);
+}
+
+.partner-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.9fr);
+    gap: 18px;
+    padding: 28px;
+}
+
+.partner-hero-copy h1 {
+    margin: 0 0 14px;
+    color: #133654;
+    font-size: 2.2rem;
+    line-height: 1.15;
+}
+
+.partner-lead {
+    margin: 0;
+    color: #4f667c;
+    font-size: 1.02rem;
+    line-height: 1.8;
+    max-width: 720px;
+}
+
+.partner-actions {
     display: flex;
-    align-items: baseline;
-    gap: 6px;
-    padding: 4px 10px;
-}
-
-.weather-panel .info-box + .info-box {
-    border-left: 1px solid #e1e7f0;
-}
-
-.info-box,
-.stat-card {
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    padding: 10px;
-    gap: 4px;
-}
-
-.info-box span,
-.stat-card span {
-    color: #4d6278;
-    font-size: 0.82rem;
-}
-
-.info-box strong,
-.stat-card strong {
-    color: #12395c;
-    font-size: 1.1rem;
-}
-
-.rain-alert {
-    margin-top: 6px;
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    padding: 0;
-    color: #8a5800;
-}
-
-.storage-tip {
-    margin-top: 6px;
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    padding: 0;
-    color: #1f5d2b;
-}
-
-.weather-missing {
-    color: #8c3a3a;
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    padding: 0;
-}
-
-.dashboard-page .chart-filter {
-    gap: 10px;
-    margin-bottom: 12px;
-    padding: 10px 12px;
-}
-
-.dashboard-page .chart-container {
-    padding: 12px;
-    margin-bottom: 12px;
-}
-
-.dashboard-page .chart-wrapper {
-    height: 220px;
-    margin-bottom: 8px;
-}
-
-.dashboard-page .charts-row {
+    flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 12px;
+    margin-top: 22px;
 }
 
-.dashboard-page .dashboard-content.is-stacked {
+.secondary-link {
+    background: #f4f8fc;
+    color: #153b5c;
+    border: 1px solid #dbe6f2;
+}
+
+.secondary-link:hover {
+    background: #ebf3fb;
+    box-shadow: 0 10px 20px rgba(21, 59, 92, 0.12);
+}
+
+.partner-highlight-card {
+    align-self: stretch;
+    padding: 22px;
+    border-radius: 22px;
+    border: 1px solid #d7eee4;
+    background: linear-gradient(180deg, #f8fffb, #ffffff);
+}
+
+.highlight-label {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #eef7f3;
+    color: #1e6b55;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.partner-highlight-card strong {
+    display: block;
+    color: #133654;
+    font-size: 1.25rem;
+    line-height: 1.5;
+}
+
+.partner-highlight-card p {
+    margin: 12px 0 0;
+    color: #52687d;
+    line-height: 1.8;
+}
+
+.partner-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.partner-info-panel {
+    padding: 26px;
+}
+
+.partner-feature-list,
+.support-list {
+    display: grid;
     gap: 14px;
 }
 
-.staff-note p {
-    color: #4d6278;
+.partner-feature-item,
+.support-item {
+    padding: 18px;
+    border-radius: 18px;
+    border: 1px solid #e2e8f0;
+    background: #fbfdff;
 }
 
-@media (max-width: 768px) {
+.partner-feature-item strong,
+.support-item strong,
+.support-item a {
+    display: block;
+    margin-top: 8px;
+    color: #153b5c;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.partner-feature-item p,
+.support-item span {
+    margin: 0;
+    color: #52687d;
+    line-height: 1.7;
+}
+
+.primary-support {
+    border-color: #f2e2c7;
+    background: linear-gradient(180deg, #fffaf1, #ffffff);
+}
+
+.dashboard-hero,
+.movement-panel,
+.warehouse-panel,
+.expiry-panel {
+    background:
+        radial-gradient(circle at top right, rgba(24, 117, 91, 0.14), transparent 28%),
+        radial-gradient(circle at left bottom, rgba(196, 73, 0, 0.12), transparent 24%),
+        #ffffff;
+    border: 1px solid #e5ebf3;
+    border-radius: 24px;
+    box-shadow: 0 16px 42px rgba(17, 48, 75, 0.08);
+}
+
+.dashboard-hero {
+    padding: 30px;
+    display: block;
+}
+
+.eyebrow,
+.section-kicker {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #eef4fb;
+    color: #1b4568;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.hero-metric,
+.movement-card,
+.warehouse-card,
+.warehouse-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-metric {
+    padding: 18px;
+    border-radius: 20px;
+    background: #f8fbff;
+    border: 1px solid #e0e8f2;
+}
+
+.hero-metric span,
+.movement-card span,
+.warehouse-meta span,
+.signal-note span {
+    display: block;
+    color: #64798d;
+    font-size: 0.82rem;
+}
+
+.hero-metric strong,
+.movement-card strong {
+    display: block;
+    margin-top: 10px;
+    color: #133654;
+    font-size: 1.8rem;
+}
+
+.hero-metric p {
+    margin: 10px 0 0;
+    color: #50677d;
+    line-height: 1.6;
+}
+
+.movement-panel,
+.warehouse-panel,
+.expiry-panel {
+    padding: 26px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.section-heading h2,
+.report-head h1 {
+    margin: 0;
+    color: #133654;
+    font-size: 1.9rem;
+    line-height: 1.2;
+}
+
+.direction-chip {
+    min-width: 280px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    border: 1px solid #dbe5f0;
+    background: #f7fbff;
+}
+
+.direction-chip strong {
+    display: block;
+    color: #133654;
+    margin-bottom: 6px;
+    font-size: 1rem;
+}
+
+.direction-chip span {
+    color: #52687d;
+    line-height: 1.6;
+}
+
+.movement-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.movement-card {
+    padding: 18px;
+    border-radius: 20px;
+    background: #f8fbff;
+    border: 1px solid #e0e8f2;
+}
+
+.flow-rail {
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: #f6f9fd;
+    border: 1px solid #e3eaf3;
+}
+
+.flow-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    color: #4c6378;
+}
+
+.flow-bar {
+    display: flex;
+    width: 100%;
+    height: 16px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #dbe5ee;
+}
+
+.flow-segment {
+    height: 100%;
+}
+
+.import-segment {
+    background: linear-gradient(90deg, #2f9d77, #5fc697);
+}
+
+.export-segment {
+    background: linear-gradient(90deg, #d7831b, #f3b14d);
+}
+
+.warehouse-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.warehouse-card {
+    padding: 20px;
+    border-radius: 22px;
+    border: 1px solid #e2e8f0;
+    background: #fbfdff;
+}
+
+.warehouse-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.warehouse-head h3,
+.expiry-item h3 {
+    margin: 0;
+    color: #153b5c;
+    font-size: 1.2rem;
+}
+
+.warehouse-head p,
+.warehouse-hint,
+.warehouse-alert,
+.expiry-item p {
+    margin: 8px 0 0;
+    color: #52687d;
+    line-height: 1.7;
+}
+
+.status-pill {
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: #e9f0f8;
+    color: #173f60;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.warehouse-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.warehouse-meta strong,
+.expiry-meta strong {
+    display: block;
+    margin-top: 6px;
+    color: #133654;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.warehouse-alert {
+    color: #8a4e10;
+    font-weight: 700;
+}
+
+.warehouse-hint {
+    margin-top: 10px;
+}
+
+.panel-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 16px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    background: #153b5c;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 700;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.panel-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px rgba(21, 59, 92, 0.2);
+    background: #204d76;
+}
+
+.expiry-list {
+    display: grid;
+    gap: 12px;
+}
+
+.expiry-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: #fcfdff;
+    border: 1px solid #e5ebf2;
+}
+
+.expiry-meta {
+    text-align: right;
+}
+
+.expiry-meta strong {
+    display: block;
+    color: #153b5c;
+    font-size: 1.05rem;
+}
+
+.expiry-meta span {
+    display: block;
+    margin-top: 8px;
+    color: #a04937;
+    font-weight: 700;
+}
+
+.tone-navy {
+    border-color: #d9e5f1;
+}
+
+.tone-teal {
+    border-color: #d7eee4;
+    background: linear-gradient(180deg, #f9fefb, #ffffff);
+}
+
+.tone-amber {
+    border-color: #f2e2c7;
+    background: linear-gradient(180deg, #fffaf1, #ffffff);
+}
+
+.tone-rose {
+    border-color: #f1d7d7;
+    background: linear-gradient(180deg, #fff8f8, #ffffff);
+}
+
+.tone-slate {
+    border-color: #d8dfe7;
+    background: linear-gradient(180deg, #f7f9fb, #ffffff);
+}
+
+@media (max-width: 1280px) {
+    .warehouse-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .partner-info-grid,
+    .hero-metrics,
+    .movement-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
     .dashboard-page {
         padding: 18px 14px 30px;
     }
 
-    .dashboard-head h1 {
-        font-size: 1.5rem;
+    .section-heading,
+    .warehouse-head,
+    .expiry-item,
+    .flow-labels {
+        flex-direction: column;
     }
 
-    .weather-grid,
-    .stats-grid {
+    .direction-chip {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .partner-hero,
+    .hero-metrics,
+    .movement-grid,
+    .warehouse-meta {
         grid-template-columns: 1fr;
     }
-}
 
-@media (max-width: 1200px) {
-    .weather-grid,
-    .stats-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .weather-panel .info-box + .info-box {
-        border-left: none;
-        border-top: 1px solid #e1e7f0;
-        padding-top: 8px;
+    .hero-metrics {
+        grid-template-columns: 1fr;
     }
 }

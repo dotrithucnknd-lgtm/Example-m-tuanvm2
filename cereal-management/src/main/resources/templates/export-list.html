@@ -42,7 +42,7 @@
                         <div class="exl-inline-actions">
                             <a class="exl-btn exl-btn-secondary" th:href="@{/exports}">Đặt lại</a>
                             <a class="exl-btn exl-btn-secondary"
-                               th:href="@{/exports/export-file(format='csv',keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},overdueSla=${overdueSla})}">
+                               th:href="@{/exports/export-file(format='csv',keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country})}">
                                 CSV
                             </a>
                         </div>
@@ -97,10 +97,6 @@
                             </select>
                         </label>
 
-                        <label class="exl-check">
-                            <input type="checkbox" name="overdueSla" value="true" th:checked="${overdueSla}" form="exportFilterForm">
-                            Chỉ hiển thị quá hạn SLA
-                        </label>
                     </section>
 
                     <form id="bulkActionForm" th:action="@{/exports/bulk-action}" method="post">
@@ -168,7 +164,7 @@
                                         <span class="exl-risk exl-risk-medium" th:if="${item.riskLevel == 'MEDIUM'}">Trung bình</span>
                                         <span class="exl-risk exl-risk-low" th:if="${item.riskLevel == 'LOW'}">Thấp</span>
                                     </td>
-                                    <td th:text="${item.exceptionReason}" th:classappend="${item.overdueSla ? ' exl-overdue' : ''}">-</td>
+                                    <td th:text="${item.exceptionReason}">-</td>
                                     <td><span class="exl-next-action" th:text="${item.nextAction}">Theo dõi</span></td>
                                     <td th:text="${item.totalQuantity}">120</td>
                                     <td th:text="${#temporals.format(item.createdDate, 'yyyy-MM-dd HH:mm')}"></td>
@@ -185,13 +181,13 @@
                     <div class="exl-pagination" th:if="${exportPage.totalPages > 1}">
                         <a class="exl-btn exl-btn-secondary"
                            th:if="${exportPage.hasPrevious()}"
-                           th:href="@{/exports(page=${exportPage.number - 1},size=${size},keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},overdueSla=${overdueSla},sortField=${sortField},sortDir=${sortDir},viewRole=${viewRole})}">
+                           th:href="@{/exports(page=${exportPage.number - 1},size=${size},keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},sortField=${sortField},sortDir=${sortDir},viewRole=${viewRole})}">
                             Trước
                         </a>
                         <span class="exl-page-indicator" th:text="${exportPage.number + 1} + ' / ' + ${exportPage.totalPages}"></span>
                         <a class="exl-btn exl-btn-secondary"
                            th:if="${exportPage.hasNext()}"
-                           th:href="@{/exports(page=${exportPage.number + 1},size=${size},keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},overdueSla=${overdueSla},sortField=${sortField},sortDir=${sortDir},viewRole=${viewRole})}">
+                           th:href="@{/exports(page=${exportPage.number + 1},size=${size},keyword=${keyword},status=${status},riskLevel=${riskLevel},country=${country},sortField=${sortField},sortDir=${sortDir},viewRole=${viewRole})}">
                             Sau
                         </a>
                     </div>

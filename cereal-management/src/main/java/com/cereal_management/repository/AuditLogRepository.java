@@ -1,10 +1,13 @@
 package com.cereal_management.repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 
 import com.cereal_management.model.AuditLog;
@@ -36,6 +39,13 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     );
 
     List<AuditLog> findTop100ByEntityNameAndEntityIdOrderByCreatedAtDesc(String entityName, Long entityId);
+
+    Page<AuditLog> findByEntityNameAndActionInAndCreatedAtAfter(
+            String entityName,
+            List<String> actions,
+            LocalDateTime fromDate,
+            Pageable pageable
+    );
 
     @Query("""
             SELECT COUNT(a) FROM AuditLog a

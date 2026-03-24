@@ -220,31 +220,27 @@ public class ExportController {
                         authentication.getName()
                 );
             }
-            try {
-                int totalQuantity = exportFormService.calculateNormalizedTotal(productIds, quantities);
-                String warning = transactionAnomalyService.buildExportWarning(totalQuantity);
-                String newValue = String.format(
-                        "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d; totalQuantity=%d%s",
-                        order.getExportCode(),
-                        order.getStatus(),
-                        partnerId,
-                        warehouseId,
-                        productIds.size(),
-                        totalQuantity,
-                        warning == null ? "" : "; warning=" + warning
-                );
-                String action = orderId == null ? "CREATE" : "UPDATE_DRAFT";
-                auditLogService.createForCurrentUser(
-                        action,
-                        "EXPORT_ORDER",
-                        order.getId(),
-                        null,
-                        newValue,
-                        request.getRemoteAddr()
-                );
-            } catch (Exception ignored) {
-                // Do not block business flow when audit logging fails.
-            }
+            int totalQuantity = exportFormService.calculateNormalizedTotal(productIds, quantities);
+            String warning = transactionAnomalyService.buildExportWarning(totalQuantity);
+            String newValue = String.format(
+                    "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d; totalQuantity=%d%s",
+                    order.getExportCode(),
+                    order.getStatus(),
+                    partnerId,
+                    warehouseId,
+                    productIds.size(),
+                    totalQuantity,
+                    warning == null ? "" : "; warning=" + warning
+            );
+            String action = orderId == null ? "CREATE" : "UPDATE_DRAFT";
+            auditLogService.createForCurrentUserOrThrow(
+                    action,
+                    "EXPORT_ORDER",
+                    order.getId(),
+                    null,
+                    newValue,
+                    request.getRemoteAddr()
+            );
             String message = orderId == null
                     ? "Đã lưu bản nháp: " + order.getExportCode()
                     : "Đã cập nhật bản nháp: " + order.getExportCode();
@@ -330,31 +326,27 @@ public class ExportController {
                 );
             }
             order = exportOrderService.submitForApproval(order.getId(), false);
-            try {
-                int totalQuantity = exportFormService.calculateNormalizedTotal(productIds, quantities);
-                String warning = transactionAnomalyService.buildExportWarning(totalQuantity);
-                String newValue = String.format(
-                        "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d; totalQuantity=%d%s",
-                        order.getExportCode(),
-                        order.getStatus(),
-                        partnerId,
-                        warehouseId,
-                        productIds.size(),
-                        totalQuantity,
-                        warning == null ? "" : "; warning=" + warning
-                );
-                String action = orderId == null ? "SUBMIT_APPROVAL" : "UPDATE_SUBMIT";
-                auditLogService.createForCurrentUser(
-                        action,
-                        "EXPORT_ORDER",
-                        order.getId(),
-                        null,
-                        newValue,
-                        request.getRemoteAddr()
-                );
-            } catch (Exception ignored) {
-                // Do not block business flow when audit logging fails.
-            }
+            int totalQuantity = exportFormService.calculateNormalizedTotal(productIds, quantities);
+            String warning = transactionAnomalyService.buildExportWarning(totalQuantity);
+            String newValue = String.format(
+                    "exportCode=%s; status=%s; partnerId=%s; warehouseId=%s; itemCount=%d; totalQuantity=%d%s",
+                    order.getExportCode(),
+                    order.getStatus(),
+                    partnerId,
+                    warehouseId,
+                    productIds.size(),
+                    totalQuantity,
+                    warning == null ? "" : "; warning=" + warning
+            );
+            String action = orderId == null ? "SUBMIT_APPROVAL" : "UPDATE_SUBMIT";
+            auditLogService.createForCurrentUserOrThrow(
+                    action,
+                    "EXPORT_ORDER",
+                    order.getId(),
+                    null,
+                    newValue,
+                    request.getRemoteAddr()
+            );
             String msg = order.getStatus() == ExportStatus.PENDING_IMPORT
                     ? "Don xuat da chuyen sang cho nhap hang: " + order.getExportCode()
                     : "Don xuat da chuyen sang cho duyet: " + order.getExportCode();

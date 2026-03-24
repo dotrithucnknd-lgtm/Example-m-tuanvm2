@@ -1,90 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title}">Bảng Điều Khiển</title>
+    <title th:text="${title}">Dashboard vận hành</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <style>
-        .chart-filter {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
-            padding: 15px;
-            background: #f5f5f5;
-            border-radius: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .filter-group {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .filter-group label {
-            font-weight: 500;
-            color: #333;
-        }
-
-        .filter-group select,
-        .filter-group input {
-            padding: 8px 12px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-
-        .filter-group button {
-            padding: 8px 16px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: background-color 0.3s;
-        }
-
-        .filter-group button:hover {
-            background-color: #0056b3;
-        }
-
-        .chart-container {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        .chart-container h3 {
-            margin-bottom: 15px;
-            color: #333;
-        }
-
-        .chart-wrapper {
-            position: relative;
-            height: 350px;
-            margin-bottom: 20px;
-        }
-
-        .charts-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        @media (max-width: 768px) {
-            .charts-row {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
@@ -93,112 +14,205 @@
     <div class="dashboard-shell">
         <div th:replace="fragments/sidebar :: sidebar"></div>
 
-        <div class="dashboard-content is-stacked">
-            <section class="weather-panel">
-                <div class="weather-grid" th:if="${weatherAvailable}">
-                    <article class="info-box">
-                        <span>Nhiệt độ</span>
-                        <strong th:text="${#numbers.formatDecimal(temperature,1,1)} + ' °C'">0.0 °C</strong>
-                    </article>
-                    <article class="info-box">
-                        <span>Độ ẩm</span>
-                        <strong th:text="${#numbers.formatDecimal(humidity,1,1)} + ' %'">0.0 %</strong>
-                    </article>
-                    <article class="info-box">
-                        <span>Lượng mưa</span>
-                        <strong th:text="${#numbers.formatDecimal(rain,1,1)} + ' mm'">0.0 mm</strong>
-                    </article>
-                    <article class="info-box"
-                             th:with="cond=${weatherCondition},
-                                      condLower=${cond != null ? #strings.toLowerCase(cond) : ''},
-                                      condVi=${#strings.contains(condLower,'partly cloudy') ? 'Ít mây'
-                                      : (#strings.contains(condLower,'cloud') ? 'Nhiều mây'
-                                      : (#strings.contains(condLower,'drizzle') ? 'Mưa phùn'
-                                      : (#strings.contains(condLower,'rain') ? 'Mưa'
-                                      : (#strings.contains(condLower,'storm') ? 'Dông'
-                                      : (#strings.contains(condLower,'fog') ? 'Sương mù'
-                                      : (#strings.contains(condLower,'snow') ? 'Tuyết'
-                                      : ((#strings.contains(condLower,'clear') or #strings.contains(condLower,'sun')) ? 'Nắng' : 'Chưa rõ')))))))}">
-                        <span>Trạng thái</span>
-                        <strong th:text="${condVi}">Chưa rõ</strong>
-                    </article>
-                </div>
-                <p class="weather-missing" th:unless="${weatherAvailable}">
-                    Chưa lấy được dữ liệu thời tiết. Vui lòng thử lại sau.
-                </p>
-                <div class="rain-alert" th:if="${weatherAvailable}">
-                    <strong>Cảnh báo mưa:</strong>
-                    <span th:text="${rainAlert} ? 'Có nguy cơ mưa/ẩm cao' : 'Không có cảnh báo mưa'"></span>
-                </div>
-            </section>
-
-            <!-- Analytics Charts Section -->
-            <section class="analytics-panel" sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER')">
-                <h2>Thống kê và phân tích nhập xuất</h2>
-
-                <!-- Filter Section -->
-                <div class="chart-filter">
-                    <div class="filter-group">
-                        <label for="filterType">Loại thống kê:</label>
-                        <select id="filterType">
-                            <option value="MONTH">Theo tháng</option>
-                            <option value="YEAR">Theo năm</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <button id="refreshBtn" onclick="loadChartData()">Cập nhật</button>
-                    </div>
-                </div>
-
-                <!-- Import and Export Charts Row -->
-                <div class="charts-row">
-                    <!-- Import Chart -->
-                    <div class="chart-container">
-                <h3>Biểu đồ nhập kho</h3>
-                        <div class="chart-wrapper">
-                            <canvas id="importChart"></canvas>
+        <div class="dashboard-content operations-dashboard">
+            <div sec:authorize="hasRole('PARTNER')" class="partner-dashboard">
+                <section class="partner-hero">
+                    <div class="partner-hero-copy">
+                        <p class="section-kicker">Không gian dành cho đối tác</p>
+                        <h1>Chào mừng bạn đến với Drygoo</h1>
+                        <p class="partner-lead">
+                            Đây là khu vực dành riêng cho đối tác, nơi bạn có thể xem giới thiệu nhanh về website
+                            và tìm thông tin liên hệ hỗ trợ bất cứ khi nào cần được hướng dẫn.
+                        </p>
+                        <div class="partner-actions">
+                            <a class="panel-link" th:href="@{/about}">Giới thiệu website</a>
+                            <a class="panel-link secondary-link" th:href="@{/help}">Thông tin hỗ trợ</a>
                         </div>
                     </div>
 
-                    <!-- Export Chart -->
-                    <div class="chart-container">
-                <h3>Biểu đồ xuất kho</h3>
-                        <div class="chart-wrapper">
-                            <canvas id="exportChart"></canvas>
+                    <div class="partner-highlight-card">
+                        <span class="highlight-label">Drygoo đồng hành cùng đối tác</span>
+                        <strong>Thông tin dễ theo dõi, chức năng dễ truy cập, hỗ trợ để kết nối nhanh</strong>
+                        <p>
+                            Drygoo được xây dựng để quy trình làm việc trở nên rõ ràng hơn,
+                            dễ sử dụng hơn và giúp đối tác tiếp cận thông tin cần thiết nhanh hơn.
+                        </p>
+                    </div>
+                </section>
+
+                <section class="partner-info-grid">
+                    <article class="partner-info-panel">
+                        <div class="section-heading">
+                            <div>
+                                <p class="section-kicker">Giới thiệu web</p>
+                                <h2>Drygoo có gì dành cho đối tác?</h2>
+                            </div>
+                        </div>
+
+                        <div class="partner-feature-list">
+                            <div class="partner-feature-item">
+                                <strong>Giao diện dễ theo dõi</strong>
+                                <p>Thông tin được trình bày rõ ràng, gọn gàng và dễ tiếp cận trong quá trình sử dụng.</p>
+                            </div>
+                            <div class="partner-feature-item">
+                                <strong>Kết nối nhanh với hệ thống</strong>
+                                <p>Bạn có thể di chuyển từ trang chủ đến dashboard, trang giới thiệu và mục hỗ trợ dễ dàng.</p>
+                            </div>
+                            <div class="partner-feature-item">
+                                <strong>Trải nghiệm thân thiện</strong>
+                                <p>Website được thiết kế theo hướng đơn giản, dễ hiểu và phù hợp với công việc hằng ngày.</p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="partner-info-panel support-panel">
+                        <div class="section-heading">
+                            <div>
+                                <p class="section-kicker">Thông tin liên hệ hỗ trợ</p>
+                                <h2>Cần hỗ trợ? Liên hệ ngay với chúng tôi</h2>
+                            </div>
+                        </div>
+
+                        <div class="support-list">
+                            <div class="support-item primary-support">
+                                <span>Số điện thoại hỗ trợ</span>
+                                <a href="tel:0834347969">0834347969</a>
+                            </div>
+                            <div class="support-item">
+                                <span>Email công ty</span>
+                                <a href="mailto:Drygoo@gmail.com">Drygoo@gmail.com</a>
+                            </div>
+                            <div class="support-item">
+                                <span>Thời gian tiếp nhận</span>
+                                <strong>08:00 - 17:30 | Thứ 2 - Thứ 7</strong>
+                            </div>
+                            <div class="support-item">
+                                <span>Trang hướng dẫn</span>
+                                <a th:href="@{/help}">Mở trang trợ giúp và hỗ trợ</a>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+            </div>
+
+            <div sec:authorize="hasAnyRole('ADMIN','WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
+                <section class="dashboard-hero">
+                    <div class="hero-metrics">
+                        <article class="hero-metric" th:each="item : ${heroSummary}" th:classappend="${' tone-' + item.tone}">
+                            <span th:text="${item.label}">Kho dang quan ly</span>
+                            <strong th:text="${item.value}">0</strong>
+                            <p th:text="${item.detail}">Chi tiet</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="movement-panel" th:object="${movementSummary}">
+                    <div class="section-heading">
+                        <div>
+                            <p class="section-kicker">Xu huong nhap xuat</p>
+                            <h2>Nhip van hanh 7 ngay va 30 ngay gan nhat</h2>
+                        </div>
+                        <div class="direction-chip" th:classappend="${' tone-' + movementSummary.tone}">
+                            <strong th:text="*{directionTitle}">Nhap va xuat dang kha can bang</strong>
+                            <span th:text="*{directionNote}">Mo ta xu huong</span>
                         </div>
                     </div>
-                </div>
 
-                <!-- Trend Chart -->
-                <div class="chart-container">
-                <h3>Xu hướng tổng hợp nhập xuất</h3>
-                    <div class="chart-wrapper" style="height: 300px;">
-                        <canvas id="trendChart"></canvas>
+                    <div class="movement-grid">
+                        <article class="movement-card tone-teal">
+                            <span>Nhap 7 ngay</span>
+                            <strong th:text="*{import7Days}">0 kg</strong>
+                        </article>
+                        <article class="movement-card tone-amber">
+                            <span>Xuat 7 ngay</span>
+                            <strong th:text="*{export7Days}">0 kg</strong>
+                        </article>
+                        <article class="movement-card tone-navy">
+                            <span>Nhap 30 ngay</span>
+                            <strong th:text="*{import30Days}">0 kg</strong>
+                        </article>
+                        <article class="movement-card tone-rose">
+                            <span>Can can 30 ngay</span>
+                            <strong th:text="*{balance30Days}">0 kg</strong>
+                        </article>
                     </div>
-                </div>
-            </section>
 
-            <section class="staff-note" sec:authorize="hasRole('WAREHOUSE_STAFF')">
-                <p>Bạn đang ở chế độ Staff: chỉ hiển thị menu chức năng và thông tin thời tiết.</p>
-            </section>
+                    <div class="flow-rail">
+                        <div class="flow-labels">
+                            <span>Nhap kho dang chiem <strong th:text="${movementSummary.importShare + '%'}">50%</strong> tong luong</span>
+                            <span>Xuat kho dang chiem <strong th:text="${movementSummary.exportShare + '%'}">50%</strong> tong luong</span>
+                        </div>
+                        <div class="flow-bar">
+                            <div class="flow-segment import-segment" th:style="${'width:' + movementSummary.importShare + '%'}"></div>
+                            <div class="flow-segment export-segment" th:style="${'width:' + movementSummary.exportShare + '%'}"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="warehouse-panel">
+                    <div class="section-heading">
+                        <div>
+                            <p class="section-kicker">Tinh trang kho</p>
+                            <h2>Kho nao dang on, kho nao can chu y ngay</h2>
+                        </div>
+                    </div>
+
+                    <div class="warehouse-grid">
+                        <article class="warehouse-card" th:each="warehouse : ${warehouseSpotlights}" th:classappend="${' tone-' + warehouse.tone}">
+                            <div class="warehouse-head">
+                                <div>
+                                    <h3 th:text="${warehouse.warehouseName}">Kho A</h3>
+                                    <p th:text="${warehouse.address}">Dia chi</p>
+                                </div>
+                                <span class="status-pill" th:text="${warehouse.status}">Dang van hanh</span>
+                            </div>
+                            <div class="warehouse-meta">
+                                <div>
+                                    <span>Dieu kien kho</span>
+                                    <strong th:text="${warehouse.conditionType}">Dieu kien thong thuong</strong>
+                                </div>
+                                <div>
+                                    <span>Ton hien tai</span>
+                                    <strong th:text="${warehouse.inventory}">0 kg</strong>
+                                </div>
+                            </div>
+                            <p class="warehouse-alert" th:text="${warehouse.alertSummary}">0 lo can theo doi</p>
+                            <p class="warehouse-hint" th:text="${warehouse.actionHint}">Goi y hanh dong</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="expiry-panel" th:if="${expiryAlerts != null and !expiryAlerts.isEmpty()}">
+                    <div class="section-heading">
+                        <div>
+                            <p class="section-kicker">Danh sach can uu tien</p>
+                            <h2>Cac lo can han nen duoc xu ly som</h2>
+                        </div>
+                        <a class="panel-link" th:href="@{/inventory}">Mo ton kho de xu ly</a>
+                    </div>
+
+                    <div class="expiry-list">
+                        <article class="expiry-item" th:each="alert : ${expiryAlerts}">
+                            <div>
+                                <h3 th:text="${alert.productName}">Ten san pham</h3>
+                                <p>
+                                    <span th:text="${alert.warehouseName}">Kho</span>
+                                    <span>&bull;</span>
+                                    <span th:text="${alert.batchCode}">Batch</span>
+                                </p>
+                            </div>
+                            <div class="expiry-meta">
+                                <strong th:text="${alert.quantity} + ' kg'">0 kg</strong>
+                                <span th:text="${#temporals.format(alert.expiryDate, 'dd/MM/yyyy')}">01/01/2026</span>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </div>
         </div>
     </div>
 </main>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
-
-<script th:src="@{/js/dashboard-chart.js}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const filterType = document.getElementById('filterType');
-        if (!filterType) {
-            return;
-        }
-        loadChartData();
-        filterType.addEventListener('change', function() {
-            loadChartData();
-        });
-    });
-</script>
 </body>
 </html>

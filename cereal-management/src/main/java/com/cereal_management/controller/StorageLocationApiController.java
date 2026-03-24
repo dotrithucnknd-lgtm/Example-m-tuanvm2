@@ -1,6 +1,8 @@
 package com.cereal_management.controller;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.ResponseEntity;
@@ -58,6 +60,13 @@ public class StorageLocationApiController {
     @GetMapping
     public List<StorageLocationView> getLocations(@RequestParam("warehouseId") Long warehouseId) {
         return storageLocationService.getLocations(warehouseId);
+    }
+
+    @GetMapping("/next-code")
+    public Map<String, String> getNextCode(@RequestParam("warehouseId") Long warehouseId) {
+        Map<String, String> response = new HashMap<>();
+        response.put("code", storageLocationService.getNextCode(warehouseId));
+        return response;
     }
 
     @GetMapping("/{id}/inventory")

@@ -118,6 +118,16 @@ public class StorageLocationService {
         return roots;
     }
 
+    public String getNextCode(Long warehouseId) {
+        if (warehouseId == null) {
+            throw new BadRequestException("Vui l??ng ch???n kho.");
+        }
+        if (!warehouseRepository.existsById(warehouseId)) {
+            throw new BadRequestException("Kho kh??ng t???n t???i.");
+        }
+        return generateNextCode(warehouseId);
+    }
+
     public List<LocationInventoryView> getInventoryByLocation(Long locationId) {
         if (locationId == null) {
             throw new BadRequestException("Vui lòng chọn vị trí.");
@@ -174,9 +184,6 @@ public class StorageLocationService {
         }
 
         String code = safeTrim(request.getCode());
-        if (code == null) {
-            throw new BadRequestException("Mã vị trí là bắt buộc.");
-        }
 
         Long warehouseId = request.getWarehouseId();
         if (warehouseId == null) {
@@ -187,6 +194,18 @@ public class StorageLocationService {
         }
         if (warehouseId == null || !warehouseRepository.existsById(warehouseId)) {
             throw new BadRequestException("Kho không tồn tại.");
+        }
+
+        
+        if (code == null) {
+            if (isCreate) {
+                code = generateNextCode(warehouseId);
+            } else {
+                code = location.getLocationCode();
+            }
+        }
+        if (code == null) {
+            throw new BadRequestException("M?? v??? tr?? l?? b???t bu???c.");
         }
 
         StorageLocationType type = resolveType(request.getType(), location.getType(), isCreate);
@@ -239,14 +258,14 @@ public class StorageLocationService {
     private StorageLocationType resolveType(String typeValue, StorageLocationType current, boolean isCreate) {
         if (typeValue == null || typeValue.isBlank()) {
             if (isCreate) {
-                throw new BadRequestException("Loại vị trí là bắt buộc.");
+                return StorageLocationType.ZONE;
             }
-            return current;
+            return current != null ? current : StorageLocationType.ZONE;
         }
         try {
             return StorageLocationType.valueOf(typeValue.trim().toUpperCase());
         } catch (IllegalArgumentException ex) {
-            throw new BadRequestException("Loại vị trí không hợp lệ.");
+            throw new BadRequestException("Lo???i v??? tr?? kh??ng h???p l???.");
         }
     }
 
@@ -309,6 +328,35 @@ public class StorageLocationService {
         return storageZoneRepository.findFirstByWarehouseIdOrderByZoneIdAsc(warehouseId)
                 .map(StorageZone::getZoneId)
                 .orElseThrow(() -> new BadRequestException("Kho chưa có zone hợp lệ để gán vị trí."));
+    }
+
+    private String generateNextCode(Long warehouseId) {
+        String prefix = "WH-" + warehouseId + "-LOC-";
+        List<String> codes = storageLocationRepository.findLocationCodesByWarehouseId(warehouseId);
+        int max = 0;
+        if (codes != null) {
+            for (String code : codes) {
+                if (code == null || !code.startsWith(prefix)) {
+                    continue;
+                }
+                String suffix = code.substring(prefix.length());
+                try {
+                    int value = Integer.parseInt(suffix);
+                    if (value > max) {
+                        max = value;
+                    }
+                } catch (NumberFormatException ignored) {
+                    // ignore non-numeric suffix
+                }
+            }
+        }
+        int next = max + 1;
+        String candidate = prefix + String.format("%03d", next);
+        while (storageLocationRepository.findByLocationCode(candidate).isPresent()) {
+            next++;
+            candidate = prefix + String.format("%03d", next);
+        }
+        return candidate;
     }
 
     private StorageLocationView toView(StorageLocation location, StorageLocation parent) {

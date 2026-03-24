@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DryGoo - Trợ Giúp & Hỗ Trợ</title>
+    <link rel="stylesheet" th:href="@{/css/common/about.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="fragments/header :: header"></div>
+    <main class="support-page container">
+        <a th:href="@{/home}" class="btn-back">
+            <span class="arrow">&larr;</span> Quay lại
+        </a>
+
+        <section class="support-hero">
+            <div class="hero-card hero-card-large">
+                <span class="eyebrow">Trung tâm chăm sóc DryGoo</span>
+                <h1>Trợ Giúp & <span>Hỗ Trợ</span></h1>
+                <p>
+                    Đây là khu vực hỗ trợ nhanh dành cho nhân viên và đối tác DryGoo.
+                    Nếu bạn gặp vấn đề khi đăng nhập, tạo đơn nhập xuất, cập nhật tồn kho
+                    hoặc cần người hướng dẫn, hãy liên hệ ngay với bộ phận hỗ trợ.
+                </p>
+                <div class="hero-badges">
+                    <span>Hỗ trợ trong giờ hành chính</span>
+                    <span>Phản hồi ưu tiên cho sự cố hệ thống</span>
+                    <span>Hướng dẫn xử lý từng bước rõ ràng</span>
+                </div>
+            </div>
+
+            <div class="contact-panel">
+                <div class="contact-card primary">
+                    <div class="contact-label">Số điện thoại hỗ trợ</div>
+                    <a class="contact-value" href="tel:0834347969">0834347969</a>
+                    <p>Hotline dành cho sự cố khẩn cấp và cần trợ giúp nhanh.</p>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-label">Email công ty</div>
+                    <a class="contact-value" href="mailto:Drygoo@gmail.com">Drygoo@gmail.com</a>
+                    <p>Phù hợp cho yêu cầu hỗ trợ, báo lỗi và gửi hình ảnh minh họa.</p>
+                </div>
+                <div class="contact-card compact">
+                    <div class="contact-label">Thời gian tiếp nhận</div>
+                    <div class="contact-value small">08:00 - 17:30 | Thứ 2 - Thứ 7</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="info-grid">
+            <article class="info-card">
+                <h2>Hỗ trợ nhanh</h2>
+                <ul>
+                    <li>Không đăng nhập được vào hệ thống.</li>
+                    <li>Lưu đơn nhập xuất bị lỗi hoặc không thấy dữ liệu.</li>
+                    <li>Cần kiểm tra tồn kho, vị trí lưu trữ, đối tác hoặc kho hàng.</li>
+                    <li>Cần xác minh audit log, cảnh báo hoặc thông báo lỗi.</li>
+                </ul>
+            </article>
+
+            <article class="info-card highlight">
+                <h2>Khi liên hệ hỗ trợ, hãy chuẩn bị</h2>
+                <ul>
+                    <li>Tên tài khoản đang sử dụng.</li>
+                    <li>Thời điểm xảy ra lỗi.</li>
+                    <li>Màn hình đang thao tác và các bước vừa thực hiện.</li>
+                    <li>Mã đơn, mã kho hoặc mã sản phẩm nếu có liên quan.</li>
+                </ul>
+            </article>
+
+            <article class="info-card">
+                <h2>Kênh ưu tiên</h2>
+                <div class="mini-stats">
+                    <div class="mini-stat">
+                        <strong>Hotline</strong>
+                        <span>Sự cố gấp cần phản hồi ngay.</span>
+                    </div>
+                    <div class="mini-stat">
+                        <strong>Email</strong>
+                        <span>Gửi file, hình ảnh và mô tả chi tiết.</span>
+                    </div>
+                    <div class="mini-stat">
+                        <strong>Trực tiếp</strong>
+                        <span>Hỗ trợ tại văn phòng khi cần đối chiếu dữ liệu.</span>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <section class="team-section">
+            <div class="section-head">
+                <h2>Đội ngũ phụ trách</h2>
+                <p>Một vài đầu mối để bạn biết ai đang đồng hành cùng mình trên hệ thống DryGoo.</p>
+            </div>
+
+            <div class="team-grid">
+                <div class="member-item">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/don.png}" alt="Điều phối hỗ trợ"></div>
+                    <div class="member-info">
+                        <span>Điều phối hỗ trợ</span>
+                        <h4>NTDon</h4>
+                        <p>Tiếp nhận tình huống gấp và điều hướng xử lý.</p>
+                    </div>
+                </div>
+                <div class="member-item">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/thuc.jpg}" alt="Kỹ thuật hệ thống"></div>
+                    <div class="member-info">
+                        <span>Kỹ thuật hệ thống</span>
+                        <h4>ThucTuCo</h4>
+                        <p>Hỗ trợ lỗi dữ liệu, nghiệp vụ và hiệu năng.</p>
+                    </div>
+                </div>
+                <div class="member-item">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/minh.jpg}" alt="Trải nghiệm người dùng"></div>
+                    <div class="member-info">
+                        <span>Trải nghiệm người dùng</span>
+                        <h4>MinhManhMe</h4>
+                        <p>Hướng dẫn giao diện và luồng thao tác dễ hiểu hơn.</p>
+                    </div>
+                </div>
+                <div class="member-item">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/sinh.jpg}" alt="Phân tích nghiệp vụ"></div>
+                    <div class="member-info">
+                        <span>Phân tích nghiệp vụ</span>
+                        <h4>SinhMyLove</h4>
+                        <p>Làm rõ yêu cầu và cách xử lý đúng quy trình.</p>
+                    </div>
+                </div>
+                <div class="member-item">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/an.png}" alt="Đảm bảo chất lượng"></div>
+                    <div class="member-info">
+                        <span>Đảm bảo chất lượng</span>
+                        <h4>AnTam</h4>
+                        <p>Kiểm tra lỗi, tái hiện bug và xác nhận cách khắc phục.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="group-footer">
+            <h2>DryGoo Support <span>Desk</span></h2>
+            <div class="group-content">
+                <strong>Mọi vấn đề đều cần một hướng xử lý rõ ràng</strong><br><br>
+                Ưu tiên của màn hình này là giúp người dùng tìm được đầu mối liên hệ nhanh,
+                biết cần chuẩn bị gì trước khi báo lỗi và cảm thấy an tâm hơn khi vận hành hệ thống.
+            </div>
+        </section>
+    </main>
+    <div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

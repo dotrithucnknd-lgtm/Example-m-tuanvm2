@@ -45,9 +45,8 @@
 }
 
 .dashboard-link {
-    display: grid;
-    gap: 2px;
-    padding: 8px 10px;
+    display: block;
+    padding: 10px 12px;
     border-radius: 10px;
     color: #12395c;
     background: #f7faff;
@@ -66,20 +65,11 @@
     font-weight: 600;
 }
 
-.dashboard-link-sub {
-    font-size: 0.75rem;
-    color: #4d6278;
-}
-
 .dashboard-link.is-active {
     background: linear-gradient(120deg, #12395c, #1f5f8e);
     color: #ffffff;
     border-color: transparent;
     box-shadow: 0 10px 20px rgba(18, 57, 92, 0.2);
-}
-
-.dashboard-link.is-active .dashboard-link-sub {
-    color: #d7e6f7;
 }
 
 .dashboard-content {

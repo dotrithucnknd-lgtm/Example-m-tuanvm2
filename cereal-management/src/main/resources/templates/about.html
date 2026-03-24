@@ -1,77 +1,149 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DryGoo - About Us</title>
+    <title>DryGoo - Về Chúng Tôi</title>
     <link rel="stylesheet" th:href="@{/css/common/about.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
     <div th:replace="fragments/header :: header"></div>
-    <main class="container" style="padding:24px">
+    <main class="info-page container">
         <a th:href="@{/home}" class="btn-back">
-            <span class="arrow">←</span> Quay lại
+            <span class="arrow">&larr;</span> Quay lại
         </a>
-        <div class="header-section">
-            <div class="hero-card">
-                <h1>Đội Ngũ Phát Triển <span>DryGoo</span></h1>
+
+        <section class="page-hero">
+            <div class="hero-card hero-card-large">
+                <span class="eyebrow">Về đội ngũ DryGoo</span>
+                <h1>Chúng Tôi Xây Dựng <span>DryGoo</span></h1>
                 <p>
-                    DryGoo được xây dựng trọn niềm đam mê mãnh liệt với lập trình và mong muốn mang lại hiệu quả cao nhất.
-                    Đây không chỉ là một dự án, đó là thành quả của sự sáng tạo và nỗ lực cùng chí hướng.
+                    DryGoo được phát triển với mục tiêu giúp việc quản lý kho, nhập xuất hàng
+                    và theo dõi vận hành trở nên rõ ràng, chính xác và dễ sử dụng hơn mỗi ngày.
+                    Đây không chỉ là một sản phẩm phần mềm, mà còn là kết quả của tinh thần làm việc
+                    nhóm, sự sáng tạo và mong muốn tạo ra giá trị thực tế.
                 </p>
+                <div class="hero-badges">
+                    <span>Tư duy sản phẩm thực tế</span>
+                    <span>Thiết kế dễ dùng</span>
+                    <span>Ưu tiên tính ổn định</span>
+                </div>
+            </div>
+
+            <div class="contact-panel">
+                <div class="contact-card">
+                    <div class="contact-label">Tầm nhìn</div>
+                    <div class="contact-value small">Một hệ thống quản lý kho gọn gàng, dễ hiểu và đáng tin cậy.</div>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-label">Sứ mệnh</div>
+                    <div class="contact-value small">Hỗ trợ doanh nghiệp vận hành nhanh hơn và ra quyết định tốt hơn.</div>
+                </div>
+                <div class="contact-card primary">
+                    <div class="contact-label">Tinh thần nhóm</div>
+                    <div class="contact-value small">Chủ động, phối hợp, cải tiến liên tục</div>
+                    <p>Mỗi thành viên đều đóng góp để hệ thống ngày càng hoàn thiện hơn.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="info-grid">
+            <article class="info-card">
+                <h2>DryGoo mang lại điều gì?</h2>
+                <ul>
+                    <li>Quản lý nhập kho, xuất kho và tồn kho trên cùng một hệ thống.</li>
+                    <li>Giảm thao tác thủ công, tăng tính nhất quán của dữ liệu.</li>
+                    <li>Hỗ trợ người dùng theo dõi cảnh báo, nhật ký và thông báo quan trọng.</li>
+                    <li>Tạo trải nghiệm làm việc mạch lạc cho quản lý, nhân viên và đối tác.</li>
+                </ul>
+            </article>
+
+            <article class="info-card highlight">
+                <h2>Giá trị cốt lõi</h2>
+                <ul>
+                    <li>Rõ ràng trong nghiệp vụ.</li>
+                    <li>Đơn giản trong thao tác.</li>
+                    <li>Đáng tin cậy trong dữ liệu.</li>
+                    <li>Liên tục hoàn thiện theo phản hồi thực tế.</li>
+                </ul>
+            </article>
+
+            <article class="info-card">
+                <h2>Những gì chúng tôi chú trọng</h2>
+                <div class="mini-stats">
+                    <div class="mini-stat">
+                        <strong>Độ chính xác</strong>
+                        <span>Dữ liệu cần nhất quán và dễ kiểm tra.</span>
+                    </div>
+                    <div class="mini-stat">
+                        <strong>Tính thân thiện</strong>
+                        <span>Người dùng cần thao tác nhanh mà không bị rối.</span>
+                    </div>
+                    <div class="mini-stat">
+                        <strong>Khả năng mở rộng</strong>
+                        <span>Hệ thống có thể phát triển thêm theo nhu cầu vận hành.</span>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <section class="team-section">
+            <div class="section-head">
+                <h2>Đội ngũ phát triển</h2>
+                <p>Những thành viên đã cùng nhau xây dựng và hoàn thiện DryGoo.</p>
             </div>
 
             <div class="team-grid">
-                <div class="member-item">
-                    <div class="avatar-box"><img th:src="@{/images/common/about/don.png}" alt="Team"></div>
+                <div class="member-item member-item-alert">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/don.png}" alt="Điều phối nhóm"></div>
                     <div class="member-info">
-                        <span>Trưởng nhóm & Định hướng</span>
-                        <h4>NTDon</h4>
-                        <p>Thằng này ngỏm r.</p>
+                        <span>Điều phối & định hướng</span>
+                        <h4 class="member-name member-name-alert">NTDon</h4>
+                        <p>Hưởng dương week 6</p>
                     </div>
                 </div>
-                <div class="member-item">
-                    <div class="avatar-box"><img th:src="@{/images/common/about/thuc.jpg}" alt="Team"></div>
+                <div class="member-item ">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/thuc.jpg}" alt="Kỹ thuật hệ thống"></div>
                     <div class="member-info">
-                        <span>Kỹ thuật viên chính</span>
+                        <span>Kỹ thuật hệ thống</span>
                         <h4>ThucTuCo</h4>
-                        <p>Phù thủy tối ưu hóa dòng code.</p>
+                        <p>Tập trung vào xử lý nghiệp vụ, hiệu năng và sự ổn định của hệ thống.</p>
                     </div>
                 </div>
-                <div class="member-item">
-                    <div class="avatar-box"><img th:src="@{/images/common/about/minh.jpg}" alt="Team"></div>
+                <div class="member-item ">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/minh.jpg}" alt="Thiết kế trải nghiệm"></div>
                     <div class="member-info">
-                        <span>Thiết kế giao diện</span>
+                        <span>Thiết kế trải nghiệm</span>
                         <h4>MinhManhMe</h4>
-                        <p>Cân bằng giữa thẩm mỹ và logic.</p>
+                        <p>Giúp giao diện dễ tiếp cận hơn, rõ ràng hơn và thân thiện với người dùng.</p>
                     </div>
                 </div>
                 <div class="member-item">
-                    <div class="avatar-box"><img th:src="@{/images/common/about/sinh.jpg}" alt="Team"></div>
+                    <div class="avatar-box"><img th:src="@{/images/common/about/sinh.jpg}" alt="Phân tích nghiệp vụ"></div>
                     <div class="member-info">
                         <span>Phân tích nghiệp vụ</span>
                         <h4>SinhMyLove</h4>
-                        <p>Biến yêu cầu thành thực tế.</p>
+                        <p>Làm rõ yêu cầu, chuyển nhu cầu vận hành thành luồng nghiệp vụ thực tế.</p>
                     </div>
                 </div>
-                <div class="member-item">
-                    <div class="avatar-box"><img th:src="@{/images/common/about/an.png}" alt="Team"></div>
+                <div class="member-item member-item-alert">
+                    <div class="avatar-box"><img th:src="@{/images/common/about/an.png}" alt="Đảm bảo chất lượng"></div>
                     <div class="member-info">
-                        <span>Tester chuyên nghiệp</span>
-                        <h4>AnTam</h4>
-                        <p>Thằng này ngỏm r.</p>
+                        <span>Đảm bảo chất lượng</span>
+                        <h4 class="member-name member-name-alert">AnTam</h4>
+                        <p>Hưởng dương week 7</p>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
         <section class="group-footer">
-            <h2>Nhóm 5 - Lớp <span>1976</span> (JS - Ad)</h2>
+            <h2>DryGoo <span>Team</span></h2>
             <div class="group-content">
-                <strong>Just Start (JS) - Advanced (Ad)</strong><br><br>
-                Chúng tôi bắt đầu với tinh thần "Cứ đi rồi sẽ tới". DryGoo là minh chứng cho sự phối hợp nhuần nhuyễn
-                giữa tư duy lập trình hiện đại và quy trình làm việc hết mình.
+                <strong>Một dự án được hình thành từ sự phối hợp và tinh thần cải tiến</strong><br><br>
+                Chúng tôi tin rằng một hệ thống tốt không chỉ chạy được, mà còn phải dễ hiểu,
+                dễ dùng và giúp người dùng cảm thấy an tâm khi làm việc mỗi ngày.
             </div>
         </section>
     </main>

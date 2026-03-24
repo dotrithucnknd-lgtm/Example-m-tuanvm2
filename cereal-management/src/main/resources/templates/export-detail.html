@@ -100,10 +100,6 @@
                 <span class="exd-kpi-label">Người phụ trách</span>
                 <strong class="exd-kpi-value" th:text="${kpiOwner}">Chưa phân công</strong>
             </article>
-            <article class="exd-kpi-card">
-                <span class="exd-kpi-label">Hạn SLA gần nhất</span>
-                <strong class="exd-kpi-value" th:text="${kpiDeadline == null ? '-' : #temporals.format(kpiDeadline, 'dd/MM/yyyy HH:mm')}">-</strong>
-            </article>
         </section>
 
         <section class="exd-tabs">
@@ -111,7 +107,6 @@
                 <button type="button" class="exd-tab-btn is-active" data-tab="overview">Tổng quan</button>
                 <button type="button" class="exd-tab-btn" data-tab="timeline">Dòng thời gian</button>
                 <button type="button" class="exd-tab-btn" data-tab="customs">Tiến độ</button>
-                <button type="button" class="exd-tab-btn" data-tab="audit">Kiểm toán</button>
             </div>
 
             <div class="exd-tab-panel is-active" data-panel="overview">
@@ -206,34 +201,6 @@
                 </div>
             </div>
 
-            <div class="exd-tab-panel" data-panel="audit">
-                <h3 class="exd-subsection-title">Lịch sử kiểm toán</h3>
-                <div class="exd-table-wrap">
-                    <table class="exd-table">
-                        <thead>
-                        <tr>
-                            <th>Thời gian</th>
-                            <th>Hành động</th>
-                            <th>Giá trị cũ</th>
-                            <th>Giá trị mới</th>
-                            <th>IP</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:if="${#lists.isEmpty(auditLogs)}">
-                            <td colspan="5" class="exd-empty">Chưa có log kiểm toán cho đơn này.</td>
-                        </tr>
-                        <tr th:each="log : ${auditLogs}">
-                            <td th:text="${log.createdAt == null ? '-' : #temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm')}">-</td>
-                            <td th:text="${log.action}">APPROVE</td>
-                            <td th:text="${log.oldValue} ?: '-'">-</td>
-                            <td th:text="${log.newValue} ?: '-'">-</td>
-                            <td th:text="${log.ipAddress} ?: '-'">-</td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </section>
     </section>
         </main>

@@ -23,7 +23,6 @@
                 </div>
                 <div sec:authorize="isAuthenticated()" class="user-area">
                     <span class="user-name">Xin chào, <strong sec:authentication="name">User</strong></span>
-                    <a th:href="@{/profile}" class="btn-link">Hồ sơ</a>
                     <a th:href="@{/logout}" class="btn-link">Đăng xuất</a>
                 </div>
             </div>

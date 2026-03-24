@@ -1,17 +1,8 @@
 document.addEventListener("DOMContentLoaded", function () {
-    var consoleEl = document.getElementById("xsyncConsole");
-    var exportIdInput = document.getElementById("xsyncExportId");
-    var assigneeInput = document.getElementById("xsyncAssigneeId");
-    var runBtn = document.getElementById("xsyncRunBtn");
-    var assignSelfBtn = document.getElementById("xsyncAssignSelfBtn");
-    var assignBtn = document.getElementById("xsyncAssignBtn");
-    var shipBtn = document.getElementById("xsyncShipBtn");
-    var openBtn = document.getElementById("xsyncOpenBtn");
     var searchInput = document.getElementById("xsyncSearchInput");
     var searchBtn = document.getElementById("xsyncSearchBtn");
     var clearBtn = document.getElementById("xsyncClearBtn");
     var searchBody = document.getElementById("xsyncSearchBody");
-    var searchCount = document.getElementById("xsyncSearchCount");
     var recentList = document.getElementById("xsyncRecentList");
     var alertBox = document.getElementById("xsyncAlert");
     var alertBody = document.getElementById("xsyncAlertBody");
@@ -21,36 +12,30 @@ document.addEventListener("DOMContentLoaded", function () {
     var infoPartner = document.getElementById("xsyncInfoPartner");
     var infoWarehouse = document.getElementById("xsyncInfoWarehouse");
     var infoCreator = document.getElementById("xsyncInfoCreator");
-    var infoAssignee = document.getElementById("xsyncInfoAssignee");
-    var assigneeNameTag = document.getElementById("xsyncAssigneeName");
     var infoUpdated = document.getElementById("xsyncInfoUpdated");
-    var lookupTimer = null;
+    var openBtn = document.getElementById("xsyncInfoOpenBtn");
+    var historyList = document.getElementById("xsyncHistoryList");
+    var historyPrev = document.getElementById("xsyncHistoryPrev");
+    var historyNext = document.getElementById("xsyncHistoryNext");
+    var historyPageInfo = document.getElementById("xsyncHistoryPageInfo");
+    var currentExportId = null;
+    var historyPage = 0;
+    var historyTotalPages = 1;
+    var historySize = 10;
 
-    if (!consoleEl) {
-        return;
+    if (openBtn) {
+        openBtn.addEventListener("click", function (event) {
+            if (!currentExportId) {
+                event.preventDefault();
+            }
+        });
     }
 
     updateOpenLink();
 
-    if (exportIdInput) {
-        exportIdInput.addEventListener("input", function () {
-            updateOpenLink();
-            scheduleLookup();
-        });
-    }
-
-    if (assigneeInput) {
-        assigneeInput.addEventListener("input", function () {
-            if (!assigneeNameTag) {
-                return;
-            }
-            var val = getPositiveInt(assigneeInput);
-            assigneeNameTag.textContent = val ? ("ID #" + val) : "Chưa có";
-        });
-    }
-
     loadRecentOrders();
     loadExpiryAlerts();
+    loadWeeklyHistory(0);
 
     if (searchBtn) {
         searchBtn.addEventListener("click", function () {
@@ -73,142 +58,38 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    if (runBtn) {
-        runBtn.addEventListener("click", function () {
-            var exportId = getPositiveInt(exportIdInput);
-            if (!exportId) {
-                writeConsole("Vui lòng nhập ID đơn xuất để chạy workflow.");
-                return;
+    if (historyPrev) {
+        historyPrev.addEventListener("click", function () {
+            if (historyPage > 0) {
+                loadWeeklyHistory(historyPage - 1);
             }
-            var payload = {
-                assigneeUserId: getOptionalInt(assigneeInput)
-            };
-            writeConsole("Đang chạy workflow cho đơn #" + exportId + "...");
-            fetch("/api/exports/" + exportId + "/management/run", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "same-origin",
-                body: JSON.stringify(payload)
-            })
-                .then(handleFetch)
-                .then(function (data) {
-                    var executed = data.executedChecks || [];
-                    var skipped = data.skippedChecks || [];
-                    var message = [
-                        "Đã chạy workflow cho đơn #" + exportId + ".",
-                        "Trạng thái mới: " + (data.status || "-") + ".",
-                        "Checks đã chạy: " + (executed.length ? executed.join(", ") : "Không có") + ".",
-                        "Checks bỏ qua: " + (skipped.length ? skipped.join(", ") : "Không có") + "."
-                    ].join("\n");
-                    writeConsole(message);
-                    loadExportInfo(exportId);
-                })
-                .catch(function (error) {
-                    writeConsole("Lỗi khi chạy workflow: " + error.message);
-                });
         });
     }
 
-    if (shipBtn) {
-        shipBtn.addEventListener("click", function () {
-            var exportId = getPositiveInt(exportIdInput);
-            if (!exportId) {
-                writeConsole("Vui lòng nhập ID đơn xuất để đánh dấu đã giao.");
-                return;
+    if (historyNext) {
+        historyNext.addEventListener("click", function () {
+            if (historyPage + 1 < historyTotalPages) {
+                loadWeeklyHistory(historyPage + 1);
             }
-            writeConsole("Đang cập nhật trạng thái giao hàng cho đơn #" + exportId + "...");
-            fetch("/api/exports/" + exportId + "/management/ship", {
-                method: "POST",
-                credentials: "same-origin"
-            })
-                .then(handleFetch)
-                .then(function (data) {
-                    var message = "Đã đánh dấu đã giao cho đơn #" + exportId + ". Trạng thái: " + (data.status || "-") + ".";
-                    writeConsole(message);
-                    loadExportInfo(exportId);
-                })
-                .catch(function (error) {
-                    writeConsole("Lỗi khi cập nhật giao hàng: " + error.message);
-                });
         });
-    }
-
-    if (assignBtn) {
-        assignBtn.addEventListener("click", function () {
-            var exportId = getPositiveInt(exportIdInput);
-            var assigneeId = getPositiveInt(assigneeInput);
-            if (!exportId) {
-                writeConsole("Vui lòng nhập ID đơn xuất để gán người xử lý.");
-                return;
-            }
-            if (!assigneeId) {
-                writeConsole("Vui lòng nhập ID người xử lý để gán.");
-                return;
-            }
-            writeConsole("Đang gán người xử lý cho đơn #" + exportId + "...");
-            fetch("/api/exports/" + exportId + "/assign", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "same-origin",
-                body: JSON.stringify({ assigneeUserId: assigneeId })
-            })
-                .then(handleFetch)
-                .then(function (data) {
-                    writeConsole("Đã gán người xử lý cho đơn #" + exportId + ".");
-                    applySyncInfo(data);
-                })
-                .catch(function (error) {
-                    writeConsole("Lỗi khi gán người xử lý: " + error.message);
-                });
-        });
-    }
-
-    if (assignSelfBtn) {
-        assignSelfBtn.addEventListener("click", function () {
-            var exportId = getPositiveInt(exportIdInput);
-            if (!exportId) {
-                writeConsole("Vui lòng nhập ID đơn xuất để gán cho tôi.");
-                return;
-            }
-            writeConsole("Đang gán đơn #" + exportId + " cho tài khoản hiện tại...");
-            fetch("/api/exports/" + exportId + "/assign-self", {
-                method: "POST",
-                credentials: "same-origin"
-            })
-                .then(handleFetch)
-                .then(function (data) {
-                    writeConsole("Đã gán đơn #" + exportId + " cho bạn.");
-                    applySyncInfo(data);
-                })
-                .catch(function (error) {
-                    writeConsole("Lỗi khi gán cho tôi: " + error.message);
-                });
-        });
-    }
-
-    function scheduleLookup() {
-        if (lookupTimer) {
-            clearTimeout(lookupTimer);
-        }
-        lookupTimer = setTimeout(function () {
-            var exportId = getPositiveInt(exportIdInput);
-            if (!exportId) {
-                clearInfo();
-                return;
-            }
-            loadExportInfo(exportId);
-        }, 350);
     }
 
     function loadExportInfo(exportId) {
+        if (!exportId) {
+            clearInfo();
+            return;
+        }
         fetch("/api/exports/" + exportId + "/sync-info", { credentials: "same-origin" })
             .then(handleFetch)
             .then(function (data) {
+                currentExportId = data && data.id ? data.id : exportId;
                 applySyncInfo(data);
+                updateOpenLink();
             })
-            .catch(function (error) {
+            .catch(function () {
+                currentExportId = null;
                 clearInfo();
-                writeConsole("Không tìm thấy đơn hoặc không có quyền: " + error.message);
+                updateOpenLink();
             });
     }
 
@@ -234,51 +115,22 @@ document.addEventListener("DOMContentLoaded", function () {
         if (infoCreator) {
             infoCreator.textContent = data.createdBy || "-";
         }
-        if (infoAssignee) {
-            if (data.assigneeUsername && data.assigneeUserId) {
-                infoAssignee.textContent = data.assigneeUsername + " (#" + data.assigneeUserId + ")";
-            } else if (data.assigneeUserId) {
-                infoAssignee.textContent = "User #" + data.assigneeUserId;
-            } else {
-                infoAssignee.textContent = "-";
-            }
-        }
-        if (assigneeNameTag) {
-            if (data.assigneeUsername && data.assigneeUserId) {
-                assigneeNameTag.textContent = data.assigneeUsername;
-            } else if (data.assigneeUserId) {
-                assigneeNameTag.textContent = "User #" + data.assigneeUserId;
-            } else {
-                assigneeNameTag.textContent = "Chưa có";
-            }
-        }
-        if (assigneeInput) {
-            assigneeInput.value = data.assigneeUserId || "";
-        }
         if (infoUpdated) {
             infoUpdated.textContent = "Cập nhật lúc " + formatTime(new Date());
         }
-    }
-
-    function handleFetch(response) {
-        if (!response.ok) {
-            return response.text().then(function (text) {
-                throw new Error(text || ("HTTP " + response.status));
-            });
-        }
-        return response.json();
     }
 
     function updateOpenLink() {
         if (!openBtn) {
             return;
         }
-        var exportId = getPositiveInt(exportIdInput);
-        if (!exportId) {
+        if (!currentExportId) {
             openBtn.setAttribute("href", "#");
+            openBtn.setAttribute("aria-disabled", "true");
             return;
         }
-        openBtn.setAttribute("href", "/exports/" + exportId);
+        openBtn.setAttribute("href", "/exports/" + currentExportId);
+        openBtn.removeAttribute("aria-disabled");
     }
 
     function searchExportOrders() {
@@ -288,10 +140,8 @@ document.addEventListener("DOMContentLoaded", function () {
         var keyword = String(searchInput.value || "").trim();
         if (!keyword) {
             renderSearchResults([]);
-            writeConsole("Nhập mã đơn hoặc đối tác để tìm nhanh.");
             return;
         }
-        writeConsole("Đang tìm đơn theo từ khóa: " + keyword + "...");
         fetch("/api/exports?search=" + encodeURIComponent(keyword) + "&page=0&size=5&sortField=createdDate&sortDirection=desc", {
             credentials: "same-origin"
         })
@@ -300,9 +150,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 var items = data && data.content ? data.content : [];
                 renderSearchResults(items);
             })
-            .catch(function (error) {
+            .catch(function () {
                 renderSearchResults([]);
-                writeConsole("Không thể tìm đơn: " + error.message);
             });
     }
 
@@ -312,9 +161,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         if (!items || !items.length) {
             searchBody.innerHTML = "<tr><td class='xsync-empty' colspan='4'>Không có kết quả phù hợp.</td></tr>";
-            if (searchCount) {
-                searchCount.textContent = "0";
-            }
             return;
         }
         var rows = items.map(function (item) {
@@ -329,17 +175,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 "</tr>";
         });
         searchBody.innerHTML = rows.join("");
-        if (searchCount) {
-            searchCount.textContent = String(items.length);
-        }
         searchBody.querySelectorAll(".xsync-pick").forEach(function (btn) {
             btn.addEventListener("click", function () {
                 var id = btn.getAttribute("data-id");
-                if (exportIdInput) {
-                    exportIdInput.value = id;
-                    updateOpenLink();
-                    loadExportInfo(id);
-                }
+                currentExportId = id ? parseInt(id, 10) : null;
+                updateOpenLink();
+                loadExportInfo(id);
             });
         });
     }
@@ -357,6 +198,72 @@ document.addEventListener("DOMContentLoaded", function () {
             .catch(function () {
                 renderRecent([]);
             });
+    }
+
+    function loadWeeklyHistory(page) {
+        if (!historyList) {
+            return;
+        }
+        var targetPage = page == null ? 0 : page;
+        fetch("/api/exports/history?days=7&page=" + targetPage + "&size=" + historySize, { credentials: "same-origin" })
+            .then(handleFetch)
+            .then(function (data) {
+                var items = data && Array.isArray(data.items) ? data.items : [];
+                historyPage = data && typeof data.page === "number" ? data.page : targetPage;
+                historyTotalPages = data && typeof data.totalPages === "number" ? data.totalPages : 1;
+                renderWeeklyHistory(items);
+                updateHistoryPager();
+            })
+            .catch(function () {
+                renderWeeklyHistory([]);
+                historyPage = 0;
+                historyTotalPages = 1;
+                updateHistoryPager();
+            });
+    }
+
+    function renderWeeklyHistory(items) {
+        if (!historyList) {
+            return;
+        }
+        if (!items || !items.length) {
+            historyList.innerHTML = "<div class='xsync-empty'>Chưa có lịch sử trong 7 ngày gần đây.</div>";
+            return;
+        }
+        var rows = items.map(function (item) {
+            var code = item.exportCode || (item.exportOrderId ? ("#" + item.exportOrderId) : "-");
+            var action = historyActionLabel(item.action);
+            var pillClass = historyActionClass(item.action);
+            var time = formatDateTime(item.timestamp);
+            return "<div class='xsync-history-item'>" +
+                "<div class='xsync-history-main'>" +
+                "<div class='xsync-history-title'>" + escapeHtml(code) + "</div>" +
+                "<div class='xsync-history-meta'>" + escapeHtml(time) + "</div>" +
+                "</div>" +
+                "<span class='xsync-history-pill " + pillClass + "'>" + escapeHtml(action) + "</span>" +
+                "</div>";
+        });
+        historyList.innerHTML = rows.join("");
+    }
+
+    function updateHistoryPager() {
+        if (historyPageInfo) {
+            var total = historyTotalPages || 1;
+            historyPageInfo.textContent = "Trang " + (historyPage + 1) + "/" + total;
+        }
+        togglePagerButton(historyPrev, historyPage <= 0);
+        togglePagerButton(historyNext, historyPage + 1 >= historyTotalPages);
+    }
+
+    function togglePagerButton(button, disabled) {
+        if (!button) {
+            return;
+        }
+        if (disabled) {
+            button.setAttribute("aria-disabled", "true");
+        } else {
+            button.removeAttribute("aria-disabled");
+        }
     }
 
     function loadExpiryAlerts() {
@@ -428,11 +335,9 @@ document.addEventListener("DOMContentLoaded", function () {
         recentList.querySelectorAll(".xsync-recent-btn").forEach(function (btn) {
             btn.addEventListener("click", function () {
                 var id = btn.getAttribute("data-id");
-                if (exportIdInput) {
-                    exportIdInput.value = id;
-                    updateOpenLink();
-                    loadExportInfo(id);
-                }
+                currentExportId = id ? parseInt(id, 10) : null;
+                updateOpenLink();
+                loadExportInfo(id);
             });
         });
     }
@@ -454,15 +359,6 @@ document.addEventListener("DOMContentLoaded", function () {
         if (infoCreator) {
             infoCreator.textContent = "-";
         }
-        if (infoAssignee) {
-            infoAssignee.textContent = "-";
-        }
-        if (assigneeNameTag) {
-            assigneeNameTag.textContent = "Chưa có";
-        }
-        if (assigneeInput) {
-            assigneeInput.value = "";
-        }
         if (infoUpdated) {
             infoUpdated.textContent = "Chưa cập nhật";
         }
@@ -481,48 +377,19 @@ document.addEventListener("DOMContentLoaded", function () {
         if (searchInput) {
             searchInput.value = "";
         }
-        if (exportIdInput) {
-            exportIdInput.value = "";
-        }
-        if (assigneeInput) {
-            assigneeInput.value = "";
-        }
         renderSearchResults([]);
+        currentExportId = null;
         clearInfo();
         updateOpenLink();
-        writeConsole("Đã xóa dữ liệu trên màn hình.");
     }
 
-    function getPositiveInt(input) {
-        if (!input || !input.value) {
-            return null;
+    function handleFetch(response) {
+        if (!response.ok) {
+            return response.text().then(function (text) {
+                throw new Error(text || ("HTTP " + response.status));
+            });
         }
-        var value = parseInt(input.value, 10);
-        if (Number.isNaN(value) || value <= 0) {
-            return null;
-        }
-        return value;
-    }
-
-    function getOptionalInt(input) {
-        if (!input || !input.value) {
-            return null;
-        }
-        var value = parseInt(input.value, 10);
-        if (Number.isNaN(value) || value <= 0) {
-            return null;
-        }
-        return value;
-    }
-
-    function writeConsole(message) {
-        var now = new Date();
-        var time = now.toLocaleTimeString("vi-VN", {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit"
-        });
-        consoleEl.textContent = "[" + time + "] " + message;
+        return response.json();
     }
 
     function formatTime(date) {
@@ -530,6 +397,23 @@ document.addEventListener("DOMContentLoaded", function () {
             hour: "2-digit",
             minute: "2-digit",
             second: "2-digit"
+        });
+    }
+
+    function formatDateTime(value) {
+        if (!value) {
+            return "-";
+        }
+        var parsed = new Date(value);
+        if (Number.isNaN(parsed.getTime())) {
+            return String(value);
+        }
+        return parsed.toLocaleString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric"
         });
     }
 
@@ -545,6 +429,31 @@ document.addEventListener("DOMContentLoaded", function () {
             CANCELLED: "Đã hủy"
         };
         return labels[status] || status;
+    }
+
+    function historyActionLabel(action) {
+        if (!action) {
+            return "Cập nhật";
+        }
+        var normalized = String(action).toUpperCase();
+        if (normalized === "CANCEL") {
+            return "Đơn hủy";
+        }
+        if (normalized === "COMPLETE") {
+            return "Đơn hoàn tất";
+        }
+        return action;
+    }
+
+    function historyActionClass(action) {
+        var normalized = String(action || "").toUpperCase();
+        if (normalized === "CANCEL") {
+            return "xsync-history-pill--cancelled";
+        }
+        if (normalized === "COMPLETE") {
+            return "xsync-history-pill--completed";
+        }
+        return "";
     }
 
     function updateStatusClass(status) {

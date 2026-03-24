@@ -61,7 +61,7 @@
                         <i class="fas fa-boxes"></i>
                         <span>Quản Lý Hàng Tồn</span>
                     </a>
-                    <a href="/reports" class="dropdown-item">
+                    <a href="/report" class="dropdown-item" sec:authorize="hasRole('WAREHOUSE_MANAGER')">
                         <i class="fas fa-chart-line"></i>
                         <span>Báo Cáo & Thống Kê</span>
                     </a>

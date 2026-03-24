@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Báo cáo và thống kê</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/report.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="container report-page">
+    <div class="dashboard-shell">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+
+        <div class="dashboard-content is-stacked">
+            <section class="weather-panel">
+                <div class="weather-grid" th:if="${weatherAvailable}">
+                    <article class="info-box">
+                        <span>Nhiệt độ</span>
+                        <strong th:text="${#numbers.formatDecimal(temperature,1,1)} + ' °C'">0.0 °C</strong>
+                    </article>
+                    <article class="info-box">
+                        <span>Độ ẩm</span>
+                        <strong th:text="${#numbers.formatDecimal(humidity,1,1)} + ' %'">0.0 %</strong>
+                    </article>
+                    <article class="info-box">
+                        <span>Lượng mưa</span>
+                        <strong th:text="${#numbers.formatDecimal(rain,1,1)} + ' mm'">0.0 mm</strong>
+                    </article>
+                    <article class="info-box"
+                             th:with="cond=${weatherCondition},
+                                      condLower=${cond != null ? #strings.toLowerCase(cond) : ''},
+                                      condVi=${#strings.contains(condLower,'partly cloudy') ? 'Ít mây'
+                                      : (#strings.contains(condLower,'cloud') ? 'Nhiều mây'
+                                      : (#strings.contains(condLower,'drizzle') ? 'Mưa phùn'
+                                      : (#strings.contains(condLower,'rain') ? 'Mưa'
+                                      : (#strings.contains(condLower,'storm') ? 'Dông'
+                                      : (#strings.contains(condLower,'fog') ? 'Sương mù'
+                                      : (#strings.contains(condLower,'snow') ? 'Tuyết'
+                                      : ((#strings.contains(condLower,'clear') or #strings.contains(condLower,'sun')) ? 'Nắng' : 'Chưa rõ')))))))}">
+                        <span>Trạng thái</span>
+                        <strong th:text="${condVi}">Chưa rõ</strong>
+                    </article>
+                </div>
+                <p class="weather-missing" th:unless="${weatherAvailable}">
+                    Chưa lấy được dữ liệu thời tiết. Vui lòng thử lại sau.
+                </p>
+                <div class="rain-alert" th:if="${weatherAvailable}">
+                    <strong>Cảnh báo mưa:</strong>
+                    <span th:text="${rainAlert} ? 'Có nguy cơ mưa/ẩm cao' : 'Không có cảnh báo mưa'"></span>
+                </div>
+            </section>
+
+            <section class="analytics-panel">
+                <div class="report-head">
+                    <div>
+                        <p class="section-kicker">Báo cáo và thống kê</p>
+                        <h1>Thống kê và phân tích nhập xuất</h1>
+                    </div>
+                </div>
+
+                <div class="chart-filter">
+                    <div class="filter-group">
+                        <label for="filterType">Loại thống kê:</label>
+                        <select id="filterType">
+                            <option value="MONTH">Theo tháng</option>
+                            <option value="YEAR">Theo năm</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <button id="refreshBtn" onclick="loadChartData()">Cập nhật</button>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-container">
+                        <h3>Biểu đồ nhập kho</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="importChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>Biểu đồ xuất kho</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="exportChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Xu hướng tổng hợp nhập xuất</h3>
+                    <div class="chart-wrapper chart-wrapper-large">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script th:src="@{/js/dashboard-chart.js}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterType = document.getElementById('filterType');
+        if (!filterType) {
+            return;
+        }
+        loadChartData();
+        filterType.addEventListener('change', function() {
+            loadChartData();
+        });
+    });
+</script>
+</body>
+</html>

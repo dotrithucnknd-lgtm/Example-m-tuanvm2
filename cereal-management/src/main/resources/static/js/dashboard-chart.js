@@ -38,7 +38,7 @@ async function loadChartData() {
 
         const filterType = elements.filterType.value;
 
-        const response = await fetch(`/api/dashboard/chart-data?filterType=${filterType}`, {
+        const response = await fetch(`/api/report/chart-data?filterType=${filterType}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
