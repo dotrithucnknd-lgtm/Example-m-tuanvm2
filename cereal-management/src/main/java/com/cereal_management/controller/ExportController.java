@@ -40,7 +40,8 @@ import com.cereal_management.service.TransactionAnomalyService;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * Dieu khien form tao don xuat.
+ * Dieu huong cac man hinh lien quan den tao va quan ly don xuat.
+ * Tap trung vao viec hien thi form, luu ban nhap, gui duyet va dong bo workflow.
  */
 @Controller
 @RequestMapping("/export")
@@ -85,7 +86,10 @@ public class ExportController {
     }
 
     /**
-     * Mo trang quan ly don xuat.
+     * Mo trang tong quan quan ly don xuat (dashboard).
+     *
+     * @param model model de gan du lieu tong hop va nhan trang thai
+     * @return view export-management
      */
     @GetMapping
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
@@ -96,7 +100,9 @@ public class ExportController {
     }
 
     /**
-     * Mo trang dong bo workflow xuat hang.
+     * Mo trang dong bo workflow xuat hang (quan ly kho).
+     *
+     * @return view export-sync
      */
     @GetMapping("/sync")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
@@ -105,7 +111,10 @@ public class ExportController {
     }
 
     /**
-     * Mo trang tao don xuat.
+     * Mo trang tao don xuat moi.
+     *
+     * @param model model de day du lieu danh muc (kho, doi tac, san pham...)
+     * @return view export-form
      */
     @GetMapping("/create")
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
@@ -115,7 +124,12 @@ public class ExportController {
     }
 
     /**
-     * Mo form chinh sua don xuat (chi ap dung cho DRAFT).
+     * Mo form chinh sua don xuat (chi ap dung cho trang thai DRAFT).
+     *
+     * @param id id don xuat
+     * @param model model de nap du lieu chi tiet don
+     * @param redirectAttributes thong bao loi neu khong hop le
+     * @return view export-form hoac redirect
      */
     @GetMapping("/{id}/edit")
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
@@ -170,7 +184,9 @@ public class ExportController {
     }
 
     /**
-     * Luu don o trang thai nhap.
+     * Luu don o trang thai nhap (DRAFT).
+     *
+     * @return redirect ve trang quan ly hoac form tuy role
      */
     @PostMapping("/draft")
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
@@ -273,7 +289,9 @@ public class ExportController {
     }
 
     /**
-     * Gui don cho quan ly duyet.
+     * Gui don DRAFT vao quy trinh duyet.
+     *
+     * @return redirect ve trang quan ly hoac chi tiet don
      */
     @PostMapping("/submit")
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")

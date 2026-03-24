@@ -33,6 +33,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * Xu ly nghiep vu don xuat: tim kiem, duyet, hoan tat, huy va cap nhat ton kho.
+ */
 @Service
 public class ExportOrderServiceImpl implements ExportOrderService {
 
@@ -71,6 +74,9 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         this.notificationService = notificationService;
     }
 
+    /**
+     * Tim kiem don xuat theo tu khoa va trang thai.
+     */
     @Override
     @Transactional(readOnly = true)
     public Page<ExportOrder> findExportOrders(String keyword, ExportStatus status, Pageable pageable) {
@@ -80,6 +86,9 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         return exportOrderRepository.findAll(specification, pageable);
     }
 
+    /**
+     * Lay don xuat theo id, neu khong co se bao loi.
+     */
     @Override
     @Transactional(readOnly = true)
     public ExportOrder findById(Long id) {
@@ -87,6 +96,9 @@ public class ExportOrderServiceImpl implements ExportOrderService {
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn xuất: " + id));
     }
 
+    /**
+     * Lay danh sach dong hang cua don xuat theo id.
+     */
     @Override
     @Transactional(readOnly = true)
     public List<ExportOrderItemView> findItemsByOrderId(Long id) {
@@ -111,6 +123,9 @@ public class ExportOrderServiceImpl implements ExportOrderService {
                 .toList();
     }
 
+    /**
+     * Chuyen don DRAFT sang PENDING_APPROVAL.
+     */
     @Override
     @Transactional
     public ExportOrder submitForApproval(Long id, boolean canApproveImmediately) {
@@ -128,6 +143,9 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         return exportOrderRepository.save(order);
     }
 
+    /**
+     * Duyet don xuat: kiem tra ton, tach don neu thieu hang, giu cho ton kho.
+     */
     @Override
     @Transactional
     public ExportOrder approveOrder(Long id) {
@@ -179,6 +197,9 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         return saved;
     }
 
+    /**
+     * Hoan tat don xuat: tru ton theo FEFO va cap nhat snapshot.
+     */
     @Override
     @Transactional
     public ExportOrder completeOrder(Long id, String completedBy) {
@@ -309,6 +330,9 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         return user.getUserId();
     }
 
+    /**
+     * Huy don xuat va giai phong ton da giu (neu co).
+     */
     @Override
     @Transactional
     public ExportOrder cancelOrder(Long id) {
@@ -330,6 +354,9 @@ public class ExportOrderServiceImpl implements ExportOrderService {
         return saved;
     }
 
+    /**
+     * Tu choi don xuat ve DRAFT hoac CANCELLED.
+     */
     @Override
     @Transactional
     public ExportOrder rejectOrder(Long id, ExportStatus targetStatus) {

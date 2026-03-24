@@ -48,160 +48,8 @@ import java.util.stream.Collectors;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-@Controller
-@RequestMapping("/exports")
-public class ExportListController {
-
-    private static final String DEFAULT_SORT = "createdDate";
-    private static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
-    private final ExportOrderService exportOrderService;
-    private final ExportListFeatureService exportListFeatureService;
-    private final ExportSavedViewRepository exportSavedViewRepository;
-    private final UserRepository userRepository;
-    private final PartnerRepository partnerRepository;
-    private final AuditLogService auditLogService;
-    private final NotificationService notificationService;
-
-    public ExportListController(
-            ExportOrderService exportOrderService,
-            ExportListFeatureService exportListFeatureService,
-            ExportSavedViewRepository exportSavedViewRepository,
-            UserRepository userRepository,
-            PartnerRepository partnerRepository,
-            AuditLogService auditLogService,
-            NotificationService notificationService
-    ) {
-        this.exportOrderService = exportOrderService;
-        this.exportListFeatureService = exportListFeatureService;
-        this.exportSavedViewRepository = exportSavedViewRepository;
-        this.userRepository = userRepository;
-        this.partnerRepository = partnerRepository;
-        this.auditLogService = auditLogService;
-        this.notificationService = notificationService;
-    }
-
-    @GetMapping
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
-    public String listExports(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) ExportStatus status,
-            @RequestParam(required = false) String riskLevel,
-            @RequestParam(required = false) String country,
-            @RequestParam(required = false) Boolean missingDoc,
-            @RequestParam(required = false) Boolean overdueSla,
-            @RequestParam(required = false) Long savedViewId,
-            @RequestParam(required = false) String viewRole,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = DEFAULT_SORT) String sortField,
-            @RequestParam(defaultValue = "desc") String sortDir,
-            Authentication authentication,
-            Model model
-    ) {
-        String roleForView = viewRole == null || viewRole.isBlank()
-                ? resolveViewRole(authentication)
-                : viewRole.trim().toUpperCase(Locale.ROOT);
-
-        if (savedViewId != null && authentication != null) {
-            ExportSavedView savedView = exportSavedViewRepository.findByIdAndUsername(savedViewId, authentication.getName())
-                    .orElse(null);
-            if (savedView != null) {
-                status = parseStatus(savedView.getStatusFilter());
-                riskLevel = savedView.getRiskLevelFilter();
-                country = savedView.getCountryFilter();
-                overdueSla = savedView.getOverdueSlaFilter();
-            }
-        }
-
-        String safeSortField = resolveSortField(sortField);
-        Sort sort = "asc".equalsIgnoreCase(sortDir)
-                ? Sort.by(safeSortField).ascending()
-                : Sort.by(safeSortField).descending();
-
-        Pageable pageable = PageRequest.of(page, size, sort);
-        Page<ExportListRowView> exportPage = exportListFeatureService.search(
-                keyword,
-                status,
-                riskLevel,
-                country,
-                missingDoc,
-                overdueSla,
-                pageable
-        );
-
-        model.addAttribute("exportPage", exportPage);
-        model.addAttribute("rows", exportPage.getContent());
-        model.addAttribute("keyword", keyword);
-        model.addAttribute("status", status);
-        model.addAttribute("riskLevel", riskLevel);
-        model.addAttribute("country", country);
-        model.addAttribute("missingDoc", missingDoc);
-        model.addAttribute("overdueSla", overdueSla);
-        model.addAttribute("statuses", allowedStatuses());
-        model.addAttribute("statusLabels", buildStatusLabels());
-        model.addAttribute("sortField", safeSortField);
-        model.addAttribute("sortDir", sortDir);
-        model.addAttribute("size", size);
-        model.addAttribute("viewRole", roleForView);
-        model.addAttribute("savedViews", exportListFeatureService.getSavedViews(authentication.getName(), roleForView));
-        model.addAttribute("assignableUsers", userRepository.findAll());
-        model.addAttribute("title", "Danh sách đơn xuất");
-
-        return "export-list";
-    }
-
-    @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
-    public String viewDetails(@PathVariable Long id, Authentication authentication, Model model, RedirectAttributes redirectAttributes) {
-        ExportOrder exportOrder = exportOrderService.findById(id);
-        if (!canPartnerAccess(authentication, exportOrder)) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Bạn không có quyền xem đơn xuất này.");
-            return "redirect:/export/create";
-        }
-
-        String ownerName = exportOrder.getAssignedTo() == null
-                ? "Chưa phân công"
-                : userRepository.findById(exportOrder.getAssignedTo())
-                .map(User::getUsername)
-                .orElse("Không rõ");
-        List<AuditLog> auditLogs = auditLogService.getEntityLogs("EXPORT_ORDER", id, 30);
-
-        model.addAttribute("exportOrder", exportOrder);
-        model.addAttribute("detailItems", exportOrderService.findItemsByOrderId(id));
-        model.addAttribute("kpiRiskScore", 10);
-        model.addAttribute("kpiOwner", ownerName);
-        model.addAttribute("kpiDeadline", null);
-        model.addAttribute("statusLabel", statusLabel(exportOrder.getStatus()));
-        model.addAttribute("timelineItems", buildTimeline(exportOrder));
-        model.addAttribute("auditLogs", auditLogs);
-        boolean isManager = hasRole(authentication, "WAREHOUSE_MANAGER");
-        boolean isStaff = hasRole(authentication, "WAREHOUSE_STAFF");
-        boolean isPartner = hasRole(authentication, "PARTNER");
-        boolean isDraft = exportOrder.getStatus() == ExportStatus.DRAFT;
-        boolean isPending = exportOrder.getStatus() == ExportStatus.PENDING_APPROVAL;
-        boolean isPendingImport = exportOrder.getStatus() == ExportStatus.PENDING_IMPORT;
-        boolean isApproved = exportOrder.getStatus() == ExportStatus.APPROVED;
-        boolean isCompleted = exportOrder.getStatus() == ExportStatus.COMPLETED
-                || exportOrder.getStatus() == ExportStatus.CANCELLED;
-
-        boolean showSubmit = isDraft && (isStaff || isManager);
-        boolean showApprove = isPending && isStaff;
-        boolean showComplete = isApproved && isManager;
-        boolean showCancel = !isCompleted && (isDraft || isPending || isPendingImport || isApproved)
-                && (isManager || isStaff || isPartner);
-
-        model.addAttribute("showSubmit", showSubmit);
-        model.addAttribute("showApprove", showApprove);
-        model.addAttribute("showComplete", showComplete);
-        model.addAttribute("showCancel", showCancel);
-        model.addAttribute("showActions", !isCompleted && (showSubmit || showApprove || showComplete || showCancel));
-        model.addAttribute("isCompleted", isCompleted);
-        return "export-detail";
-    }
-
     /**
-     * Gửi đơn DRAFT cho quy trình duyệt.
+     * Gui don DRAFT vao quy trinh duyet.
      */
     @PostMapping("/{id}/submit-approval")
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
@@ -245,6 +93,9 @@ public class ExportListController {
         return "redirect:/exports/" + id;
     }
 
+    /**
+     * Hoan tat don xuat (tru ton kho, cap nhat trang thai).
+     */
     @PostMapping("/{id}/complete")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String completeOrder(
@@ -282,6 +133,9 @@ public class ExportListController {
         return "redirect:/exports";
     }
 
+    /**
+     * Tu choi don xuat ve DRAFT hoac CANCELLED.
+     */
     @PostMapping("/{id}/reject")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String rejectOrder(
@@ -319,6 +173,9 @@ public class ExportListController {
         return "redirect:/exports/" + id;
     }
 
+    /**
+     * Huy don xuat (khi chua hoan tat).
+     */
     @PostMapping("/{id}/cancel")
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
     public String cancelOrder(@PathVariable Long id, Authentication authentication, HttpServletRequest request, RedirectAttributes redirectAttributes) {
@@ -355,6 +212,9 @@ public class ExportListController {
         return "redirect:/exports/" + id;
     }
 
+    /**
+     * Luu bo loc danh sach theo ten view.
+     */
     @PostMapping("/saved-views")
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String saveView(
@@ -392,6 +252,9 @@ public class ExportListController {
                 + "&viewRole=" + safe(viewRole);
     }
 
+    /**
+     * Thuc hien thao tac hang loat tren cac don da chon.
+     */
     @PostMapping("/bulk-action")
     @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String bulkAction(
@@ -420,6 +283,9 @@ public class ExportListController {
         return "redirect:/exports";
     }
 
+    /**
+     * Xuat danh sach don xuat ra CSV/XLS.
+     */
     @GetMapping("/export-file")
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public ResponseEntity<String> exportFile(
@@ -444,6 +310,9 @@ public class ExportListController {
                 .body(fileContent);
     }
 
+    /**
+     * Duyet don xuat (kiem tra ton, tach don neu thieu hang).
+     */
     @PostMapping("/{id}/approve")
     @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String approveOrder(@PathVariable Long id, HttpServletRequest request, RedirectAttributes redirectAttributes) {
@@ -616,3 +485,4 @@ public class ExportListController {
         }
     }
 }
+
