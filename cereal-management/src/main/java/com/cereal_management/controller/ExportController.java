@@ -117,7 +117,7 @@ public class ExportController {
      * @return view export-form
      */
     @GetMapping("/create")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
+    @PreAuthorize("hasRole('PARTNER')")
     public String showExportForm(Model model) {
         populateFormData(model);
         return "export-form";
@@ -132,7 +132,7 @@ public class ExportController {
      * @return view export-form hoac redirect
      */
     @GetMapping("/{id}/edit")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
+    @PreAuthorize("hasRole('PARTNER')")
     public String editExportForm(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
         ExportOrder order = exportOrderService.findById(id);
         if (order == null) {
@@ -189,7 +189,7 @@ public class ExportController {
      * @return redirect ve trang quan ly hoac form tuy role
      */
     @PostMapping("/draft")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
+    @PreAuthorize("hasRole('PARTNER')")
     public String saveDraft(
             @RequestParam(value = "orderId", required = false) Long orderId,
             @RequestParam("exportCode") String exportCode,
@@ -294,7 +294,7 @@ public class ExportController {
      * @return redirect ve trang quan ly hoac chi tiet don
      */
     @PostMapping("/submit")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
+    @PreAuthorize("hasRole('PARTNER')")
     public String submitForApproval(
             @RequestParam(value = "orderId", required = false) Long orderId,
             @RequestParam("exportCode") String exportCode,
