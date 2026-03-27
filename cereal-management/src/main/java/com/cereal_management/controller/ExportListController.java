@@ -1,5 +1,13 @@
 package com.cereal_management.controller;
 
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,32 +29,108 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.cereal_management.dto.ExportDetailTimelineItem;
 import com.cereal_management.dto.ExportListRowView;
-import com.cereal_management.model.AuditLog;
 import com.cereal_management.model.ExportOrder;
-import com.cereal_management.model.ExportSavedView;
 import com.cereal_management.model.ExportStatus;
 import com.cereal_management.model.Partner;
 import com.cereal_management.model.User;
 import com.cereal_management.repository.PartnerRepository;
-import com.cereal_management.repository.ExportSavedViewRepository;
 import com.cereal_management.repository.UserRepository;
 import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ExportListFeatureService;
 import com.cereal_management.service.ExportOrderService;
 import com.cereal_management.service.NotificationService;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.stream.Collectors;
-
 import jakarta.servlet.http.HttpServletRequest;
+
+@Controller
+@RequestMapping("/exports")
+public class ExportListController {
+
+    private static final int DEFAULT_PAGE = 0;
+    private static final int DEFAULT_SIZE = 10;
+    private static final String DEFAULT_SORT = "createdDate";
+    private static final String DEFAULT_SORT_DIR = "desc";
+
+    private final ExportListFeatureService exportListFeatureService;
+    private final ExportOrderService exportOrderService;
+    private final AuditLogService auditLogService;
+    private final NotificationService notificationService;
+    private final UserRepository userRepository;
+    private final PartnerRepository partnerRepository;
+
+    public ExportListController(
+            ExportListFeatureService exportListFeatureService,
+            ExportOrderService exportOrderService,
+            AuditLogService auditLogService,
+            NotificationService notificationService,
+            UserRepository userRepository,
+            PartnerRepository partnerRepository
+    ) {
+        this.exportListFeatureService = exportListFeatureService;
+        this.exportOrderService = exportOrderService;
+        this.auditLogService = auditLogService;
+        this.notificationService = notificationService;
+        this.userRepository = userRepository;
+        this.partnerRepository = partnerRepository;
+    }
+
+    /**
+     * Danh sach don xuat + bo loc.
+     */
+    @GetMapping
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+    public String list(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) ExportStatus status,
+            @RequestParam(required = false) String riskLevel,
+            @RequestParam(required = false) String country,
+            @RequestParam(required = false) Boolean missingDoc,
+            @RequestParam(required = false) Boolean overdueSla,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sortField,
+            @RequestParam(required = false) String sortDir,
+            @RequestParam(required = false) String viewRole,
+            Authentication authentication,
+            Model model
+    ) {
+        int safePage = page == null || page < 0 ? DEFAULT_PAGE : page;
+        int safeSize = size == null || size <= 0 ? DEFAULT_SIZE : size;
+        String resolvedSort = resolveSortField(sortField);
+        Sort.Direction direction = resolveSortDirection(sortDir);
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(direction, resolvedSort));
+
+        Page<ExportListRowView> exportPage = exportListFeatureService.search(
+                keyword,
+                status,
+                riskLevel,
+                country,
+                missingDoc,
+                overdueSla,
+                pageable
+        );
+
+        String resolvedViewRole = viewRole == null || viewRole.isBlank()
+                ? resolveViewRole(authentication)
+                : viewRole;
+
+        model.addAttribute("exportPage", exportPage);
+        model.addAttribute("rows", exportPage.getContent());
+        model.addAttribute("keyword", safe(keyword));
+        model.addAttribute("status", status);
+        model.addAttribute("riskLevel", safe(riskLevel));
+        model.addAttribute("country", safe(country));
+        model.addAttribute("missingDoc", missingDoc);
+        model.addAttribute("overdueSla", overdueSla);
+        model.addAttribute("size", safeSize);
+        model.addAttribute("sortField", resolvedSort);
+        model.addAttribute("sortDir", direction == Sort.Direction.ASC ? "asc" : "desc");
+        model.addAttribute("viewRole", resolvedViewRole);
+        model.addAttribute("statuses", allowedStatuses());
+        model.addAttribute("statusLabels", buildStatusLabels());
+        model.addAttribute("assignableUsers", userRepository.findAll());
+        return "export-list";
+    }
 
     /**
      * Gui don DRAFT vao quy trinh duyet.
@@ -78,13 +162,13 @@ import jakarta.servlet.http.HttpServletRequest;
                         request.getRemoteAddr()
                 );
             } catch (Exception ignored) {
-                // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.
+                // Khong chan luong nghiep vu neu ghi audit loi.
             }
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             notificationService.createJobFailureAlert(
                     "EXPORT_SUBMIT",
-                    "Gửi duyệt đơn xuất thất bại (ID " + id + "): " + ex.getMessage(),
+                    "Gui duyet don xuat that bai (ID " + id + "): " + ex.getMessage(),
                     "WAREHOUSE_STAFF",
                     "EXPORT_ORDER",
                     id
@@ -107,7 +191,7 @@ import jakarta.servlet.http.HttpServletRequest;
             ExportOrder beforeOrder = exportOrderService.findById(id);
             String username = authentication == null ? null : authentication.getName();
             ExportOrder updatedOrder = exportOrderService.completeOrder(id, username);
-            redirectAttributes.addFlashAttribute("successMessage", "Đơn xuất đã hoàn tất.");
+            redirectAttributes.addFlashAttribute("successMessage", "Don xuat da hoan tat.");
             try {
                 auditLogService.createForCurrentUser(
                         "COMPLETE",
@@ -118,13 +202,13 @@ import jakarta.servlet.http.HttpServletRequest;
                         request.getRemoteAddr()
                 );
             } catch (Exception ignored) {
-                // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.
+                // Khong chan luong nghiep vu neu ghi audit loi.
             }
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             notificationService.createJobFailureAlert(
                     "EXPORT_COMPLETE",
-                    "Hoàn tất đơn xuất thất bại (ID " + id + "): " + ex.getMessage(),
+                    "Hoan tat don xuat that bai (ID " + id + "): " + ex.getMessage(),
                     "WAREHOUSE_MANAGER",
                     "EXPORT_ORDER",
                     id
@@ -147,7 +231,7 @@ import jakarta.servlet.http.HttpServletRequest;
             ExportOrder beforeOrder = exportOrderService.findById(id);
             ExportStatus targetStatus = parseStatus(target);
             ExportOrder updatedOrder = exportOrderService.rejectOrder(id, targetStatus);
-            redirectAttributes.addFlashAttribute("successMessage", "Đơn xuất đã được từ chối.");
+            redirectAttributes.addFlashAttribute("successMessage", "Don xuat da duoc tu choi.");
             try {
                 auditLogService.createForCurrentUser(
                         "REJECT",
@@ -158,13 +242,13 @@ import jakarta.servlet.http.HttpServletRequest;
                         request.getRemoteAddr()
                 );
             } catch (Exception ignored) {
-                // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.
+                // Khong chan luong nghiep vu neu ghi audit loi.
             }
         } catch (IllegalStateException | IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             notificationService.createJobFailureAlert(
                     "EXPORT_REJECT",
-                    "Từ chối đơn xuất thất bại (ID " + id + "): " + ex.getMessage(),
+                    "Tu choi don xuat that bai (ID " + id + "): " + ex.getMessage(),
                     "WAREHOUSE_MANAGER",
                     "EXPORT_ORDER",
                     id
@@ -182,11 +266,11 @@ import jakarta.servlet.http.HttpServletRequest;
         try {
             ExportOrder beforeOrder = exportOrderService.findById(id);
             if (!canPartnerAccess(authentication, beforeOrder)) {
-                redirectAttributes.addFlashAttribute("errorMessage", "Bạn không có quyền hủy đơn xuất này.");
+                redirectAttributes.addFlashAttribute("errorMessage", "Ban khong co quyen huy don xuat nay.");
                 return "redirect:/export/create";
             }
             ExportOrder updatedOrder = exportOrderService.cancelOrder(id);
-            redirectAttributes.addFlashAttribute("successMessage", "Đơn xuất đã được hủy.");
+            redirectAttributes.addFlashAttribute("successMessage", "Don xuat da duoc huy.");
             try {
                 auditLogService.createForCurrentUser(
                         "CANCEL",
@@ -197,13 +281,13 @@ import jakarta.servlet.http.HttpServletRequest;
                         request.getRemoteAddr()
                 );
             } catch (Exception ignored) {
-                // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.
+                // Khong chan luong nghiep vu neu ghi audit loi.
             }
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             notificationService.createJobFailureAlert(
                     "EXPORT_CANCEL",
-                    "Hủy đơn xuất thất bại (ID " + id + "): " + ex.getMessage(),
+                    "Huy don xuat that bai (ID " + id + "): " + ex.getMessage(),
                     "WAREHOUSE_MANAGER",
                     "EXPORT_ORDER",
                     id
@@ -240,7 +324,7 @@ import jakarta.servlet.http.HttpServletRequest;
                     missingDoc,
                     overdueSla
             );
-            redirectAttributes.addFlashAttribute("successMessage", "Đã lưu bộ lọc.");
+            redirectAttributes.addFlashAttribute("successMessage", "Da luu bo loc.");
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -266,16 +350,15 @@ import jakarta.servlet.http.HttpServletRequest;
         try {
             int affected;
             switch (action) {
-                case "ASSIGN":
+                case "ASSIGN" -> {
                     affected = exportListFeatureService.bulkAssign(selectedIds, assigneeUserId);
-                    redirectAttributes.addFlashAttribute("successMessage", "Đã gán người xử lý cho " + affected + " đơn.");
-                    break;
-                case "RELEASE":
+                    redirectAttributes.addFlashAttribute("successMessage", "Da gan nguoi xu ly cho " + affected + " don.");
+                }
+                case "RELEASE" -> {
                     affected = exportListFeatureService.bulkRelease(selectedIds);
-                    redirectAttributes.addFlashAttribute("successMessage", "Đã cập nhật trạng thái cho " + affected + " đơn.");
-                    break;
-                default:
-                    redirectAttributes.addFlashAttribute("errorMessage", "Hành động không hỗ trợ: " + action);
+                    redirectAttributes.addFlashAttribute("successMessage", "Da cap nhat trang thai cho " + affected + " don.");
+                }
+                default -> redirectAttributes.addFlashAttribute("errorMessage", "Hanh dong khong ho tro: " + action);
             }
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -320,8 +403,8 @@ import jakarta.servlet.http.HttpServletRequest;
             ExportOrder beforeOrder = exportOrderService.findById(id);
             ExportOrder updatedOrder = exportOrderService.approveOrder(id);
             String message = updatedOrder.getStatus() == ExportStatus.PENDING_IMPORT
-                    ? "Đơn xuất chuyển sang chờ nhập hàng."
-                    : "Đơn xuất đã kiểm tra tồn kho, chuyển sang chờ xuất kho.";
+                    ? "Don xuat chuyen sang cho nhap hang."
+                    : "Don xuat da kiem tra ton kho, chuyen sang cho xuat kho.";
             redirectAttributes.addFlashAttribute("successMessage", message);
             try {
                 auditLogService.createForCurrentUser(
@@ -333,13 +416,13 @@ import jakarta.servlet.http.HttpServletRequest;
                         request.getRemoteAddr()
                 );
             } catch (Exception ignored) {
-                // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.
+                // Khong chan luong nghiep vu neu ghi audit loi.
             }
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             notificationService.createJobFailureAlert(
                     "EXPORT_APPROVE",
-                    "Duyệt đơn xuất thất bại (ID " + id + "): " + ex.getMessage(),
+                    "Duyet don xuat that bai (ID " + id + "): " + ex.getMessage(),
                     "WAREHOUSE_MANAGER",
                     "EXPORT_ORDER",
                     id
@@ -355,22 +438,32 @@ import jakarta.servlet.http.HttpServletRequest;
         return DEFAULT_SORT;
     }
 
+    private Sort.Direction resolveSortDirection(String sortDir) {
+        if ("asc".equalsIgnoreCase(sortDir)) {
+            return Sort.Direction.ASC;
+        }
+        if ("desc".equalsIgnoreCase(sortDir)) {
+            return Sort.Direction.DESC;
+        }
+        return "asc".equalsIgnoreCase(DEFAULT_SORT_DIR) ? Sort.Direction.ASC : Sort.Direction.DESC;
+    }
+
     private List<ExportDetailTimelineItem> buildTimeline(ExportOrder exportOrder) {
-        List<ExportDetailTimelineItem> timeline = new ArrayList<>();
+        List<ExportDetailTimelineItem> timeline = new java.util.ArrayList<>();
 
         if (exportOrder.getCreatedDate() != null) {
             timeline.add(new ExportDetailTimelineItem(
                     exportOrder.getCreatedDate(),
-                    "Khởi tạo đơn xuất",
-                    "Đơn " + safeDisplay(exportOrder.getExportCode()) + " được tạo bởi " + safeDisplay(exportOrder.getCreatedBy())
+                    "Khoi tao don xuat",
+                    "Don " + safeDisplay(exportOrder.getExportCode()) + " duoc tao boi " + safeDisplay(exportOrder.getCreatedBy())
             ));
         }
 
         LocalDateTime statusTime = exportOrder.getCreatedDate();
         timeline.add(new ExportDetailTimelineItem(
                 statusTime,
-                "Trạng thái hiện tại: " + statusLabel(exportOrder.getStatus()),
-                "Người phụ trách: " + (exportOrder.getAssignedTo() == null ? "Chưa phân công" : "Đã phân công")
+                "Trang thai hien tai: " + statusLabel(exportOrder.getStatus()),
+                "Nguoi phu trach: " + (exportOrder.getAssignedTo() == null ? "Chua phan cong" : "Da phan cong")
         ));
 
         timeline.sort(Comparator.comparing(
@@ -382,17 +475,15 @@ import jakarta.servlet.http.HttpServletRequest;
 
     private String statusLabel(ExportStatus status) {
         if (status == null) {
-            return "Không rõ";
+            return "Khong ro";
         }
         return switch (status) {
-            case DRAFT -> "Bản nháp";
-            case PENDING_APPROVAL -> "Chờ duyệt";
+            case DRAFT -> "Ban nhap";
+            case PENDING_APPROVAL -> "Cho duyet";
             case PENDING_IMPORT -> "Cho nhap hang";
-            case APPROVED -> "Chờ xuất kho";
-            case READY_TO_SHIP -> "Chờ xuất kho";
-            case IN_TRANSIT -> "Chờ xuất kho";
-            case COMPLETED -> "Hoàn tất";
-            case CANCELLED -> "Đã hủy";
+            case APPROVED, READY_TO_SHIP, IN_TRANSIT -> "Cho xuat kho";
+            case COMPLETED -> "Hoan tat";
+            case CANCELLED -> "Da huy";
         };
     }
 
@@ -459,7 +550,8 @@ import jakarta.servlet.http.HttpServletRequest;
             return "OPS";
         }
         boolean manager = authentication.getAuthorities().stream()
-                .anyMatch(role -> "ROLE_WAREHOUSE_MANAGER".equals(role.getAuthority()) || "WAREHOUSE_MANAGER".equals(role.getAuthority()));
+                .anyMatch(role -> "ROLE_WAREHOUSE_MANAGER".equals(role.getAuthority())
+                        || "WAREHOUSE_MANAGER".equals(role.getAuthority()));
         if (manager) {
             return "MANAGER";
         }
@@ -485,4 +577,3 @@ import jakarta.servlet.http.HttpServletRequest;
         }
     }
 }
-

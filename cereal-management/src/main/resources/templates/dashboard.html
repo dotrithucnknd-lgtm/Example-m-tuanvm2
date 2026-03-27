@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
@@ -99,9 +99,9 @@
                 <section class="dashboard-hero">
                     <div class="hero-metrics">
                         <article class="hero-metric" th:each="item : ${heroSummary}" th:classappend="${' tone-' + item.tone}">
-                            <span th:text="${item.label}">Kho dang quan ly</span>
+                            <span th:text="${item.label}">Kho đang quản lý</span>
                             <strong th:text="${item.value}">0</strong>
-                            <p th:text="${item.detail}">Chi tiet</p>
+                            <p th:text="${item.detail}">Chi tiết</p>
                         </article>
                     </div>
                 </section>
@@ -109,38 +109,38 @@
                 <section class="movement-panel" th:object="${movementSummary}">
                     <div class="section-heading">
                         <div>
-                            <p class="section-kicker">Xu huong nhap xuat</p>
-                            <h2>Nhip van hanh 7 ngay va 30 ngay gan nhat</h2>
+                            <p class="section-kicker">Xu hướng nhập xuất</p>
+                            <h2>Nhịp vận hành 7 ngày và 30 ngày gần nhất</h2>
                         </div>
                         <div class="direction-chip" th:classappend="${' tone-' + movementSummary.tone}">
-                            <strong th:text="*{directionTitle}">Nhap va xuat dang kha can bang</strong>
-                            <span th:text="*{directionNote}">Mo ta xu huong</span>
+                            <strong th:text="*{directionTitle}">Nhập và xuất đang khá cân bằng</strong>
+                            <span th:text="*{directionNote}">Mô tả xu hướng</span>
                         </div>
                     </div>
 
                     <div class="movement-grid">
                         <article class="movement-card tone-teal">
-                            <span>Nhap 7 ngay</span>
+                            <span>Nhập 7 ngày</span>
                             <strong th:text="*{import7Days}">0 kg</strong>
                         </article>
                         <article class="movement-card tone-amber">
-                            <span>Xuat 7 ngay</span>
+                            <span>Xuất 7 ngày</span>
                             <strong th:text="*{export7Days}">0 kg</strong>
                         </article>
                         <article class="movement-card tone-navy">
-                            <span>Nhap 30 ngay</span>
+                            <span>Nhập 30 ngày</span>
                             <strong th:text="*{import30Days}">0 kg</strong>
                         </article>
                         <article class="movement-card tone-rose">
-                            <span>Can can 30 ngay</span>
+                            <span>Cân bằng 30 ngày</span>
                             <strong th:text="*{balance30Days}">0 kg</strong>
                         </article>
                     </div>
 
                     <div class="flow-rail">
                         <div class="flow-labels">
-                            <span>Nhap kho dang chiem <strong th:text="${movementSummary.importShare + '%'}">50%</strong> tong luong</span>
-                            <span>Xuat kho dang chiem <strong th:text="${movementSummary.exportShare + '%'}">50%</strong> tong luong</span>
+                            <span>Nhập kho đang chiếm <strong th:text="${movementSummary.importShare + '%'}">50%</strong> tổng lượng</span>
+                            <span>Xuất kho đang chiếm <strong th:text="${movementSummary.exportShare + '%'}">50%</strong> tổng lượng</span>
                         </div>
                         <div class="flow-bar">
                             <div class="flow-segment import-segment" th:style="${'width:' + movementSummary.importShare + '%'}"></div>
@@ -152,8 +152,7 @@
                 <section class="warehouse-panel">
                     <div class="section-heading">
                         <div>
-                            <p class="section-kicker">Tinh trang kho</p>
-                            <h2>Kho nao dang on, kho nao can chu y ngay</h2>
+                            <p class="section-kicker">Tình trạng kho</p>
                         </div>
                     </div>
 
@@ -162,22 +161,22 @@
                             <div class="warehouse-head">
                                 <div>
                                     <h3 th:text="${warehouse.warehouseName}">Kho A</h3>
-                                    <p th:text="${warehouse.address}">Dia chi</p>
+                                    <p th:text="${warehouse.address}">Địa chỉ</p>
                                 </div>
-                                <span class="status-pill" th:text="${warehouse.status}">Dang van hanh</span>
+                                <span class="status-pill" th:text="${warehouse.status}">Đang vận hành</span>
                             </div>
                             <div class="warehouse-meta">
                                 <div>
-                                    <span>Dieu kien kho</span>
-                                    <strong th:text="${warehouse.conditionType}">Dieu kien thong thuong</strong>
+                                    <span>Điều kiện kho</span>
+                                    <strong th:text="${warehouse.conditionType}">Điều kiện thông thường</strong>
                                 </div>
                                 <div>
-                                    <span>Ton hien tai</span>
+                                    <span>Tồn hiện tại</span>
                                     <strong th:text="${warehouse.inventory}">0 kg</strong>
                                 </div>
                             </div>
-                            <p class="warehouse-alert" th:text="${warehouse.alertSummary}">0 lo can theo doi</p>
-                            <p class="warehouse-hint" th:text="${warehouse.actionHint}">Goi y hanh dong</p>
+                            <p class="warehouse-alert" th:text="${warehouse.alertSummary}">0 lô cần theo dõi</p>
+                            <p class="warehouse-hint" th:text="${warehouse.actionHint}">Gợi ý hành động</p>
                         </article>
                     </div>
                 </section>
@@ -185,16 +184,16 @@
                 <section class="expiry-panel" th:if="${expiryAlerts != null and !expiryAlerts.isEmpty()}">
                     <div class="section-heading">
                         <div>
-                            <p class="section-kicker">Danh sach can uu tien</p>
-                            <h2>Cac lo can han nen duoc xu ly som</h2>
+                            <p class="section-kicker">Danh sách cần ưu tiên</p>
+                            <h2>Các lô cận hạn nên được xử lý sớm</h2>
                         </div>
-                        <a class="panel-link" th:href="@{/inventory}">Mo ton kho de xu ly</a>
+                        <a class="panel-link" th:href="@{/inventory}">Mở tồn kho để xử lý</a>
                     </div>
 
                     <div class="expiry-list">
                         <article class="expiry-item" th:each="alert : ${expiryAlerts}">
                             <div>
-                                <h3 th:text="${alert.productName}">Ten san pham</h3>
+                                <h3 th:text="${alert.productName}">Tên sản phẩm</h3>
                                 <p>
                                     <span th:text="${alert.warehouseName}">Kho</span>
                                     <span>&bull;</span>

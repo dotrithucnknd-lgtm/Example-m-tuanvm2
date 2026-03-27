@@ -44,7 +44,7 @@ import com.cereal_management.service.InventorySyncService;
  */
 @Controller
 @RequestMapping("/inventory")
-@PreAuthorize("hasRole('WAREHOUSE_STAFF')")
+@PreAuthorize("hasAnyRole('WAREHOUSE_STAFF','WAREHOUSE_MANAGER')")
 public class InventoryController {
 
     @Autowired
