@@ -44,7 +44,10 @@ import com.cereal_management.service.InventorySyncService;
  */
 @Controller
 @RequestMapping("/inventory")
+<<<<<<< HEAD
 @PreAuthorize("hasAnyRole('WAREHOUSE_STAFF','WAREHOUSE_MANAGER')")
+=======
+>>>>>>> 156609250a13a9f2dccf3f22d26f42a508af83d4
 public class InventoryController {
 
     @Autowired
@@ -75,6 +78,7 @@ public class InventoryController {
      * Hien thi ton kho theo warehouse/product/batch.
      */
     @GetMapping
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String inventory(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String category,
@@ -143,6 +147,7 @@ public class InventoryController {
      * Lich su nhap xuat.
      */
     @GetMapping("/history")
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
     public String inventoryHistory(
             @RequestParam(defaultValue = "0") int page,
             Model model
@@ -164,6 +169,7 @@ public class InventoryController {
      * Dieu chinh ton kho theo batch (adjustment).
      */
     @PostMapping("/adjust")
+    @PreAuthorize("hasRole('WAREHOUSE_STAFF')")
     public String adjustInventory(
             @RequestParam Long batchId,
             @RequestParam Integer adjustQuantity,
@@ -291,6 +297,7 @@ public class InventoryController {
      * Dong bo snapshot ton kho theo batch.
      */
     @PostMapping("/sync")
+    @PreAuthorize("hasRole('WAREHOUSE_STAFF')")
     public String syncInventorySnapshots(RedirectAttributes redirectAttributes) {
         InventorySyncService.InventorySyncResult result = inventorySyncService.syncSnapshotsFromBatches();
         String message = String.format(

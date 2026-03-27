@@ -42,7 +42,7 @@
                 <form class="inventory-sync-form"
                       th:action="@{/inventory/sync}"
                       method="post"
-                      sec:authorize="hasRole('WAREHOUSE_MANAGER')">
+                      sec:authorize="hasRole('WAREHOUSE_STAFF')">
                     <button class="action-btn" type="submit">
                         <i class="fas fa-arrows-rotate"></i>
                         Đồng bộ tồn kho
@@ -152,7 +152,10 @@
                                 <td th:text="${row.expiryDate != null ? row.expiryDate : '-'}">-</td>
                                 <td th:text="${row.locationId}">-</td>
                                 <td>
-                                    <form class="damage-form" th:action="@{/inventory/adjust}" method="post">
+                                    <form class="damage-form"
+                                          th:action="@{/inventory/adjust}"
+                                          method="post"
+                                          sec:authorize="hasRole('WAREHOUSE_STAFF')">
                                         <input type="hidden" name="batchId" th:value="${row.batchId}">
                                         <input type="hidden" name="search" th:value="${search}">
                                         <input type="hidden" name="category" th:value="${category}">
@@ -171,6 +174,7 @@
                                                placeholder="+/- kg">
                                         <button class="damage-save" type="submit">Lưu</button>
                                     </form>
+                                    <span sec:authorize="hasRole('WAREHOUSE_MANAGER')">Chỉ xem</span>
                                 </td>
                             </tr>
                         </tbody>
