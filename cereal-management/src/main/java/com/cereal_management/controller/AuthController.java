@@ -184,6 +184,10 @@ public class AuthController {
         if (authentication == null || !authentication.isAuthenticated()) {
             return "redirect:/login";
         }
+        User user = userService.findByUsername(authentication.getName());
+        if (user != null) {
+            model.addAttribute("user", user);
+        }
         return "change-password";
     }
 

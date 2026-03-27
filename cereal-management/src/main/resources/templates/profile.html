@@ -26,7 +26,7 @@
                                 class="profile-avatar avatar-trigger"
                                 aria-haspopup="dialog"
                                 aria-controls="avatarModal">
-                            <img th:src="${avatarUrl}" alt="Ảnh đại diện">
+                            <img th:src="@{${avatarUrl}}" alt="Ảnh đại diện">
                         </button>
                         <div class="profile-text">
                             <h1 class="page-title">Hồ sơ cá nhân</h1>
@@ -93,7 +93,7 @@
         <h2 id="avatarModalTitle">Ảnh đại diện</h2>
         <p class="modal-note">Tải ảnh JPG/PNG/WebP, tối đa 10MB.</p>
         <div class="modal-preview">
-            <img data-avatar-preview th:src="${avatarUrl}" alt="Xem trước ảnh đại diện">
+            <img data-avatar-preview th:src="@{${avatarUrl}}" alt="Xem trước ảnh đại diện">
         </div>
         <form class="avatar-form" th:action="@{/profile/avatar}" method="post" enctype="multipart/form-data">
             <input type="file" id="avatarInput" name="avatar" accept="image/png,image/jpeg,image/webp" hidden>
@@ -101,7 +101,7 @@
                 <button type="button" class="btn btn-secondary" data-avatar-action="select">Đổi ảnh</button>
                 <a class="btn btn-ghost"
                    data-avatar-action="view"
-                   th:href="${avatarUrl}"
+                   th:href="@{${avatarUrl}}"
                    target="_blank"
                    rel="noopener">Xem ảnh</a>
                 <button type="submit" class="btn btn-primary">Cập nhật</button>
