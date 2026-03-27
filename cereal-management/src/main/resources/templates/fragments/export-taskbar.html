@@ -1,5 +1,6 @@
-<!DOCTYPE html>
-<div th:fragment="taskbar(backUrl, title)" xmlns:th="http://www.thymeleaf.org">
+﻿<!DOCTYPE html>
+<div th:fragment="taskbar(backUrl, title)" xmlns:th="http://www.thymeleaf.org"
+     xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
     <div class="exp-taskbar" role="region" aria-label="Thanh điều hướng xuất hàng">
         <div class="exp-taskbar-left">
             <a class="exp-back-btn" th:href="${backUrl}">
@@ -10,10 +11,11 @@
         </div>
 
         <nav class="exp-nav" aria-label="Chức năng xuất hàng">
-            <a th:href="@{/export}">Quản lý</a>
-            <a th:href="@{/exports}">Danh sách</a>
-            <a th:href="@{/export/create}">Tạo đơn</a>
-            <a th:href="@{/export/sync}">Tra cứu nhanh</a>
+            <a th:href="@{/export}" sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">Quản lý</a>
+            <a th:href="@{/exports}" sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">Danh sách</a>
+            <a th:href="@{/export/create}" sec:authorize="hasRole('PARTNER')">Tạo đơn</a>
+            <a th:href="@{/export/sync}" sec:authorize="hasRole('WAREHOUSE_MANAGER')">Tra cứu nhanh</a>
         </nav>
     </div>
 </div>
+

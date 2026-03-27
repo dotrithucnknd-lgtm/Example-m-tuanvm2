@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <aside th:fragment="sidebar"
        class="dashboard-sidebar"
        xmlns:th="http://www.thymeleaf.org"
@@ -9,12 +9,12 @@
         <div class="dashboard-nav-title">Menu chức năng</div>
 
         <a th:href="@{/dashboard}" class="dashboard-link"
-           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
+           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Dashboard</span>
         </a>
 
         <a th:href="@{/inventory}" class="dashboard-link"
-           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
+           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Tồn kho</span>
         </a>
 
@@ -22,9 +22,13 @@
            sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Nhập kho</span>
         </a>
-
         <a th:href="@{/export}" class="dashboard-link"
            sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
+            <span class="dashboard-link-title">Xuất kho</span>
+        </a>
+
+        <a th:href="@{/export/create}" class="dashboard-link"
+           sec:authorize="hasRole('PARTNER')">
             <span class="dashboard-link-title">Xuất kho</span>
         </a>
 
@@ -34,7 +38,7 @@
         </a>
 
         <a th:href="@{/storage-locations}" class="dashboard-link"
-           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')">
+           sec:authorize="hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')">
             <span class="dashboard-link-title">Quản lý vị trí</span>
         </a>
 
@@ -95,3 +99,8 @@
         });
     </script>
 </aside>
+
+
+
+
+

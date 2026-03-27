@@ -58,6 +58,18 @@ public class SecurityConfig {
                     .hasRole("WAREHOUSE_STAFF")
                 .requestMatchers("/import/**")
                     .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
+                .requestMatchers(
+                        "/export/create",
+                        "/export/draft",
+                        "/export/submit",
+                        "/export/*/edit"
+                )
+                    .hasRole("PARTNER")
+                .requestMatchers(
+                        "/exports/*",
+                        "/exports/*/cancel"
+                )
+                    .hasRole("PARTNER")
                 .requestMatchers("/export/**", "/exports/**")
                     .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
                 .requestMatchers("/api/exports/management/summary")
