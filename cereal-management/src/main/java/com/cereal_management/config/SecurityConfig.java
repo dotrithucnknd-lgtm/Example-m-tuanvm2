@@ -55,7 +55,7 @@ public class SecurityConfig {
                 .requestMatchers("/weather/**", "/api/weather/**")
                     .hasAnyRole("ADMIN", "WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
                 .requestMatchers("/inventory/**")
-                    .hasRole("WAREHOUSE_STAFF")
+                    .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF")
                 .requestMatchers("/import/**")
                     .hasAnyRole("WAREHOUSE_MANAGER", "WAREHOUSE_STAFF", "PARTNER")
                 .requestMatchers(
