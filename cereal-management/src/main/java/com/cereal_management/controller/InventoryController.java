@@ -44,7 +44,7 @@ import com.cereal_management.service.InventorySyncService;
  */
 @Controller
 @RequestMapping("/inventory")
-@PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
+@PreAuthorize("hasRole('WAREHOUSE_STAFF')")
 public class InventoryController {
 
     @Autowired
@@ -273,16 +273,24 @@ public class InventoryController {
         snapshot.setSnapshotDate(LocalDate.now());
         inventorySnapshotRepository.save(snapshot);
 
+        String qtyLabel = adjustQuantity > 0 ? "+" + adjustQuantity : String.valueOf(adjustQuantity);
+        String batchLabel = batch.getBatchCode() != null && !batch.getBatchCode().isBlank()
+                ? batch.getBatchCode()
+                : "#" + batch.getBatchId();
+        String message = String.format(
+                "Da dieu chinh %s kg cho batch %s. Lich su da duoc cap nhat.",
+                qtyLabel,
+                batchLabel
+        );
         redirectAttributes.addFlashAttribute("toastType", "success");
-        redirectAttributes.addFlashAttribute("toastMessage", "Điều chỉnh tồn kho thành công.");
-        return "redirect:/inventory";
+        redirectAttributes.addFlashAttribute("toastMessage", message);
+        return "redirect:/inventory/history";
     }
 
     /**
-     * Dong bo snapshot ton kho theo batch (manager only).
+     * Dong bo snapshot ton kho theo batch.
      */
     @PostMapping("/sync")
-    @PreAuthorize("hasRole('WAREHOUSE_MANAGER')")
     public String syncInventorySnapshots(RedirectAttributes redirectAttributes) {
         InventorySyncService.InventorySyncResult result = inventorySyncService.syncSnapshotsFromBatches();
         String message = String.format(

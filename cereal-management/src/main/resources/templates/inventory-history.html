@@ -23,6 +23,11 @@
                 </header>
 
                 <section class="inventory-panel">
+                    <div class="toast"
+                         th:if="${toastMessage}"
+                         th:classappend="${toastType}">
+                        <span th:text="${toastMessage}">Dieu chinh ton kho thanh cong.</span>
+                    </div>
                     <div class="inventory-table-wrapper">
                         <table class="inventory-table inventory-grid">
                             <thead>
@@ -77,6 +82,14 @@
             </div>
         </div>
     </div>
+    <script>
+        const toast = document.querySelector('.toast');
+        if (toast) {
+            setTimeout(() => {
+                toast.classList.add('hide');
+            }, 2800);
+        }
+    </script>
     <div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 
