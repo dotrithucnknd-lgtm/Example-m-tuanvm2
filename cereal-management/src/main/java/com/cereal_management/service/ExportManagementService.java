@@ -9,6 +9,8 @@ public interface ExportManagementService {
 
     ExportManagementSummaryDTO getManagementSummary();
 
+    ExportManagementSummaryDTO getManagementSummaryForPartner(String partnerName);
+
     ExportWorkflowResponse runManagementWorkflow(Long exportOrderId, Long assigneeUserId, Integer slaHours);
 
     ExportWorkflowResponse markShipped(Long exportOrderId);

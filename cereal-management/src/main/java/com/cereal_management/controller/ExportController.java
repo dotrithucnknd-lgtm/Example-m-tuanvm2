@@ -24,10 +24,12 @@ import com.cereal_management.model.ExportStatus;
 import com.cereal_management.model.ExportOrderItem;
 import com.cereal_management.model.Partner;
 import com.cereal_management.model.Product;
+import com.cereal_management.model.User;
 import com.cereal_management.model.Warehouse;
 import com.cereal_management.repository.ExportOrderItemRepository;
 import com.cereal_management.repository.PartnerRepository;
 import com.cereal_management.repository.ProductRepository;
+import com.cereal_management.repository.UserRepository;
 import com.cereal_management.repository.WarehouseRepository;
 import com.cereal_management.service.AuditLogService;
 import com.cereal_management.service.ExportFormService;
@@ -51,6 +53,7 @@ public class ExportController {
     private final ExportOrderService exportOrderService;
     private final ExportOrderItemRepository exportOrderItemRepository;
     private final PartnerRepository partnerRepository;
+    private final UserRepository userRepository;
     private final WarehouseRepository warehouseRepository;
     private final ProductRepository productRepository;
     private final InventoryReservationService inventoryReservationService;
@@ -64,6 +67,7 @@ public class ExportController {
             ExportOrderService exportOrderService,
             ExportOrderItemRepository exportOrderItemRepository,
             PartnerRepository partnerRepository,
+            UserRepository userRepository,
             WarehouseRepository warehouseRepository,
             ProductRepository productRepository,
             InventoryReservationService inventoryReservationService,
@@ -76,6 +80,7 @@ public class ExportController {
         this.exportOrderService = exportOrderService;
         this.exportOrderItemRepository = exportOrderItemRepository;
         this.partnerRepository = partnerRepository;
+        this.userRepository = userRepository;
         this.warehouseRepository = warehouseRepository;
         this.productRepository = productRepository;
         this.inventoryReservationService = inventoryReservationService;
@@ -92,10 +97,16 @@ public class ExportController {
      * @return view export-management
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
-    public String exportManagement(Model model) {
-        model.addAttribute("summary", exportManagementService.getManagementSummary());
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
+    public String exportManagement(Model model, Authentication authentication) {
+        boolean isPartner = hasRole(authentication, "PARTNER");
+        if (isPartner) {
+            model.addAttribute("summary", exportManagementService.getManagementSummaryForPartner(resolvePartnerName(authentication)));
+        } else {
+            model.addAttribute("summary", exportManagementService.getManagementSummary());
+        }
         model.addAttribute("statusLabels", buildStatusLabels());
+        model.addAttribute("isPartner", isPartner);
         return "export-management";
     }
 
@@ -262,9 +273,7 @@ public class ExportController {
                     : "Đã cập nhật bản nháp: " + order.getExportCode();
             redirectAttributes.addFlashAttribute("successMessage", message);
             if (hasRole(authentication, "PARTNER")) {
-                redirectTo = orderId != null
-                        ? "/export/" + order.getId() + "/edit"
-                        : "/export/create";
+                redirectTo = "/export";
             }
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
@@ -444,5 +453,18 @@ public class ExportController {
         labels.put(ExportStatus.COMPLETED.name(), "Hoàn tất");
         labels.put(ExportStatus.CANCELLED.name(), "Đã hủy");
         return labels;
+    }
+
+    private String resolvePartnerName(Authentication authentication) {
+        if (authentication == null || authentication.getName() == null) {
+            return null;
+        }
+        User user = userRepository.findByUsername(authentication.getName()).orElse(null);
+        if (user == null || user.getPartnerId() == null) {
+            return null;
+        }
+        return partnerRepository.findById(user.getPartnerId())
+                .map(Partner::getPartnerName)
+                .orElse(null);
     }
 }

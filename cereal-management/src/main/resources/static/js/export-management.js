@@ -5,6 +5,7 @@
     var processingBody = document.getElementById("xmgProcessingBody");
     var completedBody = document.getElementById("xmgCompletedBody");
     var todayBody = document.getElementById("xmgTodayBody");
+    var isPartner = document.body && document.body.dataset && document.body.dataset.partner === "true";
 
     var statusOrder = [
         "DRAFT",
@@ -57,6 +58,9 @@
         statusCardsEl.innerHTML = html;
         statusCardsEl.querySelectorAll(".xmg-status-card").forEach(function (card) {
             card.addEventListener("click", function () {
+                if (isPartner) {
+                    return;
+                }
                 var status = card.getAttribute("data-status");
                 window.location.href = "/exports?status=" + encodeURIComponent(status);
             });
@@ -84,7 +88,10 @@
             var partner = escapeHtml(order.partner || "-");
             var status = statusLabel(order.status);
             var createdAt = formatDateTime(order.createdDate);
-            var link = "/exports/" + encodeURIComponent(order.id);
+            var isDraft = order.status === "DRAFT";
+            var link = (isPartner && isDraft)
+                ? "/export/" + encodeURIComponent(order.id) + "/edit"
+                : "/exports/" + encodeURIComponent(order.id);
             return "<tr>" +
                 "<td><a href='" + link + "'>" + code + "</a></td>" +
                 "<td>" + partner + "</td>" +

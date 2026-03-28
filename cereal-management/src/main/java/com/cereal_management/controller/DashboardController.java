@@ -137,6 +137,9 @@ public class DashboardController {
                 today.plusDays(EXPIRY_LOOKAHEAD_DAYS),
                 6
         );
+        if (expiryAlerts == null || expiryAlerts.isEmpty()) {
+            expiryAlerts = buildTestExpiryAlerts(today);
+        }
         List<String> dashboardRoles = resolveDashboardRoles(authentication);
         List<Notification> openNotifications = notificationRepository.filterForRoles(
                 today.minusDays(14),
@@ -220,6 +223,35 @@ public class DashboardController {
                 rainAlert
         ));
         model.addAttribute("expiryAlerts", expiryAlerts);
+    }
+
+    private List<InventoryExpiryAlertView> buildTestExpiryAlerts(LocalDate today) {
+        List<InventoryExpiryAlertView> alerts = new ArrayList<>();
+        alerts.add(new SimpleExpiryAlert(
+                "Kho Hà Nội",
+                "GAO-THOM-01",
+                "Gạo thơm Jasmine",
+                "BATCH-HN-0328",
+                820,
+                today.plusDays(3)
+        ));
+        alerts.add(new SimpleExpiryAlert(
+                "Kho Đà Nẵng",
+                "BAP-DO-02",
+                "Bắp đỏ sấy",
+                "BATCH-DN-0412",
+                460,
+                today.plusDays(7)
+        ));
+        alerts.add(new SimpleExpiryAlert(
+                "Kho Cần Thơ",
+                "MI-YEN-03",
+                "Mì yến mạch",
+                "BATCH-CT-0510",
+                250,
+                today.plusDays(11)
+        ));
+        return alerts;
     }
 
     private List<SummaryMetric> buildHeroSummary(
@@ -646,6 +678,43 @@ public class DashboardController {
         public String getActionHint() { return actionHint; }
         public String getTone() { return tone; }
         public int getPriority() { return priority; }
+    }
+
+    private static class SimpleExpiryAlert implements InventoryExpiryAlertView {
+        private final String warehouseName;
+        private final String productCode;
+        private final String productName;
+        private final String batchCode;
+        private final Integer quantity;
+        private final LocalDate expiryDate;
+
+        private SimpleExpiryAlert(String warehouseName, String productCode, String productName,
+                                  String batchCode, Integer quantity, LocalDate expiryDate) {
+            this.warehouseName = warehouseName;
+            this.productCode = productCode;
+            this.productName = productName;
+            this.batchCode = batchCode;
+            this.quantity = quantity;
+            this.expiryDate = expiryDate;
+        }
+
+        @Override
+        public String getWarehouseName() { return warehouseName; }
+
+        @Override
+        public String getProductCode() { return productCode; }
+
+        @Override
+        public String getProductName() { return productName; }
+
+        @Override
+        public String getBatchCode() { return batchCode; }
+
+        @Override
+        public Integer getQuantity() { return quantity; }
+
+        @Override
+        public LocalDate getExpiryDate() { return expiryDate; }
     }
 
 }

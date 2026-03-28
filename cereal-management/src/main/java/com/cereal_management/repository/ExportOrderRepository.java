@@ -95,4 +95,6 @@ public interface ExportOrderRepository extends JpaRepository<ExportOrder, Long>,
     );
 
     List<ExportOrder> findByStatusAndWarehouseId(ExportStatus status, Long warehouseId);
+
+    List<ExportOrder> findByPartnerNameIgnoreCase(String partnerName);
 }

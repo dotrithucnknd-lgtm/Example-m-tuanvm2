@@ -18,6 +18,9 @@
             <section class="efc-card">
                 <h1 class="efc-title">Biểu mẫu tạo đơn xuất</h1>
                 <p class="efc-subtitle">Tạo đơn xuất theo từng bước, có kiểm tra dữ liệu và hỗ trợ import hàng loạt.</p>
+                <div class="efc-actions-left" style="justify-content:flex-start; gap:12px; margin:12px 0 4px 0;">
+                    <a class="efc-btn efc-btn-secondary" th:href="@{/export}">Xem bản nháp</a>
+                </div>
 
                 <div class="efc-alert efc-alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
                 <div class="efc-alert efc-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>

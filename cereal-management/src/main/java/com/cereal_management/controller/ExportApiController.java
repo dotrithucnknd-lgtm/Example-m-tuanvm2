@@ -22,10 +22,13 @@ import com.cereal_management.dto.ExportSyncInfoDTO;
 import com.cereal_management.dto.ExportWorkflowRequest;
 import com.cereal_management.dto.ExportWorkflowResponse;
 import com.cereal_management.dto.InventoryExpiryAlertView;
+import com.cereal_management.model.Partner;
+import com.cereal_management.model.User;
 import com.cereal_management.repository.InventoryBatchRepository;
+import com.cereal_management.repository.PartnerRepository;
+import com.cereal_management.repository.UserRepository;
 import com.cereal_management.service.ExportManagementService;
 import com.cereal_management.service.ExportOrderQueryService;
-import com.cereal_management.repository.UserRepository;
 
 @RestController
 @RequestMapping("/api/exports")
@@ -35,17 +38,20 @@ public class ExportApiController {
     private final ExportManagementService exportManagementService;
     private final InventoryBatchRepository inventoryBatchRepository;
     private final UserRepository userRepository;
+    private final PartnerRepository partnerRepository;
 
     public ExportApiController(
             ExportOrderQueryService exportOrderQueryService,
             ExportManagementService exportManagementService,
             InventoryBatchRepository inventoryBatchRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            PartnerRepository partnerRepository
     ) {
         this.exportOrderQueryService = exportOrderQueryService;
         this.exportManagementService = exportManagementService;
         this.inventoryBatchRepository = inventoryBatchRepository;
         this.userRepository = userRepository;
+        this.partnerRepository = partnerRepository;
     }
 
     @GetMapping
@@ -69,8 +75,11 @@ public class ExportApiController {
     }
 
     @GetMapping("/management/summary")
-    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF')")
-    public ExportManagementSummaryDTO getManagementSummary() {
+    @PreAuthorize("hasAnyRole('WAREHOUSE_MANAGER','WAREHOUSE_STAFF','PARTNER')")
+    public ExportManagementSummaryDTO getManagementSummary(Authentication authentication) {
+        if (hasRole(authentication, "PARTNER")) {
+            return exportManagementService.getManagementSummaryForPartner(resolvePartnerName(authentication));
+        }
         return exportManagementService.getManagementSummary();
     }
 
@@ -144,5 +153,33 @@ public class ExportApiController {
         LocalDate today = LocalDate.now();
         LocalDate cutoff = today.plusDays(safeDays);
         return inventoryBatchRepository.findExpiryAlerts(today, cutoff, safeLimit);
+    }
+
+    private boolean hasRole(Authentication authentication, String role) {
+        if (authentication == null || role == null || role.isBlank()) {
+            return false;
+        }
+        String normalized = role.trim().toUpperCase(java.util.Locale.ROOT);
+        return authentication.getAuthorities().stream().anyMatch(auth -> {
+            String value = auth.getAuthority();
+            if (value == null) {
+                return false;
+            }
+            String raw = value.trim().toUpperCase(java.util.Locale.ROOT);
+            return raw.equals(normalized) || raw.equals("ROLE_" + normalized);
+        });
+    }
+
+    private String resolvePartnerName(Authentication authentication) {
+        if (authentication == null || authentication.getName() == null) {
+            return null;
+        }
+        User user = userRepository.findByUsername(authentication.getName()).orElse(null);
+        if (user == null || user.getPartnerId() == null) {
+            return null;
+        }
+        return partnerRepository.findById(user.getPartnerId())
+                .map(Partner::getPartnerName)
+                .orElse(null);
     }
 }

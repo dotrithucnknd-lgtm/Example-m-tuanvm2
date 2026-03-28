@@ -6,6 +6,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Comparator;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
@@ -97,6 +98,84 @@ public class ExportManagementServiceImpl implements ExportManagementService {
         LocalDateTime endOfDayExclusive = today.plusDays(1).atStartOfDay();
         summary.setTodayOrders(
                 exportOrderRepository.findByCreatedDateBetweenOrderByCreatedDateDesc(startOfDay, endOfDayExclusive, PageRequest.of(0, pageSize)).stream()
+                        .map(exportOrderMapper::toDto)
+                        .toList()
+        );
+
+        summary.setBlockedQueue(List.of());
+        summary.setWorkloadByAssignee(List.of());
+        return summary;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ExportManagementSummaryDTO getManagementSummaryForPartner(String partnerName) {
+        ExportManagementSummaryDTO summary = new ExportManagementSummaryDTO();
+        if (partnerName == null || partnerName.isBlank()) {
+            return summary;
+        }
+
+        int pageSize = 10;
+        List<ExportOrder> orders = exportOrderRepository.findByPartnerNameIgnoreCase(partnerName);
+        Map<ExportStatus, Long> rawStatusCounts = orders.stream()
+                .filter(order -> order.getStatus() != null)
+                .collect(Collectors.groupingBy(ExportOrder::getStatus, () -> new EnumMap<>(ExportStatus.class), Collectors.counting()));
+        long approvedCount = rawStatusCounts.getOrDefault(ExportStatus.APPROVED, 0L)
+                + rawStatusCounts.getOrDefault(ExportStatus.READY_TO_SHIP, 0L)
+                + rawStatusCounts.getOrDefault(ExportStatus.IN_TRANSIT, 0L);
+        summary.getStatusCounts().put(ExportStatus.DRAFT.name(), rawStatusCounts.getOrDefault(ExportStatus.DRAFT, 0L));
+        summary.getStatusCounts().put(ExportStatus.PENDING_APPROVAL.name(), rawStatusCounts.getOrDefault(ExportStatus.PENDING_APPROVAL, 0L));
+        summary.getStatusCounts().put(ExportStatus.PENDING_IMPORT.name(), rawStatusCounts.getOrDefault(ExportStatus.PENDING_IMPORT, 0L));
+        summary.getStatusCounts().put(ExportStatus.APPROVED.name(), approvedCount);
+        summary.getStatusCounts().put(ExportStatus.COMPLETED.name(), rawStatusCounts.getOrDefault(ExportStatus.COMPLETED, 0L));
+        summary.getStatusCounts().put(ExportStatus.CANCELLED.name(), rawStatusCounts.getOrDefault(ExportStatus.CANCELLED, 0L));
+
+        Comparator<ExportOrder> byCreatedDesc = Comparator.comparing(
+                ExportOrder::getCreatedDate,
+                Comparator.nullsLast(Comparator.reverseOrder())
+        );
+
+        summary.setCreatedOrders(
+                orders.stream()
+                        .filter(order -> order.getStatus() == ExportStatus.DRAFT)
+                        .sorted(byCreatedDesc)
+                        .limit(pageSize)
+                        .map(exportOrderMapper::toDto)
+                        .toList()
+        );
+
+        summary.setProcessingOrders(
+                orders.stream()
+                        .filter(order -> order.getStatus() == ExportStatus.PENDING_APPROVAL
+                                || order.getStatus() == ExportStatus.PENDING_IMPORT
+                                || order.getStatus() == ExportStatus.APPROVED
+                                || order.getStatus() == ExportStatus.READY_TO_SHIP
+                                || order.getStatus() == ExportStatus.IN_TRANSIT)
+                        .sorted(byCreatedDesc)
+                        .limit(pageSize)
+                        .map(exportOrderMapper::toDto)
+                        .toList()
+        );
+
+        summary.setCompletedOrders(
+                orders.stream()
+                        .filter(order -> order.getStatus() == ExportStatus.COMPLETED)
+                        .sorted(byCreatedDesc)
+                        .limit(pageSize)
+                        .map(exportOrderMapper::toDto)
+                        .toList()
+        );
+
+        LocalDate today = LocalDate.now();
+        LocalDateTime startOfDay = today.atStartOfDay();
+        LocalDateTime endOfDayExclusive = today.plusDays(1).atStartOfDay();
+        summary.setTodayOrders(
+                orders.stream()
+                        .filter(order -> order.getCreatedDate() != null
+                                && !order.getCreatedDate().isBefore(startOfDay)
+                                && order.getCreatedDate().isBefore(endOfDayExclusive))
+                        .sorted(byCreatedDesc)
+                        .limit(pageSize)
                         .map(exportOrderMapper::toDto)
                         .toList()
         );

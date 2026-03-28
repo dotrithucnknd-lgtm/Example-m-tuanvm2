@@ -56,10 +56,11 @@
                         <span class="status-pill"
                               th:classappend="${s.status == 'ACTIVE'} ? ' is-active' : ' is-inactive'"
                               th:text="${s.status}">ACTIVE</span>
-                    </td>
-                    <td class="actions">
+                    </td>                    <td class="actions">
                         <a th:href="@{/settings/{id}(id=${s.id})}" class="btn-edit">Sửa</a>
-                        <button type="button" class="btn-delete">Xóa</button>
+                        <form th:action="@{/settings/{id}/delete(id=${s.id})}" method="post" class="delete-form" th:attr="data-key=${s.keyName}">
+                            <button type="submit" class="btn-delete">Xóa</button>
+                        </form>
                     </td>
                 </tr>
                 </tbody>
@@ -74,3 +75,4 @@
 <script th:src="@{/js/setting-list.js}"></script>
 </body>
 </html>
+
