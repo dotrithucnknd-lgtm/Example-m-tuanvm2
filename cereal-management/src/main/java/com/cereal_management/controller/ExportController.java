@@ -266,7 +266,7 @@ public class ExportController {
                     order.getId(),
                     null,
                     newValue,
-                    request.getRemoteAddr()
+                    request
             );
             String message = orderId == null
                     ? "Đã lưu bản nháp: " + order.getExportCode()
@@ -372,7 +372,7 @@ public class ExportController {
                     order.getId(),
                     null,
                     newValue,
-                    request.getRemoteAddr()
+                    request
             );
             String msg = order.getStatus() == ExportStatus.PENDING_IMPORT
                     ? "Don xuat da chuyen sang cho nhap hang: " + order.getExportCode()

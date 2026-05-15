@@ -270,7 +270,7 @@ public class ImportController {
                     savedImport.getImportId(),
                     null,
                     newValue,
-                    request.getRemoteAddr()
+                    request
             );
 
             redirectAttributes.addFlashAttribute(
@@ -423,7 +423,7 @@ public class ImportController {
                     importId,
                     oldValue,
                     newValue,
-                    request.getRemoteAddr()
+                    request
             );
             return "redirect:/import/list";
         } catch (Exception e) {
@@ -505,7 +505,7 @@ public class ImportController {
                     importId,
                     "status=" + (before == null ? null : before.getStatus()),
                     "status=" + updated.getStatus(),
-                    request.getRemoteAddr()
+                    request
             );
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
@@ -531,7 +531,7 @@ public class ImportController {
                     importId,
                     "status=" + (before == null ? null : before.getStatus()),
                     "status=" + updated.getStatus(),
-                    request.getRemoteAddr()
+                    request
             );
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
@@ -576,7 +576,7 @@ public class ImportController {
                     importId,
                     "status=" + (before == null ? null : before.getStatus()),
                     "status=" + updated.getStatus(),
-                    request.getRemoteAddr()
+                    request
             );
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
@@ -631,7 +631,7 @@ public class ImportController {
                     importId,
                     "status=" + before.getStatus(),
                     "status=" + updated.getStatus() + (reason == null || reason.isBlank() ? "" : "; reason=" + reason.trim()),
-                    request.getRemoteAddr()
+                    request
             );
             return "redirect:/import/" + importId;
         } catch (Exception ex) {
@@ -676,7 +676,7 @@ public class ImportController {
                     importId,
                     oldValue,
                     null,
-                    request.getRemoteAddr()
+                    request
             );
 
             redirectAttributes.addFlashAttribute("success", "Xoa don nhap thanh cong.");

@@ -159,7 +159,7 @@ public class ExportListController {
                         id,
                         oldValue,
                         newValue,
-                        request.getRemoteAddr()
+                        request
                 );
             } catch (Exception ignored) {
                 // Khong chan luong nghiep vu neu ghi audit loi.
@@ -199,7 +199,7 @@ public class ExportListController {
                         id,
                         "status=" + beforeOrder.getStatus(),
                         "status=" + updatedOrder.getStatus(),
-                        request.getRemoteAddr()
+                        request
                 );
             } catch (Exception ignored) {
                 // Khong chan luong nghiep vu neu ghi audit loi.
@@ -239,7 +239,7 @@ public class ExportListController {
                         id,
                         "status=" + beforeOrder.getStatus(),
                         "status=" + updatedOrder.getStatus(),
-                        request.getRemoteAddr()
+                        request
                 );
             } catch (Exception ignored) {
                 // Khong chan luong nghiep vu neu ghi audit loi.
@@ -278,7 +278,7 @@ public class ExportListController {
                         id,
                         "status=" + beforeOrder.getStatus(),
                         "status=" + updatedOrder.getStatus(),
-                        request.getRemoteAddr()
+                        request
                 );
             } catch (Exception ignored) {
                 // Khong chan luong nghiep vu neu ghi audit loi.
@@ -413,7 +413,7 @@ public class ExportListController {
                         id,
                         "status=" + beforeOrder.getStatus(),
                         "status=" + updatedOrder.getStatus(),
-                        request.getRemoteAddr()
+                        request
                 );
             } catch (Exception ignored) {
                 // Khong chan luong nghiep vu neu ghi audit loi.

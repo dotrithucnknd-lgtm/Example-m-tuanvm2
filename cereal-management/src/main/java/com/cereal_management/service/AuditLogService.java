@@ -14,16 +14,25 @@ import com.cereal_management.model.AuditLog;
 import com.cereal_management.model.User;
 import com.cereal_management.repository.AuditLogRepository;
 import com.cereal_management.repository.UserRepository;
+import com.cereal_management.util.ClientIpResolver;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @Service
 public class AuditLogService {
 
     private final AuditLogRepository auditLogRepository;
     private final UserRepository userRepository;
+    private final ClientIpResolver clientIpResolver;
 
-    public AuditLogService(AuditLogRepository auditLogRepository, UserRepository userRepository) {
+    public AuditLogService(
+            AuditLogRepository auditLogRepository,
+            UserRepository userRepository,
+            ClientIpResolver clientIpResolver
+    ) {
         this.auditLogRepository = auditLogRepository;
         this.userRepository = userRepository;
+        this.clientIpResolver = clientIpResolver;
     }
 
     public List<AuditLog> getAuditLogs(
@@ -106,6 +115,25 @@ public class AuditLogService {
     }
 
     @Transactional
+    public Optional<AuditLog> createForCurrentUser(
+            String action,
+            String entityName,
+            Long entityId,
+            String oldValue,
+            String newValue,
+            HttpServletRequest request
+    ) {
+        return createForCurrentUser(
+                action,
+                entityName,
+                entityId,
+                oldValue,
+                newValue,
+                clientIpResolver.resolve(request)
+        );
+    }
+
+    @Transactional
     public AuditLog createForCurrentUserOrThrow(
             String action,
             String entityName,
@@ -116,6 +144,25 @@ public class AuditLogService {
     ) {
         return createForCurrentUser(action, entityName, entityId, oldValue, newValue, ipAddress)
                 .orElseThrow(() -> new IllegalStateException("Khong the ghi audit log cho nguoi dung hien tai."));
+    }
+
+    @Transactional
+    public AuditLog createForCurrentUserOrThrow(
+            String action,
+            String entityName,
+            Long entityId,
+            String oldValue,
+            String newValue,
+            HttpServletRequest request
+    ) {
+        return createForCurrentUser(
+                action,
+                entityName,
+                entityId,
+                oldValue,
+                newValue,
+                request
+        ).orElseThrow(() -> new IllegalStateException("Khong the ghi audit log cho nguoi dung hien tai."));
     }
 
     @Transactional
@@ -141,6 +188,27 @@ public class AuditLogService {
                 newValue,
                 ipAddress
         ));
+    }
+
+    @Transactional
+    public Optional<AuditLog> createForUsername(
+            String usernameOrEmail,
+            String action,
+            String entityName,
+            Long entityId,
+            String oldValue,
+            String newValue,
+            HttpServletRequest request
+    ) {
+        return createForUsername(
+                usernameOrEmail,
+                action,
+                entityName,
+                entityId,
+                oldValue,
+                newValue,
+                clientIpResolver.resolve(request)
+        );
     }
 
     @Transactional

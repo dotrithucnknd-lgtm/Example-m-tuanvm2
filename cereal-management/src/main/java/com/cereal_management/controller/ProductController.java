@@ -244,7 +244,7 @@ public class ProductController {
                         product.getProductId(),
                         null,
                         newValue,
-                        request == null ? null : request.getRemoteAddr()
+                        request
                 );
             } catch (Exception ex) {
                 // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.
@@ -316,7 +316,7 @@ public class ProductController {
                         id,
                         "approval_status=" + oldStatus,
                         "approval_status=APPROVED",
-                        request == null ? null : request.getRemoteAddr()
+                        request
                 );
             } catch (Exception ex) {
                 // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.
@@ -354,7 +354,7 @@ public class ProductController {
                         id,
                         "approval_status=" + oldStatus,
                         "approval_status=REJECTED",
-                        request == null ? null : request.getRemoteAddr()
+                        request
                 );
             } catch (Exception ex) {
                 // Không chặn luồng nghiệp vụ nếu ghi audit lỗi.

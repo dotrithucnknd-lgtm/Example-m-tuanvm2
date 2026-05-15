@@ -6,20 +6,19 @@ import org.springframework.security.authentication.event.AuthenticationSuccessEv
 import org.springframework.security.core.Authentication;
 import org.springframework.security.authentication.event.LogoutSuccessEvent;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.cereal_management.service.AuditLogService;
-
-import jakarta.servlet.http.HttpServletRequest;
+import com.cereal_management.util.ClientIpResolver;
 
 @Component
 public class AuditAuthEventListener {
 
     private final AuditLogService auditLogService;
+    private final ClientIpResolver clientIpResolver;
 
-    public AuditAuthEventListener(AuditLogService auditLogService) {
+    public AuditAuthEventListener(AuditLogService auditLogService, ClientIpResolver clientIpResolver) {
         this.auditLogService = auditLogService;
+        this.clientIpResolver = clientIpResolver;
     }
 
     @EventListener
@@ -35,7 +34,7 @@ public class AuditAuthEventListener {
                 null,
                 null,
                 "status=SUCCESS",
-                resolveIp()
+                clientIpResolver.resolveCurrentRequest()
         );
     }
 
@@ -53,7 +52,7 @@ public class AuditAuthEventListener {
                 null,
                 null,
                 "reason=" + event.getException().getClass().getSimpleName(),
-                resolveIp()
+                clientIpResolver.resolveCurrentRequest()
         );
     }
 
@@ -70,23 +69,7 @@ public class AuditAuthEventListener {
                 null,
                 null,
                 "status=SUCCESS",
-                resolveIp()
+                clientIpResolver.resolveCurrentRequest()
         );
-    }
-
-    private String resolveIp() {
-        ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        if (attrs == null) {
-            return null;
-        }
-        HttpServletRequest request = attrs.getRequest();
-        if (request == null) {
-            return null;
-        }
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
     }
 }

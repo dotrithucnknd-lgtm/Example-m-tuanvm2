@@ -24,10 +24,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import com.cereal_management.model.AuditLog;
 import com.cereal_management.service.AuditLogService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
 @PreAuthorize("hasAnyRole('ADMIN','WAREHOUSE_MANAGER')")
@@ -123,16 +123,16 @@ public class AuditLogController {
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("AuditLog_XuatNhap");
             String[] headers = {
-                    "STT",
-                    "Thoi gian",
-                    "User ID",
-                    "Hanh dong",
-                    "Thuc the",
-                    "Entity ID",
-                    "IP",
-                    "Gia tri cu",
-                    "Gia tri moi",
-                    "Warning"
+                "STT",
+                "Thoi gian",
+                "User ID",
+                "Hanh dong",
+                "Thuc the",
+                "Entity ID",
+                "IP",
+                "Gia tri cu",
+                "Gia tri moi",
+                "Warning"
             };
 
             Row headerRow = sheet.createRow(0);
@@ -237,4 +237,5 @@ public class AuditLogController {
         }
         return trimmed;
     }
+
 }
